@@ -1,0 +1,97 @@
+{
+  "tarife_saat_hucresi_kapsam_ici": 2908,
+  "tarife_saat_hucresi_kullanilan": 2908,
+  "tarife_kapsami_pct": 100.0,
+  "tarife_saat_hucresi_kapsam_disi": 215,
+  "kapsam_disi_tablolar": [
+    {
+      "sayfa": 18,
+      "hat": "Tuzla - Pendik - Buyukada",
+      "neden": "Tuzla ve Pendik iskeleleri aktif iskele listesinde (KML) yok; seferler IDO iskelelerinden yapilir."
+    },
+    {
+      "sayfa": 35,
+      "hat": "Bogaz Turlari",
+      "neden": "Turistik tur seferleri; duzenli yolcu tasimaciligi degil."
+    },
+    {
+      "sayfa": 37,
+      "hat": "Istinye - Cubuklu",
+      "neden": "Arabali vapur (feribot) hatti; feribotlar proje kapsami disinda."
+    }
+  ],
+  "uyarilar": [],
+  "hat_sayisi": 29,
+  "sefer_sayisi_gemi_hareketi": {
+    "hafta_ici": 669,
+    "cumartesi": 621,
+    "pazar": 582
+  },
+  "bacak_sayisi": {
+    "hafta_ici": 1899,
+    "cumartesi": 1773,
+    "pazar": 1634
+  },
+  "iskele_kalkis_sayisi_hafta_ici": 1899,
+  "aktif_iskele_kml": 46,
+  "kis_tarifesinde_kullanilan_iskele": 40,
+  "varis_saati_kaynagi": {
+    "tarife_kalkis_eksi_1dk": 3372,
+    "tarife": 1046,
+    "sentetik_od_medyan": 664,
+    "sentetik_mesafe_modeli": 224
+  },
+  "sure_modeli_dk": {
+    "buyuk": {
+      "sabit_dk": 5.79,
+      "dk_per_nm": 5.0,
+      "esdeger_hiz_kn": 12.0
+    },
+    "kucuk": {
+      "sabit_dk": 5.08,
+      "dk_per_nm": 4.03,
+      "esdeger_hiz_kn": 14.9
+    },
+    "orta": {
+      "sabit_dk": 2.49,
+      "dk_per_nm": 6.04,
+      "esdeger_hiz_kn": 9.9
+    }
+  },
+  "filo_buyuklugu_turetilen": {
+    "hafta_ici": {
+      "buyuk": 43,
+      "kucuk": 13,
+      "orta": 14
+    },
+    "cumartesi": {
+      "buyuk": 33,
+      "kucuk": 10,
+      "orta": 14
+    },
+    "pazar": {
+      "buyuk": 30,
+      "kucuk": 12,
+      "orta": 12
+    }
+  },
+  "bos_seyir_sayisi": {
+    "hafta_ici": 21,
+    "cumartesi": 14,
+    "pazar": 18
+  },
+  "hiz_siniri_asilan_bacak": 462,
+  "sentetik_ais": {
+    "bacak": 300,
+    "mesaj": 30704,
+    "aykiri_elenen": 117,
+    "bosluklu_bacak": 11,
+    "kalkis_iskele_eslesme_pct": 100.0,
+    "sure_MAPE_pct": 8.51,
+    "sure_MAPE_sinif_pct": {
+      "buyuk": 8.38,
+      "kucuk": 6.15,
+      "orta": 10.98
+    }
+  }
+}

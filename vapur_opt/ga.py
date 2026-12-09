@@ -33,7 +33,7 @@ def run_ga(
 ) -> dict:
     rng = random.Random(seed)
     nI, nK = len(inst.piers), len(inst.classes)
-    gene_max = [len(inst.charger_kw)] * nI + [len(inst.battery_levels_kwh) - 1] * nK
+    gene_max = [len(inst.charger_kw)] * nI + [len(inst.levels_for(k)) - 1 for k in inst.classes]
     L = nI + nK
     mut_rate = 1.0 / L
     cache: dict[tuple, float] = {}

@@ -1,0 +1,87 @@
+"""Islenmis CSV'lerden (data/islenmis) optimizasyon problemi ornegi kurar.
+
+Alt ag: secilen hatlarin seferleri ayri bir filo gibi isletilir; zincirler yalnizca bu
+seferlerle yeniden kurulur. Tum ag: tum hatlar.
+"""
+from __future__ import annotations
+
+from pathlib import Path
+
+import pandas as pd
+
+from . import iskele, sentetik, zincir
+from .instance import Instance, Trip, Vessel
+from .senaryo import BASE, Scenario
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "islenmis"
+
+ALT_AGLAR = {
+    "HALIC": ["H24", "H25", "H27"],
+    "ADALAR": ["H09", "H10", "H11", "H12", "H14"],
+    "MERKEZ": ["H01", "H02", "H03", "H05"],
+}
+
+
+def load(data_dir: Path = DATA) -> dict:
+    return {
+        "seferler": pd.read_csv(data_dir / "seferler.csv"),
+        "enerji": pd.read_csv(data_dir / "sefer_enerji.csv"),
+        "iskeleler": pd.read_csv(data_dir / "iskeleler.csv"),
+    }
+
+
+def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ici",
+                   scenario: Scenario = BASE, name: str | None = None) -> Instance:
+    sef = d["seferler"]
+    sef = sef[sef.day_type == day]
+    if lines:
+        sef = sef[sef.line_id.isin(lines)]
+    P = {r.pier_id: {"pier_id": r.pier_id, "lat": r.lat, "lon": r.lon} for r in d["iskeleler"].itertuples()}
+    cls_of = dict(zip(sef.line_id, sef.vessel_class))
+
+    def dist(a, b):
+        return iskele.distance_nm(P[a], P[b])
+
+    def dh_dur(cls, a, b):
+        same = sef[((sef.dep_pier_id == a) & (sef.arr_pier_id == b)) | ((sef.dep_pier_id == b) & (sef.arr_pier_id == a))]
+        if len(same):
+            return int((same.arr_min - same.dep_min).median())
+        return int(round(2 * sentetik.MANEUVER_MIN + 60 * dist(a, b) / (0.9 * sentetik.SINIFLAR[cls].v_max_kn))) + 1
+
+    legs = sef.to_dict("records")
+    chains, deadheads = zincir.build_chains(legs, cls_of, dist, dh_dur, allow_deadhead=True)
+    en = d["enerji"].set_index("trip_id")
+    margin = scenario.params()["weather_margin"]
+    trip_info = {lg["trip_id"]: lg for lg in legs}
+    for dh in deadheads:
+        trip_info[dh["trip_id"]] = dh
+    vessels: dict[str, list[Trip]] = {}
+    vcls, mech = {}, {}
+    for r in chains:
+        tid = r["trip_id"]
+        if tid in en.index:
+            e_kwh = float(en.at[tid, "energy_kwh"])
+            m_kwh = float(en.at[tid, "mech_kwh"]) + float(en.at[tid, "hotel_kwh"])
+        else:   # bos seyir
+            info = trip_info[tid]
+            e = sentetik.leg_energy(info["distance_nm"], info["arr_min"] - info["dep_min"],
+                                    sentetik.SINIFLAR[r["vessel_class"]])
+            e_kwh, m_kwh = e["energy_kwh"], e["mech_kwh"] + e["hotel_kwh"]
+        mech[tid] = m_kwh * (1 + margin)
+        vessels.setdefault(r["vessel_id"], []).append(
+            Trip(tid, round(e_kwh * (1 + margin), 3), r["wait_min"] / 60.0, r["wait_pier_id"]))
+        vcls[r["vessel_id"]] = r["vessel_class"]
+    piers = sorted(set(sef.dep_pier_id) | set(sef.arr_pier_id))
+    classes = sorted(set(vcls.values()))
+    p = scenario.params()
+    return Instance(
+        piers=piers, charger_kw=p["charger_kw"], charger_cost=p["charger_cost"], classes=classes,
+        vessels=[Vessel(v, vcls[v], t) for v, t in vessels.items()],
+        battery_levels_kwh=p["battery_levels_kwh"], battery_cost_per_kwh=p["battery_cost_per_kwh"],
+        elec_price=p["elec_price"], unmet_cost=p["unmet_cost"], days=p["days"], eta_c=p["eta_c"],
+        c_max=p["c_max"], soc_min=p["soc_min"], soc_max=p["soc_max"], battery_max_kwh=p["battery_max_kwh"],
+        name=name or f"{'+'.join(lines) if lines else 'TUM_AG'}_{day}_{scenario.code}",
+        notes={"mech_kwh": mech, "scenario": scenario.code, "deadheads": len(deadheads),
+               "sentetik": "Enerji, zincir ve maliyetler sentetiktir; bkz. docs/SENTETIK_VERI.md"},
+    )

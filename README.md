@@ -1,7 +1,8 @@
 # vapur-opt
 
 Elektrikli vapur ağlarında batarya kapasitesi ve şarj iskelesi yerleşiminin eş zamanlı optimizasyonu
-(TÜBİTAK 2209-A araştırma önerisi, İstanbul örneği). Sürüm 0.1.0: yazılım temeli.
+(TÜBİTAK 2209-A araştırma önerisi, İstanbul örneği). Sürüm 0.2.0: kış tarifesi ve iskele verisiyle
+veri hattı; enerji, filo ve maliyet verisi **sentetik** (bkz. [docs/SENTETIK_VERI.md](docs/SENTETIK_VERI.md)).
 
 ## İçerik
 
@@ -15,13 +16,38 @@ Elektrikli vapur ağlarında batarya kapasitesi ve şarj iskelesi yerleşiminin 
 | `vapur_opt/check.py` | Ek 4 | Bağımsız çözüm doğrulama betiği |
 | `vapur_opt/metrics.py` | Ek 5 | Re, Ri, optimallik farkı |
 | `vapur_opt/schemas.py` | Ek 4 | CSV şemaları ve kalite kontrol kuralları |
+| `vapur_opt/tarife.py`, `tarife_tanim.py` | 2.2, İP1 | Kış tarifesi PDF'inin sefer tablosuna dönüştürülmesi |
+| `vapur_opt/iskele.py` | 2.2, İP1 | KML'den iskele düğümleri ve mesafe matrisi |
+| `vapur_opt/zincir.py` | 2.2, İP2 | Tarifeden sefer zincirleri (araç çizelgeleme, boş seyir) |
+| `vapur_opt/sentetik.py` | 2.3, İP2 | **Sentetik** gemi sınıfları, hız profilleri, sefer enerjisi, AIS kayıtları |
+| `vapur_opt/senaryo.py` | Ek 3 | 16 senaryo ve **sentetik** maliyet parametreleri |
+| `vapur_opt/ag.py` | İP3 | İşlenmiş CSV'lerden alt ağ / tüm ağ problem örneği |
 
 ## Çalıştırma
 
 ```bash
 pip install "pulp==2.9.0" highspy pandas matplotlib pytest
 python -m pytest -q tests
-python scripts/demo_sentetik.py --runs 30
+python scripts/demo_sentetik.py --runs 30           # 8 iskeleli oyuncak ağ (v0.1.0)
+python scripts/veri_hazirla.py                      # tarife + KML -> data/islenmis/*.csv
+python scripts/model_calistir.py --runs 30 --senaryolar   # alt ağlar, tüm ağ, ödünleşim, 16 senaryo
 ```
 
-> Sentetik test ağındaki enerji ve maliyet değerleri yer tutucudur; gerçek veri değildir.
+`veri_hazirla.py` kayıtlı PDF hücrelerini (`data/ara/tarife_hucreleri.json`) kullanır; tarifeyi PDF'ten
+yeniden okumak için `--pdf tarife.pdf` verin (`pip install pdfplumber`).
+
+## Veri
+
+| Dosya | İçerik | Gerçek / sentetik |
+| --- | --- | --- |
+| `data/ham/sehir_hatlari_iskeleleri.kml` | Şehir Hatları aktif iskeleleri | gerçek |
+| `data/ara/tarife_hucreleri.json` | Kış tarifesi PDF'indeki saat hücreleri (konumlu) | gerçek |
+| `data/islenmis/seferler.csv` | 29 hat, 3 gün tipi, iskele-iskele bacaklar | saatler gerçek, bazı varışlar sentetik (`arr_time_source`) |
+| `data/islenmis/iskeleler.csv`, `mesafe_matrisi_nm.csv` | 46 iskele, 40 aday; mesafeler | konum gerçek, mesafe sentetik |
+| `data/islenmis/sefer_zinciri.csv`, `bos_seyirler.csv` | Gemi-sefer zincirleri | sentetik |
+| `data/islenmis/sefer_enerji.csv` | Bacak enerjisi (hava payı hariç) | sentetik |
+| `data/islenmis/ais_kayit_sentetik.csv.gz` | Sentetik AIS kayıtları (300 bacak) | sentetik |
+| `data/islenmis/veri_ozeti.json` | Kapsam, filo, kalite kontrol özeti | |
+
+Sonuçlar `cikti/tarife_sentetik/` altındadır. Bu sonuçlar yöntemin gerçek tarife ölçeğinde
+çalıştığını gösterir; enerji, filo ve maliyet sentetik olduğu için İstanbul için öneri değildir.
