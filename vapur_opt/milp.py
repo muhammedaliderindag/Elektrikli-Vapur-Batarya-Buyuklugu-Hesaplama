@@ -12,7 +12,9 @@ import pulp
 from .instance import Instance
 
 
-def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int = 300, msg: bool = False) -> dict:
+def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int = 300, msg: bool = False,
+               max_chargers: int | None = None, mip_gap: float | None = None) -> dict:
+    """max_chargers: odunlesim egrisi icin kurulabilecek en fazla sarj unitesi sayisi (ek kisit)."""
     m = pulp.LpProblem("sarj_batarya", pulp.LpMinimize)
     I, J, K = inst.piers, range(len(inst.charger_kw)), inst.classes
     L = range(len(inst.battery_levels_kwh))
@@ -24,8 +26,12 @@ def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int 
         B = {k: pulp.lpSum(inst.battery_levels_kwh[l] * y[k, l] for l in L) for k in K}
         for k in K:
             m += pulp.lpSum(y[k, l] for l in L) == 1, f"tek_duzey_{k}"
+            allowed = inst.levels_for(k)
+            for l in L:
+                if inst.battery_levels_kwh[l] not in allowed:
+                    m += y[k, l] == 0, f"ust_sinir_{k}_{l}"
     else:
-        Bv = {k: pulp.LpVariable(f"B_{k}", lowBound=0, upBound=bmax) for k in K}
+        Bv = {k: pulp.LpVariable(f"B_{k}", lowBound=0, upBound=max(inst.levels_for(k))) for k in K}
         B = {k: Bv[k] for k in K}
 
     E, q, u = {}, {}, {}
@@ -59,8 +65,13 @@ def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int 
         m += E[vid, 0] == inst.soc_max * Bk, f"c7_{vid}"                                 # (7)
     for i in I:
         m += pulp.lpSum(x[i, j] for j in J) <= 1, f"c6_{i}"                              # (6)
+    if max_chargers is not None:
+        m += pulp.lpSum(x.values()) <= max_chargers, "en_fazla_unite"
 
-    solver = pulp.HiGHS(msg=msg, timeLimit=time_limit_s)
+    opts = {"msg": msg, "timeLimit": time_limit_s}
+    if mip_gap is not None:
+        opts["gapRel"] = mip_gap
+    solver = pulp.HiGHS(**opts)
     t0 = time.perf_counter()
     m.solve(solver)
     runtime = time.perf_counter() - t0

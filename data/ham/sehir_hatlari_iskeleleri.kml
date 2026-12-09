@@ -1,0 +1,2375 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kml xmlns="http://www.opengis.net/kml/2.2" xmlns:gx="http://www.google.com/kml/ext/2.2" xmlns:kml="http://www.opengis.net/kml/2.2" xmlns:atom="http://www.w3.org/2005/Atom">
+<Document>
+	<name>Şehir Hatları İskeleler.kmz</name>
+	<open>1</open>
+	<atom:link rel="app" href="https://www.google.com/earth/about/versions/#earth-pro" title="Google Earth Pro 7.3.6.10201"></atom:link>
+	<StyleMap id="msn_marina">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina001">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina01</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina01</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina02">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina612</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina601</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina0201">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina610</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina62</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina021">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina611</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina600</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina022">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina61</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina60</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina023">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina6120</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina6010</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina023100">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina612000</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina601001</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina10">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina8</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina1</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina10000">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina0000</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina50</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina101">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina22</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina160</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina20">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina9</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina21</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina21">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina5</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina70</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina22">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina20</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina001</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina23">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina210</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina110</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina5">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina7</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina30</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina500">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina70</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina300</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina6">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina40</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina4</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina70">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina6</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina13</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina8">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina002</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina101</styleUrl>
+		</Pair>
+	</StyleMap>
+	<StyleMap id="msn_marina9">
+		<Pair>
+			<key>normal</key>
+			<styleUrl>#sn_marina000</styleUrl>
+		</Pair>
+		<Pair>
+			<key>highlight</key>
+			<styleUrl>#sh_marina5</styleUrl>
+		</Pair>
+	</StyleMap>
+	<Style id="sh_marina">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina001">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina01">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina1">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina101">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina110">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina13">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina160">
+		<IconStyle>
+			<scale>0.583333</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+	</Style>
+	<Style id="sh_marina21">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina30">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina300">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina4">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina5">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina50">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina60">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina600">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina601">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina6010">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina601001">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina62">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sh_marina70">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.583334</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina000">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina0000">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina002">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina01">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina20">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina210">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina22">
+		<IconStyle>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+	</Style>
+	<Style id="sn_marina40">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina5">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina6">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina61">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina610">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina611">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina612">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina6120">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina612000">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina7">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff0000ff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina70">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina8">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Style id="sn_marina9">
+		<IconStyle>
+			<color>ffffff00</color>
+			<scale>0.5</scale>
+			<Icon>
+				<href>http://maps.google.com/mapfiles/kml/shapes/marina.png</href>
+			</Icon>
+			<hotSpot x="0.5" y="0" xunits="fraction" yunits="fraction"/>
+		</IconStyle>
+		<LabelStyle>
+			<color>ff00ffff</color>
+			<scale>0.7</scale>
+		</LabelStyle>
+		<LineStyle>
+			<width>0.5</width>
+		</LineStyle>
+	</Style>
+	<Folder>
+		<name>Şehir Hatları İskeleler</name>
+		<open>1</open>
+		<Folder>
+			<name>MERKEZ İSKELELER</name>
+			<Placemark>
+				<name>MALTEPE</name>
+				<LookAt>
+					<gx:TimeStamp><when>2020-06-16</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.13060758098593</longitude>
+					<latitude>40.91681013544846</latitude>
+					<altitude>0</altitude>
+					<heading>19.00402160686864</heading>
+					<tilt>30.00006999966086</tilt>
+					<range>366.647238074807</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina8</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.12942483812604,40.91734348460334,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>AHIRKAPI</name>
+				<Camera>
+					<gx:TimeStamp><when>2020-08-25</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.98289668101853</longitude>
+					<latitude>41.00314456999032</latitude>
+					<altitude>88.44065195618191</altitude>
+					<heading>-18.52369222823391</heading>
+					<tilt>29.18194445617984</tilt>
+					<roll>-4.106590502287532</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina8</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.98235555555555,41.00356388888889,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BEŞİKTAŞ-1</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-06-14</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.00778819900819</longitude>
+					<latitude>41.04116198628195</latitude>
+					<altitude>0</altitude>
+					<heading>-0.02429832115258925</heading>
+					<tilt>30.00091903188671</tilt>
+					<range>204.6585195724259</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina0201</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.00734241946241,41.04102185617403,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BEŞİKTAŞ-2</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-07-10</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.0055048939288</longitude>
+					<latitude>41.04065414312002</latitude>
+					<altitude>0</altitude>
+					<heading>-26.12934386295936</heading>
+					<tilt>39.97306045424953</tilt>
+					<range>261.6157538698276</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina0201</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.00558191801622,41.04002449784738,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BOSTANCI</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-06-14</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.09425745312653</longitude>
+					<latitude>40.95173395654253</latitude>
+					<altitude>0</altitude>
+					<heading>18.98020782019594</heading>
+					<tilt>29.99926571625897</tilt>
+					<range>187.6619478086304</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina9</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.09401111111111,40.95158333333334,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>EMİNÖNÜ-1</name>
+				<Camera>
+					<gx:TimeStamp><when>2014-07-10</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.97621869809887</longitude>
+					<latitude>41.01495987953694</latitude>
+					<altitude>533.3167707566636</altitude>
+					<heading>-18.52807651848335</heading>
+					<tilt>29.18194578775841</tilt>
+					<roll>-4.10533432704749</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina5</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.97621738960244,41.01698333333334,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>EMİNÖNÜ-2</name>
+				<Camera>
+					<gx:TimeStamp><when>2014-07-10</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.97621869809887</longitude>
+					<latitude>41.01495987953694</latitude>
+					<altitude>533.3167707566636</altitude>
+					<heading>-18.52807651848335</heading>
+					<tilt>29.18194578775841</tilt>
+					<roll>-4.10533432704749</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina0201</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.97515218238153,41.0174085577444,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>EMİNÖNÜ-3</name>
+				<Camera>
+					<gx:TimeStamp><when>2014-07-10</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.97495985342729</longitude>
+					<latitude>41.01488637107048</latitude>
+					<altitude>529.0271582010822</altitude>
+					<heading>-18.52890269750091</heading>
+					<tilt>29.18151109941117</tilt>
+					<roll>-4.105334326681596</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina10000</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.97406446282712,41.01786168465788,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>EMİNÖNÜ-4</name>
+				<Camera>
+					<gx:TimeStamp><when>2014-07-10</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.97495985342729</longitude>
+					<latitude>41.01488637107048</latitude>
+					<altitude>529.0271582010822</altitude>
+					<heading>-18.52890269750091</heading>
+					<tilt>29.18151109941117</tilt>
+					<roll>-4.105334326681596</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina10000</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.97300956442612,41.0181957876729,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>HAYDARPAŞA</name>
+				<Camera>
+					<gx:TimeStamp><when>2017-06-14</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.01810215560077</longitude>
+					<latitude>40.99577360085738</latitude>
+					<altitude>84.04994875024883</altitude>
+					<heading>-18.38246313299776</heading>
+					<tilt>29.99948465489214</tilt>
+					<roll>-4.009138435892832</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina21</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.01794166666667,40.99616388888889,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KABATAŞ</name>
+				<open>1</open>
+				<LookAt>
+					<gx:TimeStamp><when>2021-08-02</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.99426552410324</longitude>
+					<latitude>41.03291633572772</latitude>
+					<altitude>0</altitude>
+					<heading>-3.844714188733068</heading>
+					<tilt>0</tilt>
+					<range>481.8901953153149</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023100</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.99432227344839,41.03281309747617,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KADIKÖY-1</name>
+				<Camera>
+					<gx:TimeStamp><when>2014-07-10</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.02211572735011</longitude>
+					<latitude>40.99098891945888</latitude>
+					<altitude>245.4353990766223</altitude>
+					<heading>-18.37975689566163</heading>
+					<tilt>29.99999880163233</tilt>
+					<roll>-4.009733854092751</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina22</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.02165863315933,40.99163473769475,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KADIKÖY-2</name>
+				<Camera>
+					<gx:TimeStamp><when>2014-07-10</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.02378422054707</longitude>
+					<latitude>40.99126123485841</latitude>
+					<altitude>618.4322106577139</altitude>
+					<heading>-18.37880973262662</heading>
+					<tilt>29.99947464911061</tilt>
+					<roll>-4.008556226926413</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina22</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.0230065597861,40.99283649461786,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KARAKÖY</name>
+				<Camera>
+					<gx:TimeSpan>
+						<begin>2019-11-19T12:29:44.56006734Z</begin>
+						<end>2019-11-19T12:29:44.560068803Z</end>
+					</gx:TimeSpan>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.97590906576235</longitude>
+					<latitude>41.02205353005713</latitude>
+					<altitude>456.4770994194125</altitude>
+					<heading>-107.059343357383</heading>
+					<tilt>2.002675408063231</tilt>
+					<roll>-91.36648163355329</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina20</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.97677897496515,41.02146605587114,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KARAKÖY-2</name>
+				<LookAt>
+					<longitude>28.97517820592657</longitude>
+					<latitude>41.02151363263756</latitude>
+					<altitude>0</altitude>
+					<heading>-153.334078192614</heading>
+					<tilt>30.00014157914941</tilt>
+					<range>148.4706608656738</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina5</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.97514444444444,41.02157777777778,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>MODA</name>
+				<LookAt>
+					<gx:TimeStamp><when>2018-03-30</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.02468630924241</longitude>
+					<latitude>40.97875652067077</latitude>
+					<altitude>0</altitude>
+					<heading>-3.705833992180612</heading>
+					<tilt>0</tilt>
+					<range>625.3704758617437</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina500</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.02509917705279,40.97891439713442,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>ÜSKÜDAR</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-05-25</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.01517043640954</longitude>
+					<latitude>41.02727798596923</latitude>
+					<altitude>0</altitude>
+					<heading>-1.272221872585407e-14</heading>
+					<tilt>0</tilt>
+					<range>346.0737490834642</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina20</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.01518463237754,41.0276024791138,0</coordinates>
+				</Point>
+			</Placemark>
+		</Folder>
+		<Folder>
+			<name>HALİÇ İSKELELERİ</name>
+			<Placemark>
+				<name>AYVANSARAY</name>
+				<LookAt>
+					<gx:TimeSpan>
+						<begin>2017-10-17T00:00:35Z</begin>
+						<end>2017-10-17</end>
+					</gx:TimeSpan>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.94481397672518</longitude>
+					<latitude>41.04102545236506</latitude>
+					<altitude>0</altitude>
+					<heading>-56.47383781268692</heading>
+					<tilt>22.36046187013265</tilt>
+					<range>116.0269843954669</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.94481666666667,41.04081111111111,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BALAT</name>
+				<LookAt>
+					<longitude>28.9489827381236</longitude>
+					<latitude>41.03490189638919</latitude>
+					<altitude>0</altitude>
+					<heading>-3.811205863638948</heading>
+					<tilt>0</tilt>
+					<range>308.1189900303826</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina001</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.94917461627094,41.03490962679604,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>EMİNÖNÜ HALİÇ</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-05-25</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.97000636016617</longitude>
+					<latitude>41.0211343157203</latitude>
+					<altitude>0</altitude>
+					<heading>-61.33175070727565</heading>
+					<tilt>0</tilt>
+					<range>931.2853161721497</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina23</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.96897287762061,41.01944393929063,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>EYÜP SULTAN</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.93772446962244</longitude>
+					<latitude>41.04757324587808</latitude>
+					<altitude>0</altitude>
+					<heading>-51.42693005364266</heading>
+					<tilt>30.00043438322602</tilt>
+					<range>214.0406265573542</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina02</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.93781633169716,41.04728519275693,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>FENER</name>
+				<LookAt>
+					<gx:TimeSpan>
+						<begin>2017-10-17T00:00:35Z</begin>
+						<end>2017-10-17</end>
+					</gx:TimeSpan>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.95264940277138</longitude>
+					<latitude>41.03107257160582</latitude>
+					<altitude>0</altitude>
+					<heading>0.01318466946204355</heading>
+					<tilt>35.08646951531122</tilt>
+					<range>131.5125307424953</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.95262222222222,41.03095833333333,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>HASKÖY</name>
+				<LookAt>
+					<longitude>28.94926476460193</longitude>
+					<latitude>41.04051288073612</latitude>
+					<altitude>0</altitude>
+					<heading>-3.811020602702142</heading>
+					<tilt>0</tilt>
+					<range>187.950877877781</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina001</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.94910658441062,41.04069379545742,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KASIMPAŞA</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-05-25</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.96666648551811</longitude>
+					<latitude>41.03131436574518</latitude>
+					<altitude>0</altitude>
+					<heading>-0.001503299720580965</heading>
+					<tilt>29.96934024433955</tilt>
+					<range>546.2224999355693</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.966277218036,41.03041034193339,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>SÜTLÜCE</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>28.94069218673084</longitude>
+					<latitude>41.04721583521061</latitude>
+					<altitude>0</altitude>
+					<heading>-51.42499480185081</heading>
+					<tilt>30.00029011812764</tilt>
+					<range>181.6341593741689</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>28.9407768215632,41.04667125932684,0</coordinates>
+				</Point>
+			</Placemark>
+		</Folder>
+		<Folder>
+			<name>ADA İSKELELERİ</name>
+			<Placemark>
+				<name>BURGAZADA</name>
+				<LookAt>
+					<gx:TimeStamp><when>2019-07-02</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.0708695046941</longitude>
+					<latitude>40.88083696839017</latitude>
+					<altitude>0</altitude>
+					<heading>2.117840442277164</heading>
+					<tilt>0</tilt>
+					<range>529.1059439722708</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina9</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.0703845648719,40.88111267837836,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BÜYÜKADA</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.12813034722439</longitude>
+					<latitude>40.87475134443311</latitude>
+					<altitude>0</altitude>
+					<heading>141.6805398336232</heading>
+					<tilt>36.83860557925183</tilt>
+					<range>441.7710215878799</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina10</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.12829518168251,40.87492917426834,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>HEYBELİADA</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.10184455874158</longitude>
+					<latitude>40.87685067073806</latitude>
+					<altitude>0</altitude>
+					<heading>-132.0504137093375</heading>
+					<tilt>35.5952069772351</tilt>
+					<range>243.5312406545318</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina10</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.10155098567219,40.87679238179745,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KINALIADA</name>
+				<LookAt>
+					<gx:TimeSpan>
+						<begin>2020-03-03T07:25:12.6554352Z</begin>
+						<end>2020-03-03T07:25:12.8554377Z</end>
+					</gx:TimeSpan>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.05567810817001</longitude>
+					<latitude>40.91075322405018</latitude>
+					<altitude>0</altitude>
+					<heading>-6.382924224848386e-05</heading>
+					<tilt>0</tilt>
+					<range>618.3910547708543</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina9</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.05553386201455,40.91057918759977,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>SEDEF ADASI</name>
+				<LookAt>
+					<gx:TimeStamp><when>2020-06-16</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.14222132336318</longitude>
+					<latitude>40.85281828131863</latitude>
+					<altitude>0</altitude>
+					<heading>-10.46117743041941</heading>
+					<tilt>0</tilt>
+					<range>303.0273399655644</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina500</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.14193059456293,40.85318294838429,0</coordinates>
+				</Point>
+			</Placemark>
+		</Folder>
+		<Folder>
+			<name>BOĞAZ İSKELELERİ</name>
+			<LookAt>
+				<longitude>29.08634193274094</longitude>
+				<latitude>41.09610385058962</latitude>
+				<altitude>0</altitude>
+				<heading>-65.64980943998422</heading>
+				<tilt>0.9105190408784841</tilt>
+				<range>18883.79548832431</range>
+				<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+			</LookAt>
+			<Style>
+				<ListStyle>
+					<listItemType>check</listItemType>
+					<bgColor>00ffffff</bgColor>
+					<maxSnippetLines>2</maxSnippetLines>
+				</ListStyle>
+			</Style>
+			<Placemark>
+				<name>ANADOLU HİSARI</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.06650927746919</longitude>
+					<latitude>41.08327321020175</latitude>
+					<altitude>0</altitude>
+					<heading>-0.0002505695947527894</heading>
+					<tilt>0</tilt>
+					<range>367.2035451703105</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina021</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.06666666666667,41.08321388888889,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>ANADOLU KAVAĞI</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-06-14</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.08815820188919</longitude>
+					<latitude>41.17339973246317</latitude>
+					<altitude>0</altitude>
+					<heading>0.0002383110776209014</heading>
+					<tilt>10.420387152372</tilt>
+					<range>273.2545533515309</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.08815143057737,41.17346278734198,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>ARNAVUTKÖY</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.04379430703303</longitude>
+					<latitude>41.06747056088449</latitude>
+					<altitude>0</altitude>
+					<heading>-17.7973804067301</heading>
+					<tilt>40.29342843131736</tilt>
+					<range>371.0919784460301</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.0433553495822,41.06681803106055,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>AŞİYAN</name>
+				<LookAt>
+					<longitude>29.05478557203388</longitude>
+					<latitude>41.08102950654409</latitude>
+					<altitude>0</altitude>
+					<heading>-0.009803177036414057</heading>
+					<tilt>0</tilt>
+					<range>352.7393180941195</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.05465951114335,41.0810596543761,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BEBEK</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.04447234160673</longitude>
+					<latitude>41.07648766882446</latitude>
+					<altitude>0</altitude>
+					<heading>-17.79574383215244</heading>
+					<tilt>33.27232493902944</tilt>
+					<range>157.336101170855</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.04431944444445,41.07631666666667,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BEYKOZ</name>
+				<LookAt>
+					<gx:TimeStamp><when>2021-04-30</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.09031673327758</longitude>
+					<latitude>41.13457017659933</latitude>
+					<altitude>0</altitude>
+					<heading>-0.01093520370094957</heading>
+					<tilt>2.119117734679909</tilt>
+					<range>161.0684573128175</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina022</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.09032687967014,41.13462903181292,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BEYLERBEYİ</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.04450797208214</longitude>
+					<latitude>41.04512989629014</latitude>
+					<altitude>0</altitude>
+					<heading>-17.81704488779856</heading>
+					<tilt>30.08631352168818</tilt>
+					<range>243.126530024907</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.04459642124706,41.04494126107413,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>BÜYÜKDERE</name>
+				<LookAt>
+					<gx:TimeSpan>
+						<begin>2017-04-29T00:00:54Z</begin>
+						<end>2017-04-29</end>
+					</gx:TimeSpan>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.04606613041452</longitude>
+					<latitude>41.16100728674086</latitude>
+					<altitude>0</altitude>
+					<heading>-17.78309031046252</heading>
+					<tilt>42.33747951215976</tilt>
+					<range>123.2111725885831</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.04621944444444,41.16076666666667,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>ÇENGELKÖY</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-06-14</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.05140942518369</longitude>
+					<latitude>41.05105361549738</latitude>
+					<altitude>0</altitude>
+					<heading>-75.30112917277305</heading>
+					<tilt>0</tilt>
+					<range>174.9709091405422</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.05164180783463,41.05105802363578,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>ÇUBUKLU</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.08036763314571</longitude>
+					<latitude>41.10806590474426</latitude>
+					<altitude>0</altitude>
+					<heading>-17.79606832135332</heading>
+					<tilt>33.80285157568033</tilt>
+					<range>335.778384199307</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.08042085060505,41.10737630865805,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>EMİRGAN</name>
+				<LookAt>
+					<gx:TimeStamp><when>2018-03-30</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.05601828940763</longitude>
+					<latitude>41.10234427582056</latitude>
+					<altitude>0</altitude>
+					<heading>-3.685277131385275</heading>
+					<tilt>0</tilt>
+					<range>786.2597933079785</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina70</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.05613001817649,41.10300555925367,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>İSTİNYE</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.06149478160335</longitude>
+					<latitude>41.11355271194248</latitude>
+					<altitude>0</altitude>
+					<heading>-17.79104482365471</heading>
+					<tilt>37.39944183628607</tilt>
+					<range>148.8648966907237</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.06106620467542,41.11325686014859,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KANDİLLİ</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.05871912597904</longitude>
+					<latitude>41.07519403293655</latitude>
+					<altitude>0</altitude>
+					<heading>-38.07083645222883</heading>
+					<tilt>33.94870617948979</tilt>
+					<range>275.6915968401704</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.05819720015137,41.07448271219653,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KANLICA</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.06514485591157</longitude>
+					<latitude>41.10057261365996</latitude>
+					<altitude>0</altitude>
+					<heading>-0.5409706478235021</heading>
+					<tilt>30.00107621851605</tilt>
+					<range>356.82309610235</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.06533980646829,41.10020183055725,0</coordinates>
+				</Point>
+			</Placemark>
+			<Document>
+				<name>KURUÇEŞME BAĞLAMA ALANI</name>
+				<open>1</open>
+				<Style>
+					<ListStyle>
+						<listItemType>checkHideChildren</listItemType>
+						<bgColor>00ffffff</bgColor>
+						<maxSnippetLines>2</maxSnippetLines>
+					</ListStyle>
+				</Style>
+				<StyleMap id="HESAP_ALAN0402">
+					<Pair>
+						<key>normal</key>
+						<styleUrl>#HESAP_ALAN1402</styleUrl>
+					</Pair>
+					<Pair>
+						<key>highlight</key>
+						<styleUrl>#HESAP_ALAN902</styleUrl>
+					</Pair>
+				</StyleMap>
+				<Style id="HESAP_ALAN1402">
+					<BalloonStyle>
+						<text><![CDATA[<b>$[name]<b/><br />$[description]]]></text>
+						<bgColor>ffe1ffff</bgColor>
+					</BalloonStyle>
+					<LineStyle>
+						<color>ff0080ff</color>
+						<width>4</width>
+					</LineStyle>
+					<PolyStyle>
+						<color>8000ffff</color>
+					</PolyStyle>
+				</Style>
+				<Style id="HESAP_ALAN902">
+					<BalloonStyle>
+						<text><![CDATA[<b>$[name]<b/><br />$[description]]]></text>
+						<bgColor>ffe1ffff</bgColor>
+					</BalloonStyle>
+					<LineStyle>
+						<color>ff0080ff</color>
+						<width>4</width>
+					</LineStyle>
+					<PolyStyle>
+						<color>8000ffff</color>
+					</PolyStyle>
+				</Style>
+				<StyleMap id="msn_blu-blank310">
+					<Pair>
+						<key>normal</key>
+						<styleUrl>#sn_blu-blank30</styleUrl>
+					</Pair>
+					<Pair>
+						<key>highlight</key>
+						<styleUrl>#sh_blu-blank310</styleUrl>
+					</Pair>
+				</StyleMap>
+				<Style id="sh_blu-blank310">
+					<IconStyle>
+						<scale>0</scale>
+						<Icon>
+							<href>http://maps.google.com/mapfiles/kml/paddle/pink-blank.png</href>
+						</Icon>
+						<hotSpot x="32" y="1" xunits="pixels" yunits="pixels"/>
+					</IconStyle>
+					<LabelStyle>
+						<color>ff0000ff</color>
+						<scale>0.6</scale>
+					</LabelStyle>
+					<ListStyle>
+						<ItemIcon>
+							<href>http://maps.google.com/mapfiles/kml/paddle/pink-blank-lv.png</href>
+						</ItemIcon>
+					</ListStyle>
+					<LineStyle>
+						<width>0.5</width>
+					</LineStyle>
+				</Style>
+				<Style id="sn_blu-blank30">
+					<IconStyle>
+						<scale>0</scale>
+						<Icon>
+							<href>http://maps.google.com/mapfiles/kml/paddle/pink-blank.png</href>
+						</Icon>
+						<hotSpot x="32" y="1" xunits="pixels" yunits="pixels"/>
+					</IconStyle>
+					<LabelStyle>
+						<color>ff0000ff</color>
+						<scale>0.6</scale>
+					</LabelStyle>
+					<ListStyle>
+						<ItemIcon>
+							<href>http://maps.google.com/mapfiles/kml/paddle/pink-blank-lv.png</href>
+						</ItemIcon>
+					</ListStyle>
+					<LineStyle>
+						<width>0.5</width>
+					</LineStyle>
+				</Style>
+				<Placemark>
+					<name>Kuruçeşme Bağlama</name>
+					<LookAt>
+						<longitude>29.04225769013448</longitude>
+						<latitude>41.06308370899639</latitude>
+						<altitude>0</altitude>
+						<heading>-4.144099587135408</heading>
+						<tilt>0</tilt>
+						<range>890.0121644407093</range>
+						<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+					</LookAt>
+					<styleUrl>#msn_blu-blank310</styleUrl>
+					<Point>
+						<gx:drawOrder>1</gx:drawOrder>
+						<coordinates>29.03983103219759,41.06219172944452,0</coordinates>
+					</Point>
+				</Placemark>
+				<Placemark id="#3">
+					<name>Kuruçeşme Bağlama Alanı</name>
+					<LookAt>
+						<longitude>29.03983903561332</longitude>
+						<latitude>41.06220980858225</latitude>
+						<altitude>0</altitude>
+						<heading>0</heading>
+						<tilt>45</tilt>
+						<range>100</range>
+					</LookAt>
+					<styleUrl>#HESAP_ALAN0402</styleUrl>
+					<Polygon>
+						<outerBoundaryIs>
+							<LinearRing>
+								<coordinates>
+									29.03990573841368,41.06221503154531,0 29.0398586594937,41.06225948100064,0 29.03977233281296,41.06220502362771,0 29.03982315350468,41.06216014616386,0 29.03990573841368,41.06221503154531,0 
+								</coordinates>
+							</LinearRing>
+						</outerBoundaryIs>
+					</Polygon>
+				</Placemark>
+			</Document>
+			<Placemark>
+				<name>KUZGUNCUK</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.02959157330829</longitude>
+					<latitude>41.03754893466842</latitude>
+					<altitude>0</altitude>
+					<heading>-61.92812443119122</heading>
+					<tilt>38.4699760517225</tilt>
+					<range>252.0901532087354</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.02963787638907,41.03697664148373,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>KÜÇÜKSU</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.06556097427824</longitude>
+					<latitude>41.07998007417348</latitude>
+					<altitude>0</altitude>
+					<heading>-38.08987908651417</heading>
+					<tilt>30.00113267955972</tilt>
+					<range>252.2879638070561</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.06492616304184,41.07968947087515,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>ORTAKÖY</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-06-14</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.02592863087842</longitude>
+					<latitude>41.04749608425514</latitude>
+					<altitude>0</altitude>
+					<heading>-24.50957067612524</heading>
+					<tilt>10.17508241714755</tilt>
+					<range>117.9433296729538</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.02552777777778,41.04738055555556,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>POYRAZ</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.13087554026528</longitude>
+					<latitude>41.20647961479241</latitude>
+					<altitude>0</altitude>
+					<heading>-17.74511772498959</heading>
+					<tilt>38.19454359138956</tilt>
+					<range>239.0390467901196</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina6</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.13079746304965,41.20649735625906,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>PAŞABAHÇE</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.09328437602442</longitude>
+					<latitude>41.11792570430826</latitude>
+					<altitude>0</altitude>
+					<heading>-17.78287112871759</heading>
+					<tilt>35.07475476962839</tilt>
+					<range>389.4470806835868</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.09320263662477,41.11665497956218,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>RUMELİ KAVAĞI</name>
+				<LookAt>
+					<gx:TimeStamp><when>2014-03-18</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.0748362250914</longitude>
+					<latitude>41.18247621378024</latitude>
+					<altitude>0</altitude>
+					<heading>-17.7395981979083</heading>
+					<tilt>60.00360243376988</tilt>
+					<range>246.6428974096143</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina023</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.07500713540095,41.18168898317745,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>SARIYER</name>
+				<LookAt>
+					<gx:TimeStamp><when>2018-03-30</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.05750082659019</longitude>
+					<latitude>41.16629742338651</latitude>
+					<altitude>0</altitude>
+					<heading>-3.684301668832843</heading>
+					<tilt>0</tilt>
+					<range>776.0586494132003</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina70</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.05722664476868,41.16636354701346,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>YENİKÖY</name>
+				<LookAt>
+					<gx:TimeStamp><when>2017-06-14</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.07097570910133</longitude>
+					<latitude>41.12167635650226</latitude>
+					<altitude>0</altitude>
+					<heading>-52.93658160515506</heading>
+					<tilt>11.03533567307069</tilt>
+					<range>62.72656757829816</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina5</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.07103055555556,41.12165,0</coordinates>
+				</Point>
+			</Placemark>
+		</Folder>
+		<Folder>
+			<name>ARABALI İSKELELER</name>
+			<Placemark>
+				<name>ÇUBUKLU ARABALI</name>
+				<Camera>
+					<gx:TimeStamp><when>2019-04-06</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.08385836099203</longitude>
+					<latitude>41.10772556533772</latitude>
+					<altitude>220.0222181924932</altitude>
+					<heading>-5.915092432779977</heading>
+					<tilt>21.41350651043993</tilt>
+					<roll>-1.185802911421219</roll>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</Camera>
+				<styleUrl>#msn_marina101</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.08312107755722,41.10858783049734,0</coordinates>
+				</Point>
+			</Placemark>
+			<Placemark>
+				<name>İSTİNYE ARABALI</name>
+				<LookAt>
+					<gx:TimeStamp><when>2020-06-16</when>
+</gx:TimeStamp>
+					<gx:ViewerOptions>
+						<gx:option name="historicalimagery"></gx:option>
+						<gx:option enabled="0" name="sunlight"></gx:option>
+						<gx:option enabled="0" name="streetview"></gx:option>
+					</gx:ViewerOptions>
+					<longitude>29.05709828076876</longitude>
+					<latitude>41.11325361060186</latitude>
+					<altitude>0</altitude>
+					<heading>-3.24344670409207</heading>
+					<tilt>19.22915593437616</tilt>
+					<range>121.8637488905867</range>
+					<gx:altitudeMode>relativeToSeaFloor</gx:altitudeMode>
+				</LookAt>
+				<styleUrl>#msn_marina101</styleUrl>
+				<Point>
+					<gx:drawOrder>1</gx:drawOrder>
+					<coordinates>29.05678959615312,41.11337648913081,0</coordinates>
+				</Point>
+			</Placemark>
+		</Folder>
+	</Folder>
+</Document>
+</kml>

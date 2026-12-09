@@ -1,0 +1,47 @@
+pier_id,name,lat,lon,charge_candidate,group,n_berths,weekday_departures
+AHIRKAPI,Ahirkapi,41.003564,28.982356,False,Merkez İskeleler,1,0
+ANADOLUHISARI,Anadolu Hi̇sari,41.083214,29.066667,True,Boğaz İskeleleri̇,1,65
+ANADOLUKAVAGI,Anadolu Kavaği,41.173463,29.088151,True,Boğaz İskeleleri̇,1,18
+ARNAVUTKOY,Arnavutköy,41.066818,29.043355,False,Boğaz İskeleleri̇,1,0
+ASIYAN,Aşi̇yan,41.08106,29.05466,True,Boğaz İskeleleri̇,1,51
+AYVANSARAY,Ayvansaray,41.040811,28.944817,True,Hali̇ç İskeleleri̇,1,26
+BALAT,Balat,41.03491,28.949175,True,Hali̇ç İskeleleri̇,1,26
+BEBEK,Bebek,41.076317,29.044319,True,Boğaz İskeleleri̇,1,34
+BESIKTAS,Beşi̇ktaş,41.040523,29.006462,True,Merkez İskeleler,2,125
+BEYKOZ,Beykoz,41.134629,29.090327,True,Boğaz İskeleleri̇,1,32
+BEYLERBEYI,Beylerbeyi̇,41.044941,29.044596,True,Boğaz İskeleleri̇,1,20
+BOSTANCI,Bostanci,40.951583,29.094011,True,Merkez İskeleler,1,22
+BURGAZADA,Burgazada,40.881113,29.070385,True,Ada İskeleleri̇,1,53
+BUYUKADA,Büyükada,40.874929,29.128295,True,Ada İskeleleri̇,1,63
+BUYUKDERE,Büyükdere,41.160767,29.046219,True,Boğaz İskeleleri̇,1,24
+CENGELKOY,Çengelköy,41.051058,29.051642,True,Boğaz İskeleleri̇,1,35
+CUBUKLU,Çubuklu,41.107376,29.080421,True,Boğaz İskeleleri̇,1,14
+EMINONU,Emi̇nönü,41.017612,28.974611,True,Merkez İskeleler,4,120
+EMINONUHALIC,Emi̇nönü Hali̇ç,41.019444,28.968973,False,Hali̇ç İskeleleri̇,1,0
+EMIRGAN,Emi̇rgan,41.103006,29.05613,True,Boğaz İskeleleri̇,1,37
+EYUPSULTAN,Eyüp Sultan,41.047285,28.937816,True,Hali̇ç İskeleleri̇,1,29
+FENER,Fener,41.030958,28.952622,True,Hali̇ç İskeleleri̇,1,46
+HASKOY,Hasköy,41.040694,28.949107,True,Hali̇ç İskeleleri̇,1,58
+HAYDARPASA,Haydarpaşa,40.996164,29.017942,False,Merkez İskeleler,1,0
+HEYBELIADA,Heybeli̇ada,40.876792,29.101551,True,Ada İskeleleri̇,1,66
+ISTINYE,İsti̇nye,41.113257,29.061066,True,Boğaz İskeleleri̇,1,40
+KABATAS,Kabataş,41.032813,28.994322,True,Merkez İskeleler,1,81
+KADIKOY,Kadiköy,40.992236,29.022333,True,Merkez İskeleler,2,163
+KANDILLI,Kandi̇lli̇,41.074483,29.058197,True,Boğaz İskeleleri̇,1,15
+KANLICA,Kanlica,41.100202,29.06534,True,Boğaz İskeleleri̇,1,28
+KARAKOY,Karaköy,41.021522,28.975962,True,Merkez İskeleler,2,126
+KASIMPASA,Kasimpaşa,41.03041,28.966277,True,Hali̇ç İskeleleri̇,1,58
+KINALIADA,Kinaliada,40.910579,29.055534,True,Ada İskeleleri̇,1,48
+KUCUKSU,Küçüksu,41.079689,29.064926,True,Boğaz İskeleleri̇,1,49
+KUZGUNCUK,Kuzguncuk,41.036977,29.029638,True,Boğaz İskeleleri̇,1,12
+MALTEPE,Maltepe,40.917343,29.129425,True,Merkez İskeleler,1,15
+MODA,Moda,40.978914,29.025099,True,Merkez İskeleler,1,10
+ORTAKOY,Ortaköy,41.047381,29.025528,True,Boğaz İskeleleri̇,1,42
+PASABAHCE,Paşabahçe,41.116655,29.093203,True,Boğaz İskeleleri̇,1,18
+POYRAZ,Poyraz,41.206497,29.130797,False,Boğaz İskeleleri̇,1,0
+RUMELIKAVAGI,Rumeli̇ Kavaği,41.181689,29.075007,True,Boğaz İskeleleri̇,1,21
+SARIYER,Sariyer,41.166364,29.057227,True,Boğaz İskeleleri̇,1,56
+SEDEFADASI,Sedef Adasi,40.853183,29.141931,True,Ada İskeleleri̇,1,1
+SUTLUCE,Sütlüce,41.046671,28.940777,True,Hali̇ç İskeleleri̇,1,58
+USKUDAR,Üsküdar,41.027602,29.015185,True,Merkez İskeleler,1,94
+YENIKOY,Yeni̇köy,41.12165,29.071031,False,Boğaz İskeleleri̇,1,0

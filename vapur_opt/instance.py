@@ -38,6 +38,12 @@ class Instance:
     soc_max: float = 0.90
     name: str = "ornek"
     notes: dict = field(default_factory=dict)
+    battery_max_kwh: dict | None = None    # sinif basina fiziksel batarya ust siniri (yoksa sinirsiz)
+
+    def levels_for(self, k: str) -> list[float]:
+        """k sinifi icin izin verilen batarya duzeyleri."""
+        cap = (self.battery_max_kwh or {}).get(k)
+        return [b for b in self.battery_levels_kwh if cap is None or b <= cap + 1e-9]
 
     def n_k(self, k: str) -> int:
         return sum(1 for v in self.vessels if v.vessel_class == k)

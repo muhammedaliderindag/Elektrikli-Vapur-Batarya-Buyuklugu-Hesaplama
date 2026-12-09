@@ -18,6 +18,10 @@ def verify(inst: Instance, sol: dict) -> dict:
     for i in ch:
         if i not in inst.piers:
             errors.append(f"(6) aday olmayan iskelede unite: {i}")
+    for k, b in B.items():
+        cap = (inst.battery_max_kwh or {}).get(k)
+        if cap is not None and b > cap + TOL:
+            errors.append(f"batarya ust siniri asildi: {k} {b:.0f} > {cap:.0f}")
     elec = unmet = 0.0
     for v in inst.vessels:
         Bk = B[v.vessel_class]
