@@ -173,6 +173,7 @@ okur. Gerçek AIS alıcısı kurulduğunda aynı kod gerçek kayıtlarla çalı�
 | Deniz motorini | 55 TL/L, 0,84 kg/L, motor verimi 0,40 | hibritte karşılanamayan enerji ≈ 12 TL/kWh |
 | Tam elektrikli ceza | 1.000 TL/kWh | duyarlılık analizine açık |
 | Batarya düzeyleri | 250 … 5.000 kWh (11 düzey) | |
+| Sınıf başına batarya üst sınırı | büyük 3.000, orta 1.500, küçük 750 kWh | gemide yer/ağırlık sınırı yerine |
 | Yıllık işletme günü | 365 | hafta içi tasarım günü ile (temkinli) |
 
 Senaryo kodu önerideki Ek 3 ile aynıdır (ör. temel senaryo `E-LFP-H10-M0`); `M+` maliyetleri

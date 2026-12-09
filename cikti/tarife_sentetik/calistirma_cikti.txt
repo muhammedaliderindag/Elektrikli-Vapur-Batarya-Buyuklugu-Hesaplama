@@ -1,0 +1,48 @@
+
+[HALIC] 12 iskele, 6 gemi, 380 bacak
+  MILP Optimal Z=27,862,105 TL/yil  0.8 s  Re=100.0%  Ri=16.67%  sarj={'EYUPSULTAN': 1000, 'KADIKOY': 1000}  B={'orta': 1000}  kontrol=True
+  GA-maks: en iyi fark 6.385%, ortalama 8.048%, en kotu 19.559%, 2.05 s/calistirma
+  GA-ihtiyac: en iyi fark 0.0%, ortalama 0.0%, en kotu 0.0%, 2.04 s/calistirma
+
+[ADALAR] 11 iskele, 14 gemi, 312 bacak
+  MILP Optimal Z=140,092,539 TL/yil  1.8 s  Re=100.0%  Ri=54.55%  sarj={'BESIKTAS': 500, 'BOSTANCI': 2000, 'BUYUKADA': 2000, 'HEYBELIADA': 500, 'KABATAS': 1000, 'KINALIADA': 1000}  B={'buyuk': 2500, 'kucuk': 250}  kontrol=True
+  GA-maks: en iyi fark 10.371%, ortalama 10.587%, en kotu 11.224%, 1.36 s/calistirma
+  GA-ihtiyac: en iyi fark -0.0%, ortalama 0.136%, en kotu 2.8%, 1.46 s/calistirma
+
+[MERKEZ] 6 iskele, 13 gemi, 393 bacak
+  MILP Optimal Z=99,214,154 TL/yil  3.9 s  Re=100.0%  Ri=50.0%  sarj={'KABATAS': 500, 'KADIKOY': 2000, 'USKUDAR': 1000}  B={'buyuk': 1500}  kontrol=True
+  GA-maks: en iyi fark 14.22%, ortalama 14.22%, en kotu 14.22%, 1.12 s/calistirma
+  GA-ihtiyac: en iyi fark -0.0%, ortalama 0.083%, en kotu 0.5%, 1.2 s/calistirma
+
+[TUM_AG] 40 iskele, 69 gemi, 1917 bacak
+  MILP Optimal Z=449,070,741 TL/yil  26.4 s  Re=100.0%  Ri=40.0%  sarj={'ANADOLUKAVAGI': 500, 'ASIYAN': 500, 'BESIKTAS': 1000, 'BEYKOZ': 1000, 'BOSTANCI': 2000, 'BUYUKADA': 1000, 'EMINONU': 500, 'EYUPSULTAN': 500, 'HEYBELIADA': 500, 'ISTINYE': 500, 'KABATAS': 1000, 'KADIKOY': 500, 'MALTEPE': 1000, 'RUMELIKAVAGI': 1000, 'SARIYER': 500, 'USKUDAR': 2000}  B={'buyuk': 2500, 'kucuk': 750, 'orta': 1500}  kontrol=True
+  GA-maks: en iyi fark 16.074%, ortalama 20.193%, en kotu 28.063%, 21.85 s/calistirma
+  GA-ihtiyac: en iyi fark -0.0%, ortalama 1.314%, en kotu 4.077%, 22.29 s/calistirma
+  N<= 0: Ri=  0.0%  Re= 91.8%  Z=31,564,051,020
+  N<= 2: Ri=  5.0%  Re= 95.0%  Z=11,204,309,362
+  N<= 4: Ri= 10.0%  Re= 97.5%  Z=5,623,437,909
+  N<= 6: Ri= 15.0%  Re= 98.6%  Z=2,472,739,487
+  N<= 8: Ri= 20.0%  Re= 99.2%  Z=959,119,352
+  N<=10: Ri= 25.0%  Re= 99.6%  Z=592,603,156
+  N<=12: Ri= 30.0%  Re=100.0%  Z=465,581,267
+  N<=14: Ri= 35.0%  Re=100.0%  Z=449,570,741
+  N<=16: Ri= 40.0%  Re=100.0%  Z=449,070,741
+  E-LFP-H10-M0: Z=449,070,741 Re=100.0% Ri=40.0%
+  E-LFP-H10-M+: Z=507,650,741 Re=100.0% Ri=40.0%
+  E-LFP-H20-M0: Z=495,642,043 Re=99.95% Ri=42.5%
+  E-LFP-H20-M+: Z=562,802,043 Re=99.95% Ri=42.5%
+  E-NMC-H10-M0: Z=550,833,735 Re=100.0% Ri=42.5%
+  E-NMC-H10-M+: Z=629,433,735 Re=100.0% Ri=42.5%
+  E-NMC-H20-M0: Z=585,363,117 Re=100.0% Ri=45.0%
+  E-NMC-H20-M+: Z=665,163,117 Re=100.0% Ri=45.0%
+  H-LFP-H10-M0: Z=432,080,118 Re=98.9% Ri=42.5%
+  H-LFP-H10-M+: Z=478,249,008 Re=98.23% Ri=42.5%
+  H-LFP-H20-M0: Z=468,777,237 Re=98.85% Ri=42.5%
+  H-LFP-H20-M+: Z=515,810,073 Re=98.33% Ri=40.0%
+  H-NMC-H10-M0: Z=494,834,087 Re=96.71% Ri=40.0%
+  H-NMC-H10-M+: Z=538,441,558 Re=96.14% Ri=45.0%
+  H-NMC-H20-M0: Z=538,812,971 Re=97.03% Ri=42.5%
+  H-NMC-H20-M+: Z=585,941,730 Re=94.52% Ri=45.0%
+
+Hipotez: {'aday_iskele': 40, 'yuzde20_unite': 8, 'Re_pct_bu_sinirda': 99.22, 'Z_tl_bu_sinirda': 959119352, 'Z_tl_kisitsiz': 449070741, 'hedef_Re_pct': 80.0, 'sonuc': 'destekleniyor', 'not': 'Sentetik enerji ve maliyetlerle; gercek veriyle yeniden sinanacak.'}
+Ciktilar: /home/user/Elektrikli-Vapur-Batarya-Buyuklugu-Hesaplama/cikti/tarife_sentetik

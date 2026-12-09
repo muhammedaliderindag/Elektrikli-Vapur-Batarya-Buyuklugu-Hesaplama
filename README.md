@@ -49,5 +49,5 @@ yeniden okumak için `--pdf tarife.pdf` verin (`pip install pdfplumber`).
 | `data/islenmis/ais_kayit_sentetik.csv.gz` | Sentetik AIS kayıtları (300 bacak) | sentetik |
 | `data/islenmis/veri_ozeti.json` | Kapsam, filo, kalite kontrol özeti | |
 
-Sonuçlar `cikti/tarife_sentetik/` altındadır. Bu sonuçlar yöntemin gerçek tarife ölçeğinde
+Sonuçlar `cikti/tarife_sentetik/` altında, özetleri [docs/SONRAKI_ADIMLAR_SONUCLARI.md](docs/SONRAKI_ADIMLAR_SONUCLARI.md) dosyasındadır. Bu sonuçlar yöntemin gerçek tarife ölçeğinde
 çalıştığını gösterir; enerji, filo ve maliyet sentetik olduğu için İstanbul için öneri değildir.
