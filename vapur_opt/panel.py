@@ -1,0 +1,188 @@
+"""Kontrol paneli: modelin web arayuzu (docker compose up -d --build, http://localhost:8000).
+
+Panel yeni bir hesap yontemi icermez; simulate, solve_milp, metrics ve verify'i cagirir.
+"""
+from __future__ import annotations
+
+import csv
+import json
+import threading
+from functools import lru_cache
+from pathlib import Path
+from typing import Literal
+
+from fastapi import FastAPI, HTTPException
+from fastapi.middleware.gzip import GZipMiddleware
+from fastapi.staticfiles import StaticFiles
+from pydantic import BaseModel, Field
+
+from . import ag, metrics
+from .check import verify
+from .instance import Instance
+from .milp import solve_milp
+from .senaryo import BASE, Scenario
+from .simulate import simulate
+
+CIKTI = ag.ROOT / "cikti" / "tarife_sentetik"
+WEB = Path(__file__).parent / "panel_web"
+COZUM_SURE_SINIRI_S = 300
+
+app = FastAPI(title="vapur-opt paneli")
+app.add_middleware(GZipMiddleware, minimum_size=2000)
+_cozucu = threading.Lock()
+
+
+class Secim(BaseModel):
+    """Hangi problem ornegi: ag, gun tipi ve senaryo."""
+    model_config = {"frozen": True}
+    ag: Literal["TUM_AG", "HALIC", "ADALAR", "MERKEZ"] = "TUM_AG"
+    gun: Literal["hafta_ici", "cumartesi", "pazar"] = "hafta_ici"
+    sevk: Literal["E", "H"] = "E"
+    kimya: Literal["LFP", "NMC"] = "LFP"
+    hava: Literal[10, 20] = 10
+    maliyet: Literal["M0", "M+", "M-"] = "M0"
+
+    @property
+    def senaryo(self) -> Scenario:
+        return Scenario(self.sevk, self.kimya, self.hava, self.maliyet)
+
+
+class Karar(BaseModel):
+    secim: Secim
+    sarj_kw: dict[str, int]          # iskele -> kW
+    batarya_kwh: dict[str, float]    # sinif -> kWh
+    kural: Literal["ihtiyac", "maks"] = "ihtiyac"
+
+
+class CozumIstegi(BaseModel):
+    secim: Secim
+    en_fazla_unite: int | None = Field(None, ge=0)
+
+
+@lru_cache(maxsize=1)
+def _veri() -> dict:
+    return ag.load()
+
+
+@lru_cache(maxsize=32)
+def _ornek(s: Secim) -> Instance:
+    return ag.build_instance(_veri(), ag.ALT_AGLAR.get(s.ag), day=s.gun, scenario=s.senaryo, name=s.ag)
+
+
+def _csv(ad: str) -> list[dict]:
+    with open(CIKTI / ad, encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f))
+
+
+def _satir_karari(r: dict) -> dict:
+    """sonuc_senaryo.csv satirindaki sarj ve batarya sutunlarini cozer."""
+    ciftler = (p.split(":") for p in r["charging_piers"].split(";") if p)
+    return {"sarj_kw": {i: int(kw.removesuffix("kW")) for i, kw in ciftler},
+            "batarya_kwh": json.loads(r["battery_kwh_by_class"]), "Z_tl": float(r["cost_tl"])}
+
+
+def _referans(s: Secim) -> dict | None:
+    """Bu ag ve senaryo icin model_calistir.py'nin kaydettigi MILP cozumu; yoksa None."""
+    if s.gun != "hafta_ici":
+        return None
+    for r in _csv("sonuc_senaryo.csv"):
+        if r["method"] == "MILP" and r["network"] == s.ag and r["scenario_id"] == s.senaryo.code:
+            return _satir_karari(r)
+    return None
+
+
+def _gosterge(inst: Instance, sol: dict) -> dict:
+    tr = sol["trajectories"].values()
+    kontrol = verify(inst, sol)
+    return {
+        "Z_tl": sol["objective"],
+        "kalemler_tl": {
+            "sarj": sum(inst.charger_cost[j] for j in sol["chargers"].values()),
+            "batarya": sum(inst.battery_cost_per_kwh * inst.n_k(k) * sol["battery_kwh"][k] for k in inst.classes),
+            "elektrik": inst.days * inst.elec_price * sum(sum(t["q"]) for t in tr) / inst.eta_c,
+            "karsilanamayan": inst.days * inst.unmet_cost * sum(sum(t["u"]) for t in tr),
+        },
+        "Re_pct": metrics.electric_share(inst, sol), "Ri_pct": metrics.charger_share(inst, sol),
+        "karsilanamayan_kwh_gun": sum(sum(t["u"]) for t in tr),
+        "co2": metrics.co2_t_per_year(inst, sol),
+        "dogrulama": {"ok": kontrol["ok"], "hatalar": kontrol["errors"][:5]},
+        "sarj_kw": {i: int(inst.charger_kw[j]) for i, j in sol["chargers"].items()},
+        "batarya_kwh": sol["battery_kwh"],
+        "yorunge": {v: {k: [round(x, 2) for x in xs] for k, xs in t.items()} for v, t in sol["trajectories"].items()},
+    }
+
+
+@app.post("/api/ag")
+def ag_bilgisi(s: Secim) -> dict:
+    inst = _ornek(s)
+    isk = _veri()["iskeleler"].set_index("pier_id")
+    legs = inst.notes["legs"]
+    return {
+        "iskeleler": [{"id": i, "ad": isk.at[i, "name"], "lat": float(isk.at[i, "lat"]),
+                       "lon": float(isk.at[i, "lon"])} for i in inst.piers],
+        "siniflar": [{"id": k, "gemi": inst.n_k(k), "duzeyler": inst.levels_for(k)} for k in inst.classes],
+        "guc_kw": [int(p) for p in inst.charger_kw],
+        "soc": [inst.soc_min, inst.soc_max],
+        "gemiler": [{"id": v.vessel_id, "sinif": v.vessel_class, "bacaklar": [
+            {"id": t.trip_id, "hat": legs[t.trip_id]["line_id"],
+             "kalkis": legs[t.trip_id]["dep_pier_id"], "varis": legs[t.trip_id]["arr_pier_id"],
+             "t0": int(legs[t.trip_id]["dep_min"]), "t1": int(legs[t.trip_id]["arr_min"]),
+             "kwh": t.energy_kwh} for t in v.trips]} for v in inst.vessels],
+        "bacak": inst.n_trips, "senaryo": s.senaryo.code, "referans": _referans(s),
+    }
+
+
+@app.post("/api/simule")
+def simule(k: Karar) -> dict:
+    inst = _ornek(k.secim)
+    if yabanci := set(k.sarj_kw) - set(inst.piers):
+        raise HTTPException(422, f"Bu ağda aday olmayan iskele: {', '.join(sorted(yabanci))}")
+    if gecersiz := set(k.sarj_kw.values()) - set(inst.charger_kw):
+        raise HTTPException(422, f"Geçersiz şarj gücü (kW): {sorted(gecersiz)}")
+    if set(k.batarya_kwh) != set(inst.classes):
+        raise HTTPException(422, f"Batarya şu sınıflar için verilmeli: {', '.join(inst.classes)}")
+    for sinif, b in k.batarya_kwh.items():
+        if b not in inst.levels_for(sinif):
+            raise HTTPException(422, f"{sinif} sınıfı için geçersiz batarya düzeyi: {b:g} kWh")
+    sarj = {i: inst.charger_kw.index(kw) for i, kw in k.sarj_kw.items()}
+    return _gosterge(inst, simulate(inst, sarj, k.batarya_kwh, k.kural))
+
+
+@app.post("/api/coz")
+def coz(c: CozumIstegi) -> dict:
+    if not _cozucu.acquire(blocking=False):
+        raise HTTPException(409, "Başka bir çözüm sürüyor. Bitince yeniden deneyin.")
+    try:
+        inst = _ornek(c.secim)
+        try:
+            sol = solve_milp(inst, time_limit_s=COZUM_SURE_SINIRI_S, max_chargers=c.en_fazla_unite)
+        except TypeError:   # HiGHS uygun cozum bulamadan durdu: degisken degerleri None
+            sol = None
+        if sol is None or sol["objective"] is None:
+            raise HTTPException(504, f"{COZUM_SURE_SINIRI_S} saniyede uygun çözüm bulunamadı. "
+                                     "Daha küçük bir ağ seçin veya ünite sınırını kaldırın.")
+        # Cozucu toleransi (1499,9999...) yuvarlanir ki sonuc /api/simule'ye geri verilebilsin.
+        sol["battery_kwh"] = {k: min(inst.levels_for(k), key=lambda d: abs(d - b)) for k, b in sol["battery_kwh"].items()}
+        return _gosterge(inst, sol) | {"durum": sol["status"], "sure_s": sol["runtime_s"]}
+    finally:
+        _cozucu.release()
+
+
+@app.get("/api/sonuclar")
+def sonuclar() -> dict:
+    ozet = json.loads((CIKTI / "ozet.json").read_text(encoding="utf-8"))
+    ga = [{"ag": r["network"], "yontem": r["method"], "fark_pct": float(r["gap_pct"])}
+          for r in _csv("sonuc_senaryo.csv") if r["method"].startswith("GA")]
+    senaryolar = [_satir_karari(r) | {
+        "kod": r["scenario_id"], "Re_pct": float(r["electric_share_pct"]), "Ri_pct": float(r["charger_share_pct"]),
+        "co2_t": float(r["co2_t"])} for r in _csv("senaryolar_tum_ag.csv")]
+    return {"temel_senaryo": BASE.code, "odunlesim": ozet["odunlesim"], "hipotez": ozet["hipotez"],
+            "ga": ga, "senaryolar": senaryolar}
+
+
+@app.get("/api/harita")
+def harita() -> dict:
+    return json.loads((ag.DATA / "harita.json").read_text(encoding="utf-8"))
+
+
+app.mount("/", StaticFiles(directory=WEB, html=True), name="web")

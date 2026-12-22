@@ -32,6 +32,11 @@ EXTRA_DETOUR = {
 }
 
 
+def baslik_tr(s: str) -> str:
+    """Turkce baslik duzeni: str.title() "I" ve "İ" harflerini bozar (KADIKÖY -> Kadiköy)."""
+    return " ".join(w[0] + w[1:].replace("İ", "i").replace("I", "ı").lower() for w in s.split())
+
+
 def pier_id(name: str) -> str:
     base = re.sub(r"-\d+$", "", name.strip())
     base = base.replace("İ", "I").replace("ı", "i")
@@ -66,8 +71,8 @@ def piers_from_kml(path: str | Path) -> list[dict]:
         pid = pier_id(m["name"])
         if m["name"].upper() == "EMİNÖNÜ HALİÇ":
             pid = "EMINONUHALIC"
-        n = nodes.setdefault(pid, {"pier_id": pid, "name": re.sub(r"-\d+$", "", m["name"]).title(),
-                                   "group": m["group"].title(), "pts": []})
+        n = nodes.setdefault(pid, {"pier_id": pid, "name": baslik_tr(re.sub(r"-\d+$", "", m["name"])),
+                                   "group": baslik_tr(m["group"]), "pts": []})
         n["pts"].append((m["lat"], m["lon"]))
     out = []
     for pid, n in sorted(nodes.items()):

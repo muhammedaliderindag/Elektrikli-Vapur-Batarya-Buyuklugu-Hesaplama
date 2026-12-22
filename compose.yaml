@@ -1,0 +1,9 @@
+services:
+  panel:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"   # yalnizca bu bilgisayardan erisilir
+    volumes:
+      - ./data:/app/data:ro
+      - ./cikti:/app/cikti:ro
+    restart: unless-stopped

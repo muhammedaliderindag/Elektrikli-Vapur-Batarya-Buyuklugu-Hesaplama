@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>vapur-opt paneli</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23cfe6f2'/%3E%3Cpath d='M16 3c5 5 6 14 5 24H11C10 17 11 8 16 3z' fill='%2317324d'/%3E%3Crect x='13' y='14' width='6' height='6' fill='%23b0217f'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="stil.css">
+<script type="module" src="panel.js"></script>
+</head>
+<body>
+<header class="ust">
+  <h1>vapur-opt</h1>
+  <fieldset id="secim" class="secim">
+    <legend class="gizli">Ağ, gün ve senaryo</legend>
+    <label>Ağ <select name="ag">
+      <option value="TUM_AG">Tüm ağ</option><option value="MERKEZ">Merkez</option>
+      <option value="ADALAR">Adalar</option><option value="HALIC">Haliç</option></select></label>
+    <label>Gün <select name="gun">
+      <option value="hafta_ici">Hafta içi</option><option value="cumartesi">Cumartesi</option>
+      <option value="pazar">Pazar</option></select></label>
+    <label>Sevk <select name="sevk"><option value="E">Tam elektrikli</option><option value="H">Hibrit</option></select></label>
+    <label>Batarya <select name="kimya"><option>LFP</option><option>NMC</option></select></label>
+    <label>Kötü hava payı <select name="hava"><option value="10">%10</option><option value="20">%20</option></select></label>
+    <label>Birim maliyet <select name="maliyet">
+      <option value="M0">Temel</option><option value="M+">%20 yüksek</option><option value="M-">%20 düşük</option></select></label>
+  </fieldset>
+  <p class="uyari-not">Enerji, filo ve maliyet verisi sentetik; İstanbul için öneri değildir.</p>
+</header>
+<p id="hata" class="hata" role="alert" hidden></p>
+
+<main>
+  <section class="harita-kap" aria-label="Harita">
+    <div id="harita"></div>
+    <div class="harita-dugme">
+      <button type="button" id="yakin" aria-label="Yakınlaştır">+</button>
+      <button type="button" id="uzak" aria-label="Uzaklaştır">−</button>
+      <button type="button" id="sigdir">Sığdır</button>
+    </div>
+    <div id="lejant" class="lejant"></div>
+    <div id="iskele-kutu" class="iskele-kutu" role="dialog" aria-label="Şarj ünitesi seç" hidden></div>
+  </section>
+
+  <section class="sag">
+    <div id="gosterge" class="gosterge" aria-live="polite"></div>
+    <div id="durum" class="durum"></div>
+    <div class="sekmeler" role="tablist" aria-label="Görünüm">
+      <button role="tab" id="s-karar" aria-controls="icerik" data-sekme="karar">Karar</button>
+      <button role="tab" id="s-gemiler" aria-controls="icerik" data-sekme="gemiler">Gemiler</button>
+      <button role="tab" id="s-karsilastirma" aria-controls="icerik" data-sekme="karsilastirma">Karşılaştırma</button>
+    </div>
+    <div id="icerik" class="icerik" role="tabpanel" tabindex="-1"></div>
+  </section>
+</main>
+
+<footer class="zaman">
+  <button type="button" id="oynat">Oynat</button>
+  <output id="saat" class="saat" for="an"></output>
+  <div class="zaman-orta">
+    <div id="etkinlik"></div>
+    <input type="range" id="an" step="1" aria-label="Günün saati">
+  </div>
+  <dl id="sayim" class="sayim"></dl>
+</footer>
+<div id="ipucu" class="ipucu" hidden></div>
+</body>
+</html>
