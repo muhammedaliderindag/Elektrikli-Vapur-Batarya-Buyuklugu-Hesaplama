@@ -22,11 +22,26 @@ veri hattı; enerji, filo ve maliyet verisi **sentetik** (bkz. [docs/SENTETIK_VE
 | `vapur_opt/sentetik.py` | 2.3, İP2 | **Sentetik** gemi sınıfları, hız profilleri, sefer enerjisi, AIS kayıtları |
 | `vapur_opt/senaryo.py` | Ek 3 | 16 senaryo ve **sentetik** maliyet parametreleri |
 | `vapur_opt/ag.py` | İP3 | İşlenmiş CSV'lerden alt ağ / tüm ağ problem örneği |
+| `vapur_opt/panel.py`, `panel_web/` | | Web kontrol paneli |
+
+## Kontrol paneli
+
+```bash
+docker compose up -d --build     # http://localhost:8000
+docker compose down              # kapatır
+```
+
+Panel şarj ünitesi ve batarya seçimini haritada denemeyi, sonucu anında görmeyi ve MILP'i tarayıcıdan başlatmayı sağlar.
+Yalnızca bu bilgisayardan erişilir. `data/` ve `cikti/` salt okunur bağlanır; `model_calistir.py` yeniden çalıştırılınca sayfayı
+yenilemek yeter, `veri_hazirla.py` sonrasında `docker compose restart` gerekir. Kod: `vapur_opt/panel.py` (API) ve `vapur_opt/panel_web/` (arayüz).
+
+Harita verisi `data/islenmis/harita.json`: kıyı çizgisi © OpenStreetMap katkıcıları (ODbL). `scripts/harita_hazirla.py` üretir;
+rotalar şematiktir, yalnızca çizimde kullanılır.
 
 ## Çalıştırma
 
 ```bash
-pip install "pulp==2.9.0" highspy pandas matplotlib pytest
+pip install -r requirements.txt
 python -m pytest -q tests
 python scripts/demo_sentetik.py --runs 30           # 8 iskeleli oyuncak ağ (v0.1.0)
 python scripts/veri_hazirla.py                      # tarife + KML -> data/islenmis/*.csv
@@ -47,6 +62,7 @@ yeniden okumak için `--pdf tarife.pdf` verin (`pip install pdfplumber`).
 | `data/islenmis/sefer_zinciri.csv`, `bos_seyirler.csv` | Gemi-sefer zincirleri | sentetik |
 | `data/islenmis/sefer_enerji.csv` | Bacak enerjisi (hava payı hariç) | sentetik |
 | `data/islenmis/ais_kayit_sentetik.csv.gz` | Sentetik AIS kayıtları (300 bacak) | sentetik |
+| `data/islenmis/harita.json` | Panel haritası: kıyı çizgisi ve şematik rotalar | kıyı gerçek, rotalar sentetik |
 | `data/islenmis/veri_ozeti.json` | Kapsam, filo, kalite kontrol özeti | |
 
 Sonuçlar `cikti/tarife_sentetik/` altında, özetleri [docs/SONRAKI_ADIMLAR_SONUCLARI.md](docs/SONRAKI_ADIMLAR_SONUCLARI.md) dosyasındadır. Bu sonuçlar yöntemin gerçek tarife ölçeğinde

@@ -82,6 +82,6 @@ def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ic
         elec_price=p["elec_price"], unmet_cost=p["unmet_cost"], days=p["days"], eta_c=p["eta_c"],
         c_max=p["c_max"], soc_min=p["soc_min"], soc_max=p["soc_max"], battery_max_kwh=p["battery_max_kwh"],
         name=name or f"{'+'.join(lines) if lines else 'TUM_AG'}_{day}_{scenario.code}",
-        notes={"mech_kwh": mech, "scenario": scenario.code, "deadheads": len(deadheads),
+        notes={"mech_kwh": mech, "scenario": scenario.code, "deadheads": len(deadheads), "legs": trip_info,
                "sentetik": "Enerji, zincir ve maliyetler sentetiktir; bkz. docs/SENTETIK_VERI.md"},
     )

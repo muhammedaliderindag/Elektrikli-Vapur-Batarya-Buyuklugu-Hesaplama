@@ -55,23 +55,29 @@ KML'deki 56 yer iminden arabalı iskeleler çıkarılıp çok yanaşmalı iskele
 
 | En fazla ünite | Ri | Re | Z (milyon TL/yıl) |
 | --- | --- | --- | --- |
-| 0 | %0 | %91,8 | 31.564 |
-| 4 | %10 | %97,5 | 5.623 |
-| **8** | **%20** | **%99,2** | **959** |
+| 0 | %0 | %59,2 | 31.564 |
+| 4 | %10 | %90,9 | 5.623 |
+| **8** | **%20** | **%98,3** | **959** |
 | 12 | %30 | %100 | 466 |
 | 16 (kısıtsız) | %40 | %100 | 449 |
 
-İskelelerin %20'sine (8 iskele) ünite kurulduğunda seferlerin %99,2'si tam elektrikli: hipotez bu
-sentetik veride **destekleniyor**. Ancak sınıf başına batarya üst sınırları (büyük 3.000, orta 1.500,
-küçük 750 kWh) içinde hiç şarj ünitesi olmadan bile Re %91,8 çıkıyor; yani Re göstergesi tek başına
-ayırt edici değil, ayrımı maliyet yapıyor (%20 sınırında Z, kısıtsız optimumun 2,1 katı). Gerçek
-veriyle Re'nin yanında karşılanamayan enerji miktarı (kWh) da raporlanmalı.
+İskelelerin %20'sine (8 iskele) ünite kurulduğunda seferlerin %98,3'ü tam elektrikli: hipotez bu
+sentetik veride **destekleniyor**. Hiç şarj ünitesi yokken, sınıf başına batarya üst sınırlarında (büyük
+3.000, orta 1.500, küçük 750 kWh) Re %59,2'de kalıyor; %80 hedefi 4 üniteyle (%10) aşılıyor. Maliyet
+daha yavaş düşüyor: %20 sınırında Z, kısıtsız optimumun 2,1 katı. Gerçek veriyle Re'nin yanında
+karşılanamayan enerji miktarı (kWh) da raporlanmalı.
+
+> **Düzeltme (Re hesabı).** Önceki sürüm Re'yi MILP çözümündeki karşılanamayan enerji dağılımından
+> okuyordu. Maliyet yalnızca toplam miktara bağlı olduğundan MILP eksik enerjiyi az sayıda sefere
+> yığabiliyor, Re de olduğundan yüksek çıkıyordu (0 ünitede %91,8; 8 ünitede %99,2). Artık aynı
+> şarj/batarya kararı simüle ediliyor ve eksik enerji, bataryanın yetmediği seferde sayılıyor
+> (`metrics.electric_share`). Z, şarj yerleşimi, batarya ve CO₂ sonuçları değişmedi.
 
 ### 16 senaryo (Ek 3, tüm ağ, MILP)
 
 `cikti/tarife_sentetik/senaryolar_tum_ag.csv`. Özet: Z 432–665 milyon TL/yıl; Ri %40–45. NMC,
 LFP'den %15-23 pahalı (birim maliyet ve dar kullanılabilir aralık). Hibritte (dizel ≈ 12 TL/kWh)
-Re %94,5–98,9'a iniyor, tam elektrikli senaryolarda %99,95–100.
+Re %90,5–98,2'ye iniyor, tam elektrikli senaryolarda %99,95–100.
 
 ## 5. AIS
 
