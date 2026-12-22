@@ -3,13 +3,20 @@ from __future__ import annotations
 
 from . import energy
 from .instance import Instance
+from .simulate import simulate
 
 EPS = 1e-3
 
 
 def electric_share(inst: Instance, sol: dict) -> float:
-    """Re: bataryadan karsilanamayan enerji olmadan (u = 0) tamamlanan seferlerin orani (%)."""
-    ok = sum(1 for v in inst.vessels for u in sol["trajectories"][v.vessel_id]["u"] if u <= EPS)
+    """Re: bataryadan karsilanamayan enerji olmadan (u = 0) tamamlanan seferlerin orani (%).
+
+    Cozumun kendi u dagilimi kullanilmaz: maliyet yalnizca toplam u'ya bagli oldugundan MILP eksik
+    enerjinin tamamini tek sefere yigabilir ve Re oldugundan yuksek cikar. Ayni sarj/batarya karari
+    simule edilir; eksik enerji, bataryanin yetmedigi seferde sayilir.
+    """
+    tr = simulate(inst, sol["chargers"], sol["battery_kwh"], "ihtiyac")["trajectories"]
+    ok = sum(1 for t in tr.values() for u in t["u"] if u <= EPS)
     return 100.0 * ok / inst.n_trips
 
 

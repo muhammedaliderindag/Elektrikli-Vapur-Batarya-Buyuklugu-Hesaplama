@@ -259,7 +259,7 @@
   "hipotez": {
     "aday_iskele": 40,
     "yuzde20_unite": 8,
-    "Re_pct_bu_sinirda": 99.22,
+    "Re_pct_bu_sinirda": 98.33,
     "Z_tl_bu_sinirda": 959119352,
     "Z_tl_kisitsiz": 449070741,
     "hedef_Re_pct": 80.0,
@@ -271,7 +271,7 @@
       "en_fazla_unite": 0,
       "kurulan": 0,
       "Ri_pct": 0.0,
-      "Re_pct": 91.81,
+      "Re_pct": 59.21,
       "Z_tl": 31564051020,
       "durum": "Optimal",
       "batarya_kwh": {
@@ -285,7 +285,7 @@
       "en_fazla_unite": 2,
       "kurulan": 2,
       "Ri_pct": 5.0,
-      "Re_pct": 95.04,
+      "Re_pct": 78.25,
       "Z_tl": 11204309362,
       "durum": "Optimal",
       "batarya_kwh": {
@@ -302,7 +302,7 @@
       "en_fazla_unite": 4,
       "kurulan": 4,
       "Ri_pct": 10.0,
-      "Re_pct": 97.5,
+      "Re_pct": 90.92,
       "Z_tl": 5623437909,
       "durum": "Optimal",
       "batarya_kwh": {
@@ -321,7 +321,7 @@
       "en_fazla_unite": 6,
       "kurulan": 6,
       "Ri_pct": 15.0,
-      "Re_pct": 98.59,
+      "Re_pct": 94.99,
       "Z_tl": 2472739487,
       "durum": "Optimal",
       "batarya_kwh": {
@@ -342,7 +342,7 @@
       "en_fazla_unite": 8,
       "kurulan": 8,
       "Ri_pct": 20.0,
-      "Re_pct": 99.22,
+      "Re_pct": 98.33,
       "Z_tl": 959119352,
       "durum": "Optimal",
       "batarya_kwh": {
@@ -365,7 +365,7 @@
       "en_fazla_unite": 10,
       "kurulan": 10,
       "Ri_pct": 25.0,
-      "Re_pct": 99.63,
+      "Re_pct": 99.43,
       "Z_tl": 592603156,
       "durum": "Optimal",
       "batarya_kwh": {
