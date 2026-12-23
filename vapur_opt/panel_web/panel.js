@@ -1,16 +1,20 @@
 // Panel durumu, API cagrilari ve sayfalar.
-import { el, sayi, yuzde, milyon, saat, SINIF, socEgrisi, uniteEgrisi, gaSeridi, etkinlikAlani, ipucuGizle } from "./grafik.js";
+import { el, modul, sayi, yuzde, milyon, saat, SINIF, socEgrisi, uniteEgrisi, gaSeridi, etkinlikAlani, ipucuGizle } from "./grafik.js";
 import { haritaKur, govde } from "./harita.js";
+import { hesapSayfasi, dogrulukSayfasi, girdiOzeti } from "./hesap.js";
+import { verilerSayfasi } from "./veriler.js";
 
 const $ = (id) => document.getElementById(id);
 const EPS = 1e-3;                 // metrics.EPS ile ayni
 const HIZ = 10;                   // oynatmada saniyede gecen dakika
-const SAYFALAR = { harita: "Harita", yerlesim: "Yerleşim", gemiler: "Gemiler", karsilastirma: "Karşılaştırma" };
+const SAYFALAR = { harita: "Harita", yerlesim: "Yerleşim", gemiler: "Gemiler", hesap: "Hesap", karsilastirma: "Karşılaştırma", dogruluk: "Doğruluk", veriler: "Veriler" };
 const secimForm = $("secim");
 const D = {
   secim: null, bilgi: null, karar: null, sonuc: null, sonuclar: null,
   referanslar: new Map(), ref: null,   // ref: { karar, sonuc }
   sayfa: "harita", gemi: null, t: 510, oynuyor: false, kutu: null, cozum: null, not: "", unite: "",
+  girdi: undefined,                    // yalnizca varsayilandan farkli model girdileri
+  sinif: "buyuk", hesap: null,         // hesap: /api/hesap yaniti + hesaplandigi sonuc
 };
 let harita, socAn = null, simSira = 0, agSira = 0;
 
@@ -35,7 +39,7 @@ const dene = (f) => async (...a) => { try { hataYaz(null); return await f(...a);
 const anahtar = (s) => JSON.stringify(s);
 const formSecimi = () => {
   const f = Object.fromEntries([...secimForm.querySelectorAll("select")].map((x) => [x.name, x.value]));
-  return { ...f, hava: +f.hava };
+  return { ...f, hava: +f.hava, ...(D.girdi && { girdi: D.girdi }) };
 };
 const ayniKarar = (a, b) => a.kural === b.kural
   && JSON.stringify(Object.entries(a.sarj_kw).sort()) === JSON.stringify(Object.entries(b.sarj_kw).sort())
@@ -105,11 +109,13 @@ const uniteDegis = (id, kw) => {
   if (kw) s[id] = kw; else delete s[id];
   return kararDegis({ sarj_kw: s });
 };
+/** Model girdilerini degistirir (undefined: varsayilan); yerlesim korunur, varsayilana donuste kayitli cozum gelir. */
+const girdiUygula = dene((girdi) => { D.girdi = girdi; return agYukle(formSecimi()); });
 /** Kayitli cozumu yukler ve haritada gosterir. */
 const cozumYukle = dene(async (secim, r, not) => {
   if (D.cozum) throw new Error("MILP çözülüyor. Bitince yeniden deneyin.");
   for (const x of secimForm.querySelectorAll("select")) x.value = secim[x.name];
-  D.not = not;
+  D.not = not; D.girdi = undefined;
   await agYukle(secim, kararYap(r));
   sayfayaGit("harita");
 });
@@ -136,6 +142,7 @@ function gostergeCiz() {
 
 function durumCiz() {
   const c = [];
+  if (D.girdi) c.push(el("span", { class: "girdi-uyari" }, `Değiştirilmiş girdiler: ${girdiOzeti(D.girdi)}.`), el("button", { type: "button", class: "baglanti", disabled: !!D.cozum, onclick: () => girdiUygula(undefined) }, "Varsayılana dön"));
   if (D.cozum) c.push(el("span", {}, `MILP çözülüyor, ${Math.floor((Date.now() - D.cozum) / 1000)} sn.`));
   else if (D.not) c.push(el("span", {}, D.not));
   if (D.ref) {
@@ -150,8 +157,6 @@ function durumCiz() {
 }
 
 // ---- Sayfalar -------------------------------------------------------------------------
-const modul = (baslik, ...c) => el("section", { class: "modul" }, el("h2", {}, baslik), ...c);
-
 function gucSecici(ad, id, kw, sinif = "") {
   return el("div", { class: "guc " + sinif, role: "radiogroup", "aria-label": `${D.ad[id]} şarj ünitesi` },
     [0, ...D.bilgi.guc_kw].map((p) => el("label", {},
@@ -282,14 +287,48 @@ function karsilastirmaSayfasi(kap) {
   gaSeridi(g3, ["TUM_AG", "MERKEZ", "ADALAR", "HALIC"].flatMap((a) => [["GA-ihtiyac", "ihtiyaç"], ["GA-maks", "en fazla"]].map(([m, ad]) => ({ ad: `${AG_AD[a]}, ${ad}`, fark: ga.filter((x) => x.ag === a && x.yontem === m).map((x) => x.fark_pct) }))));
 }
 
+/** Hesap sayfasinin verisi; karar ya da girdi degisince yeniden istenir. */
+const hesapYukle = dene(async () => {
+  const sonuc = D.sonuc;
+  const r = await api("hesap", { secim: D.secim, ...D.karar });
+  if (sonuc !== D.sonuc) return;       // arada karar degisti; yeni cizim yeni istek yapar
+  D.hesap = { sonuc, ...r };
+  if (D.sayfa === "hesap") sayfaCiz();
+});
+/** Veriler sayfasindaki gemiler temel kosullarin filosudur; gerekirse once o kosullara donulur. */
+const veridenGemi = dene(async (id) => {
+  if (anahtar(D.secim) !== anahtar(TEMEL)) {
+    if (D.cozum) throw new Error("MILP çözülüyor. Bitince yeniden deneyin.");
+    for (const x of secimForm.querySelectorAll("select")) x.value = TEMEL[x.name];
+    D.girdi = undefined;
+    await agYukle(TEMEL);
+  }
+  gemiSec(id);
+});
+const SATIR_SEC = {
+  gemiler: ([id]) => () => veridenGemi(id),
+  iskeleler: ([ad]) => { const i = D.bilgi.iskeleler.find((x) => x.ad === ad); return i && (() => { sayfayaGit("harita"); kutuAc(i.id); }); },
+};
+
 function sayfaCiz() {
   if (!D.sonuc) return;
+  if (D.sayfa === "hesap" && D.hesap?.sonuc !== D.sonuc) {
+    const kap = $("icerik");
+    if (kap.dataset.sayfa !== "hesap") kap.replaceChildren(el("p", { class: "aciklama" }, "Hesaplanıyor…"));
+    kap.dataset.sayfa = "hesap"; kap.classList.add("bekliyor");
+    hesapYukle();
+    return;
+  }
   const kap = $("icerik"), kaydir = kap.scrollTop, o = document.activeElement;
   const odak = kap.contains(o) && (o.id ? "#" + o.id : o.name ? `input[name="${o.name}"]:checked` : o.dataset.gemi && `[data-gemi="${o.dataset.gemi}"]`);
   socAn = null;
-  kap.replaceChildren();
+  kap.replaceChildren(); kap.dataset.sayfa = D.sayfa; kap.classList.remove("bekliyor");
   if (D.sayfa === "harita") { etkinlikAlani($("etkinlik"), D.sayimlar); return; }
-  ({ yerlesim: yerlesimSayfasi, gemiler: gemilerSayfasi, karsilastirma: karsilastirmaSayfasi })[D.sayfa](kap);
+  ({
+    yerlesim: yerlesimSayfasi, gemiler: gemilerSayfasi, karsilastirma: karsilastirmaSayfasi, dogruluk: (k) => dogrulukSayfasi(k, D),
+    hesap: (k) => hesapSayfasi(k, D, { sinifSec: (s) => { D.sinif = s; sayfaCiz(); }, kararDegis, gemiSec, uygula: girdiUygula }),
+    veriler: dene((k) => verilerSayfasi(k, api, dene, SATIR_SEC)),
+  })[D.sayfa](kap);
   kap.scrollTop = kaydir;
   if (odak) kap.querySelector(odak)?.focus({ preventScroll: true });
 }
@@ -302,6 +341,8 @@ function sayfaGoster() {
   for (const a of document.querySelectorAll("nav a")) {
     if (a.hash === "#/" + D.sayfa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
   }
+  const nav = document.querySelector("nav"), secili = nav.querySelector("[aria-current]");
+  nav.scrollLeft = secili.offsetLeft - (nav.clientWidth - secili.offsetWidth) / 2;      // dar ekranda sekmeler kayar
   $("sayfa-harita").hidden = !haritada; $("icerik").hidden = haritada;
   if (haritada) $("harita-yan").prepend($("gosterge")); else $("icerik").before($("gosterge"));
   if (!haritada) { oynat(false); kutuKapat(); }

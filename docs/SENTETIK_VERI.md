@@ -22,6 +22,7 @@ sentetik değerlerin nasıl üretildiğini tek tek açıklar.
 | İskeleler arası mesafe | Kuş uçuşu × kıvrım katsayısı | **Sentetik** | `data/islenmis/mesafe_matrisi_nm.csv` |
 | Hat → gemi sınıfı | Elle atama | **Sentetik** | `vapur_opt/tarife_tanim.py` (`HATLAR`) |
 | Gemi sınıfı güç/hız/otel yükü | Literatür mertebesinde yer tutucu | **Sentetik** | `vapur_opt/sentetik.py` (`SINIFLAR`) |
+| Yayımlanan gemi bilgileri (29 gemi) | Şehir Hatları sitesi; modelde kullanılmaz | **Gerçek** (güç birimi varsayım) | `data/ham/gemi_yayin_degerleri.csv` |
 | Sefer zincirleri (gemi-sefer eşleşmesi) | Açgözlü araç çizelgeleme | **Sentetik** | `data/islenmis/sefer_zinciri.csv` |
 | Hız profilleri ve sefer enerjisi | Trapez hız profili + P∝v³ | **Sentetik** | `data/islenmis/sefer_enerji.csv` |
 | AIS kayıtları | Sentetik üretici | **Sentetik** (MMSI'ler 990000xxx) | `data/islenmis/ais_kayit_sentetik.csv.gz` |

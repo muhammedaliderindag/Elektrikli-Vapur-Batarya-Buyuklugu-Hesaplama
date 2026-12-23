@@ -13,7 +13,8 @@ veri hattı; enerji, filo ve maliyet verisi **sentetik** (bkz. [docs/SENTETIK_VE
 | `vapur_opt/milp.py` | 2.4, Ek 2 | (1)–(7) kısıtlı MILP modeli, PuLP + HiGHS |
 | `vapur_opt/simulate.py` | Ek 2 | Açgözlü şarj simülasyonu ("maks" ve "ihtiyac" kuralları) |
 | `vapur_opt/ga.py` | 2.4, Ek 2 | Genetik algoritma |
-| `vapur_opt/check.py` | Ek 4 | Bağımsız çözüm doğrulama betiği |
+| `vapur_opt/check.py` | Ek 4 | Bağımsız çözüm doğrulama betiği, bütün seçenekleri deneyen arama |
+| `vapur_opt/batarya.py` | 2.4 | Gemi başına gereken batarya kapasitesi ve düzey karşılaştırması |
 | `vapur_opt/metrics.py` | Ek 5 | Re, Ri, optimallik farkı |
 | `vapur_opt/schemas.py` | Ek 4 | CSV şemaları ve kalite kontrol kuralları |
 | `vapur_opt/tarife.py`, `tarife_tanim.py` | 2.2, İP1 | Kış tarifesi PDF'inin sefer tablosuna dönüştürülmesi |
@@ -21,7 +22,8 @@ veri hattı; enerji, filo ve maliyet verisi **sentetik** (bkz. [docs/SENTETIK_VE
 | `vapur_opt/zincir.py` | 2.2, İP2 | Tarifeden sefer zincirleri (araç çizelgeleme, boş seyir) |
 | `vapur_opt/sentetik.py` | 2.3, İP2 | **Sentetik** gemi sınıfları, hız profilleri, sefer enerjisi, AIS kayıtları |
 | `vapur_opt/senaryo.py` | Ek 3 | 16 senaryo ve **sentetik** maliyet parametreleri |
-| `vapur_opt/ag.py` | İP3 | İşlenmiş CSV'lerden alt ağ / tüm ağ problem örneği |
+| `vapur_opt/ag.py` | İP3 | İşlenmiş CSV'lerden alt ağ / tüm ağ problem örneği, değiştirilebilir girdiler (`Girdi`) |
+| `vapur_opt/veri_katalogu.py` | Ek 1 | Projedeki veri setlerinin listesi, gerçek/sentetik etiketleri |
 | `vapur_opt/panel.py`, `panel_web/` | | Web kontrol paneli |
 
 ## Kontrol paneli
@@ -32,7 +34,13 @@ docker compose down              # kapatır
 ```
 
 Panel şarj ünitesi ve batarya seçimini haritada denemeyi, sonucu anında görmeyi ve MILP'i tarayıcıdan başlatmayı sağlar.
-Dört sayfası vardır: Harita (gün akışı), Yerleşim (ünite, batarya ve MILP), Gemiler (doluluk) ve Karşılaştırma (kayıtlı sonuçlar).
+Sayfaları:
+
+* **Harita:** gün akışı. **Yerleşim:** ünite, batarya ve MILP. **Gemiler:** doluluk.
+* **Hesap:** batarya kapasitesinin adım adım hesabı; gemi gücü, hız üssü, maliyet gibi girdiler buradan değiştirilir.
+* **Karşılaştırma:** kayıtlı sonuçlar. **Doğruluk:** doğrulama sınamaları, duyarlılık analizi, iskele öncelik listesi.
+* **Veriler:** projedeki bütün veri setleri, gerçek/sentetik etiketiyle; arama, sıralama ve CSV indirme.
+
 Yalnızca bu bilgisayardan erişilir. `data/` ve `cikti/` salt okunur bağlanır; `model_calistir.py` yeniden çalıştırılınca sayfayı
 yenilemek yeter, `veri_hazirla.py` sonrasında `docker compose restart` gerekir. Kod: `vapur_opt/panel.py` (API) ve `vapur_opt/panel_web/` (arayüz).
 
@@ -47,6 +55,8 @@ python -m pytest -q tests
 python scripts/demo_sentetik.py --runs 30           # 8 iskeleli oyuncak ağ (v0.1.0)
 python scripts/veri_hazirla.py                      # tarife + KML -> data/islenmis/*.csv
 python scripts/model_calistir.py --runs 30 --senaryolar   # alt ağlar, tüm ağ, ödünleşim, 16 senaryo
+python scripts/dogrulama.py                         # en iyilik, enerji ve makullük sınamaları (yaklaşık 3 dk)
+python scripts/duyarlilik.py                        # 20 durumlu duyarlılık analizi (yaklaşık 10 dk)
 ```
 
 `veri_hazirla.py` kayıtlı PDF hücrelerini (`data/ara/tarife_hucreleri.json`) kullanır; tarifeyi PDF'ten
@@ -57,6 +67,7 @@ yeniden okumak için `--pdf tarife.pdf` verin (`pip install pdfplumber`).
 | Dosya | İçerik | Gerçek / sentetik |
 | --- | --- | --- |
 | `data/ham/sehir_hatlari_iskeleleri.kml` | Şehir Hatları aktif iskeleleri | gerçek |
+| `data/ham/gemi_yayin_degerleri.csv` | Şehir Hatları sitesindeki 29 geminin bilgileri; yalnızca karşılaştırma için | gerçek |
 | `data/ara/tarife_hucreleri.json` | Kış tarifesi PDF'indeki saat hücreleri (konumlu) | gerçek |
 | `data/islenmis/seferler.csv` | 29 hat, 3 gün tipi, iskele-iskele bacaklar | saatler gerçek, bazı varışlar sentetik (`arr_time_source`) |
 | `data/islenmis/iskeleler.csv`, `mesafe_matrisi_nm.csv` | 46 iskele, 40 aday; mesafeler | konum gerçek, mesafe sentetik |
@@ -67,4 +78,5 @@ yeniden okumak için `--pdf tarife.pdf` verin (`pip install pdfplumber`).
 | `data/islenmis/veri_ozeti.json` | Kapsam, filo, kalite kontrol özeti | |
 
 Sonuçlar `cikti/tarife_sentetik/` altında, özetleri [docs/SONRAKI_ADIMLAR_SONUCLARI.md](docs/SONRAKI_ADIMLAR_SONUCLARI.md) dosyasındadır. Bu sonuçlar yöntemin gerçek tarife ölçeğinde
-çalıştığını gösterir; enerji, filo ve maliyet sentetik olduğu için İstanbul için öneri değildir.
+çalıştığını gösterir; enerji, filo ve maliyet sentetik olduğu için İstanbul için öneri değildir. Algoritmanın doğruluğu ve
+girdilere duyarlılığı: [docs/DOGRULAMA_VE_DUYARLILIK.md](docs/DOGRULAMA_VE_DUYARLILIK.md).

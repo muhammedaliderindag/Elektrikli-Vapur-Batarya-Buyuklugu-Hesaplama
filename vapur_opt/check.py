@@ -6,7 +6,11 @@ ve amac fonksiyonunu yeniden hesaplar.
 """
 from __future__ import annotations
 
+import itertools
+from dataclasses import replace
+
 from .instance import Instance
+from .simulate import simulate
 
 TOL = 1e-4
 
@@ -53,3 +57,37 @@ def verify(inst: Instance, sol: dict) -> dict:
     if rel > 1e-5:
         errors.append(f"Amac fonksiyonu tutarsiz: bildirilen {sol['objective']:.2f}, yeniden hesaplanan {z:.2f}")
     return {"ok": not errors, "errors": errors, "objective_recomputed": z}
+
+
+def tum_secenekler(inst: Instance, en_fazla_unite: int | None = None) -> dict:
+    """Butun sarj yerlesimlerini ve batarya duzeylerini deneyerek en dusuk maliyeti bulur (MILP'ten bagimsiz).
+
+    Sarj yerlesimi sabitken siniflarin maliyetleri birbirinden bagimsizdir; her sinifin en iyi bataryasi ayri aranir.
+    en_fazla_unite verilirse yalnizca en cok o kadar uniteli yerlesimler denenir.
+    """
+    J = range(len(inst.charger_kw))
+    parca = {k: replace(inst, classes=[k], vessels=[v for v in inst.vessels if v.vessel_class == k],
+                        charger_cost=[0.0] * len(J)) for k in inst.classes}
+    ugrak = {k: {t.wait_pier for v in p.vessels for t in v.trips if t.wait_h > 0} for k, p in parca.items()}
+    bellek: dict[tuple, tuple[float, float]] = {}
+
+    def sinif_en_iyi(k: str, sarj: dict[str, int]) -> tuple[float, float]:
+        key = (k, tuple((i, j) for i, j in sarj.items() if i in ugrak[k]))
+        if key not in bellek:
+            bellek[key] = min((simulate(parca[k], dict(key[1]), {k: b}, "ihtiyac")["objective"], b) for b in inst.levels_for(k))
+        return bellek[key]
+
+    en_iyi, denenen = (float("inf"), {}, {}), 0
+    for n in range(min(len(inst.piers), len(inst.piers) if en_fazla_unite is None else en_fazla_unite) + 1):
+        for yer in itertools.combinations(inst.piers, n):
+            for guc in itertools.product(J, repeat=n):
+                sarj = dict(zip(yer, guc))
+                sinif = {k: sinif_en_iyi(k, sarj) for k in inst.classes}
+                z = sum(inst.charger_cost[j] for j in guc) + sum(c for c, _ in sinif.values())
+                denenen += 1
+                if z < en_iyi[0]:
+                    en_iyi = (z, sarj, {k: b for k, (_, b) in sinif.items()})
+    secenek = denenen
+    for k in inst.classes:
+        secenek *= len(inst.levels_for(k))
+    return {"objective": en_iyi[0], "chargers": en_iyi[1], "battery_kwh": en_iyi[2], "secenek": secenek}
