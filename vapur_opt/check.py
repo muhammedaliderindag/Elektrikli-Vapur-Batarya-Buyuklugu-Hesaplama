@@ -50,6 +50,8 @@ def verify(inst: Instance, sol: dict) -> dict:
                 errors.append(f"{v.vessel_id}/{s}: negatif q veya u")
             elec += q[s] / inst.eta_c
             unmet += u[s]
+        if inst.gece_sarji:
+            elec += (inst.soc_max * Bk - E[-1]) / inst.eta_c
     z = sum(inst.charger_cost[j] for j in ch.values())
     z += sum(inst.battery_cost_per_kwh * inst.n_k(k) * B[k] for k in inst.classes)
     z += inst.days * (inst.elec_price * elec + inst.unmet_cost * unmet)

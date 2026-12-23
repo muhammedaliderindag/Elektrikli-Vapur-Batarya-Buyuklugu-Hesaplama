@@ -15,6 +15,7 @@ veri hattı; enerji, filo ve maliyet verisi **sentetik** (bkz. [docs/SENTETIK_VE
 | `vapur_opt/ga.py` | 2.4, Ek 2 | Genetik algoritma |
 | `vapur_opt/check.py` | Ek 4 | Bağımsız çözüm doğrulama betiği, bütün seçenekleri deneyen arama |
 | `vapur_opt/batarya.py` | 2.4 | Gemi başına gereken batarya kapasitesi ve düzey karşılaştırması |
+| `vapur_opt/dayaniklilik.py` | 2.6 | Batarya yaşlanması, ünite arızası, birlikte değişen girdiler, iskele yükü ve paylaşılan ünite |
 | `vapur_opt/metrics.py` | Ek 5 | Re, Ri, optimallik farkı |
 | `vapur_opt/schemas.py` | Ek 4 | CSV şemaları ve kalite kontrol kuralları |
 | `vapur_opt/tarife.py`, `tarife_tanim.py` | 2.2, İP1 | Kış tarifesi PDF'inin sefer tablosuna dönüştürülmesi |
@@ -38,6 +39,7 @@ Sayfaları:
 
 * **Harita:** gün akışı. **Yerleşim:** ünite, batarya ve MILP. **Gemiler:** doluluk.
 * **Hesap:** batarya kapasitesinin adım adım hesabı; gemi gücü, hız üssü, maliyet gibi girdiler buradan değiştirilir.
+* **Dayanıklılık:** batarya yaşlanınca, bir ünite bozulunca ya da girdiler birlikte değişince ne olur; iskelelerin saatlik elektrik yükü.
 * **Karşılaştırma:** kayıtlı sonuçlar. **Doğruluk:** doğrulama sınamaları, duyarlılık analizi, iskele öncelik listesi.
 * **Veriler:** projedeki bütün veri setleri, gerçek/sentetik etiketiyle; arama, sıralama ve CSV indirme.
 
@@ -57,6 +59,7 @@ python scripts/veri_hazirla.py                      # tarife + KML -> data/islen
 python scripts/model_calistir.py --runs 30 --senaryolar   # alt ağlar, tüm ağ, ödünleşim, 16 senaryo
 python scripts/dogrulama.py                         # en iyilik, enerji ve makullük sınamaları (yaklaşık 3 dk)
 python scripts/duyarlilik.py                        # 20 durumlu duyarlılık analizi (yaklaşık 10 dk)
+python scripts/dayaniklilik.py                      # yaşlanma, 1.000 rastgele deneme, paylaşılan ünite (yaklaşık 4 dk)
 ```
 
 `veri_hazirla.py` kayıtlı PDF hücrelerini (`data/ara/tarife_hucreleri.json`) kullanır; tarifeyi PDF'ten
@@ -79,4 +82,4 @@ yeniden okumak için `--pdf tarife.pdf` verin (`pip install pdfplumber`).
 
 Sonuçlar `cikti/tarife_sentetik/` altında, özetleri [docs/SONRAKI_ADIMLAR_SONUCLARI.md](docs/SONRAKI_ADIMLAR_SONUCLARI.md) dosyasındadır. Bu sonuçlar yöntemin gerçek tarife ölçeğinde
 çalıştığını gösterir; enerji, filo ve maliyet sentetik olduğu için İstanbul için öneri değildir. Algoritmanın doğruluğu ve
-girdilere duyarlılığı: [docs/DOGRULAMA_VE_DUYARLILIK.md](docs/DOGRULAMA_VE_DUYARLILIK.md).
+girdilere duyarlılığı: [docs/DOGRULAMA_VE_DUYARLILIK.md](docs/DOGRULAMA_VE_DUYARLILIK.md). Kararın dayanıklılığı: [docs/DAYANIKLILIK.md](docs/DAYANIKLILIK.md).

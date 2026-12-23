@@ -172,6 +172,25 @@ export function gaSeridi(kap, satirlar) {
   });
 }
 
+/** Degerlerin dagilimi: adim genisliginde sutunlar, yukseklik deneme sayisi. */
+export function dagilim(kap, degerler, { adim, baslik, yaz }) {
+  const h = 230, [s, w] = tuval(kap, h, `${degerler.length} denemede ${baslik} dağılımı`), L = 48, R = 12, T = 10, A = 50;
+  const ust = Math.max(...degerler), n = Math.ceil((ust - Math.min(...degerler)) / adim) || 1, alt = ust - n * adim;
+  const say = Array(n).fill(0);
+  for (const v of degerler) say[Math.min(n - 1, Math.max(0, Math.ceil((v - alt) / adim - 1e-9) - 1))]++;      // sutun (a, b]: tam %100 son sutunda
+  const enb = Math.max(...say), kat = [500, 200, 100, 50, 20, 10, 5, 2, 1].find((k) => enb / k >= 2) ?? 1, gen = (w - L - R) / n, Y = (v) => T + (1 - v / enb) * (h - T - A);
+  for (let v = 0; v <= enb; v += kat) s.append(el("line", { class: "izgara", x1: L, x2: w - R, y1: Y(v), y2: Y(v) }), el("text", { class: "eksen", x: L - 8, y: Y(v) + 4, "text-anchor": "end" }, sayi(v)));
+  say.forEach((m, i) => {
+    const a = alt + i * adim, x = L + i * gen, metin = `${sayi(m)} deneme (${yuzde((100 * m) / degerler.length)})\n${yaz(a)} – ${yaz(a + adim)}`;
+    s.append(el("rect", { x: x + 1, y: Y(m), width: Math.max(1, gen - 2), height: Y(0) - Y(m), fill: "var(--murekkep)" }), el("rect", { x, y: T, width: gen, height: Y(0) - T, fill: "transparent", ...ipucuOzellik(metin) }));
+  });
+  for (let i = n, son = Infinity; i >= 0; i--) {
+    const x = L + i * gen;
+    if (son - x > 56) { s.append(el("text", { class: "eksen", x, y: h - A + 18, "text-anchor": i === n ? "end" : "middle" }, yaz(alt + i * adim))); son = x; }
+  }
+  s.append(el("text", { class: "eksen", x: (L + w - R) / 2, y: h - 6, "text-anchor": "middle" }, `${baslik} (yükseklik: deneme)`));
+}
+
 /** Gun boyu seferde / sarjda / bekleyen gemi sayisi (yigilmis alan). sayimlar: [t, sefer, sarj, bekle] */
 export function etkinlikAlani(kap, sayimlar) {
   const h = 56, [s, w] = tuval(kap, h, "Gün boyu gemi durumu");

@@ -43,6 +43,7 @@ class Girdi:
     ceza_tl: float = senaryo.PENALTY_TL_KWH           # yalnizca tam elektrikli senaryoda
     donus_dk: int = zincir.MIN_TURN_MIN               # iki sefer arasi en kisa bekleme
     bos_seyir_nm: float = zincir.BOS_SEYIR_MAX_NM     # en uzun bos seyir
+    gece_sarji: bool = False                          # gece sarjinin elektrigi de maliyete girsin
 
     def __post_init__(self):
         for ad, (alt, ust) in GIRDI_SINIR.items():
@@ -114,7 +115,7 @@ def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ic
         vessels=[Vessel(v, vcls[v], t) for v, t in vessels.items()],
         battery_levels_kwh=p["battery_levels_kwh"], battery_cost_per_kwh=p["battery_cost_per_kwh"] * girdi.batarya_maliyet,
         elec_price=girdi.elektrik_tl, unmet_cost=ceza, days=p["days"], eta_c=p["eta_c"],
-        c_max=p["c_max"], soc_min=p["soc_min"], soc_max=p["soc_max"], battery_max_kwh=p["battery_max_kwh"],
+        c_max=p["c_max"], soc_min=p["soc_min"], soc_max=p["soc_max"], battery_max_kwh=p["battery_max_kwh"], gece_sarji=girdi.gece_sarji,
         name=name or f"{'+'.join(lines) if lines else 'TUM_AG'}_{day}_{scenario.code}",
         notes={"mech_kwh": mech, "scenario": scenario.code, "deadheads": len(deadheads), "legs": trip_info,
                "siniflar": siniflar, "us": girdi.us, "hava_payi": margin,

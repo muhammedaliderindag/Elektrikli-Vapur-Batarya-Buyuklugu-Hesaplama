@@ -86,8 +86,11 @@ Bu bacaklarda hız sınırda tutulur, enerji olduğundan düşük hesaplanır.
 | Gün içi + gece elektriği, milyon TL/yıl | 320,0 | 320,0 |
 | Toplam, milyon TL/yıl | 612,9 | 611,3 |
 
-Karar biraz değişiyor, gerçek toplam ise yalnızca 1,6 milyon TL (%0,3) düşüyor. Formül öneride tanımlandığı için kodda
-değiştirilmedi. Rapor 3'te bir model sınırı olarak yazılmalı ya da formül genişletilmelidir.
+Karar biraz değişiyor, gerçek toplam ise yalnızca 1,6 milyon TL (%0,3) düşüyor. Formül öneride tanımlandığı için
+varsayılan değiştirilmedi; gece şarjı Hesap sayfasından isteğe bağlı olarak maliyete katılabilir. Rapor 3'te bir model sınırı olarak yazılmalı.
+
+**Ünitenin paylaşılması modelde yok.** Kısıt (4) şarj gücünü gemi başına sınırlar. Aynı iskeledeki gemiler tek üniteyi paylaşırsa elektrikli
+sefer oranı %94,1 olur. Ayrıntı ve çözüm: [DAYANIKLILIK.md](DAYANIKLILIK.md).
 
 ## 3. Girdiler değişince sonuç ne kadar değişiyor?
 
@@ -151,4 +154,5 @@ Kınalıada ve Maltepe birbirinin yerine geçebildiği için ikisi birlikte okun
 * **Rapor 2'deki iki değer düzeltilmeli.** Re hesabındaki hata kodda giderildi (commit `4a7fc53`): 8 üniteyle %99,2 değil **%98,3**,
   ünitesiz %91,8 değil **%59,2**. Hipotez yine destekleniyor. "Şarj ünitesi olmadan da oran yüksek" yorumu ise geçersiz.
 * Filo verisi gelmediği için önerideki B planı uygulandı: sonuçlar tek sayı yerine aralık olarak verilebilir.
-* Denenmeyenler: iki girdinin birlikte değişmesi, yaz tarifesi, saatlik emisyon faktörü, AIS ile gerçek doğrulama.
+* Yaşlanma, ünite arızası, birlikte değişen girdiler ve iskele yükü: [DAYANIKLILIK.md](DAYANIKLILIK.md).
+* Denenmeyenler: yaz tarifesi, saatlik emisyon faktörü, AIS ile gerçek doğrulama.

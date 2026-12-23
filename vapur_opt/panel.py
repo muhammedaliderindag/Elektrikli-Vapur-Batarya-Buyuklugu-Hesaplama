@@ -1,6 +1,6 @@
 """Kontrol paneli: modelin web arayuzu (docker compose up -d --build, http://localhost:8000).
 
-Panel yeni bir hesap yontemi icermez; simulate, solve_milp, metrics, batarya ve verify'i cagirir.
+Panel yeni bir hesap yontemi icermez; simulate, solve_milp, metrics, batarya, dayaniklilik ve verify'i cagirir.
 """
 from __future__ import annotations
 
@@ -16,7 +16,7 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import ag, batarya, metrics, veri_katalogu
+from . import ag, batarya, dayaniklilik, metrics, veri_katalogu
 from .ag import GIRDI_SINIR, Girdi
 from .check import verify
 from .instance import Instance
@@ -103,7 +103,8 @@ def _gosterge(inst: Instance, sol: dict) -> dict:
             "batarya": sum(inst.battery_cost_per_kwh * inst.n_k(k) * sol["battery_kwh"][k] for k in inst.classes),
             "elektrik": inst.days * inst.elec_price * sum(sum(t["q"]) for t in tr) / inst.eta_c,
             "karsilanamayan": inst.days * inst.unmet_cost * sum(sum(t["u"]) for t in tr),
-        },
+        } | ({"gece": inst.days * inst.elec_price / inst.eta_c * sum(
+            inst.soc_max * sol["battery_kwh"][v.vessel_class] - sol["trajectories"][v.vessel_id]["E"][-1] for v in inst.vessels)} if inst.gece_sarji else {}),
         "Re_pct": metrics.electric_share(inst, sol), "Ri_pct": metrics.charger_share(inst, sol),
         "karsilanamayan_kwh_gun": sum(sum(t["u"]) for t in tr),
         "co2": metrics.co2_t_per_year(inst, sol),
@@ -164,6 +165,14 @@ def hesap(k: Karar) -> dict:
         for s in inst.classes}}
 
 
+@app.post("/api/dayaniklilik")
+def dayaniklilik_ozeti(k: Karar) -> dict:
+    """Secili karar sabitken yaslanma, unite arizasi ve iskelelerin saatlik yuku."""
+    inst, sarj = _karari_kur(k)
+    return {"yaslanma": dayaniklilik.yaslanma(inst, sarj, k.batarya_kwh), "ariza": dayaniklilik.ariza(inst, sarj, k.batarya_kwh),
+            "yuk": dayaniklilik.iskele_yuku(inst, sarj, k.batarya_kwh)}
+
+
 @app.post("/api/coz")
 def coz(c: CozumIstegi) -> dict:
     if not _cozucu.acquire(blocking=False):
@@ -192,12 +201,13 @@ def sonuclar() -> dict:
     senaryolar = [_satir_karari(r) | {
         "kod": r["scenario_id"], "Re_pct": float(r["electric_share_pct"]), "Ri_pct": float(r["charger_share_pct"]),
         "co2_t": float(r["co2_t"])} for r in _csv("senaryolar_tum_ag.csv")]
-    dogrulama = CIKTI / "dogrulama.json"
+    dogrulama, dayanikli = CIKTI / "dogrulama.json", CIKTI / "dayaniklilik.json"
     duyarlilik = [r | {"sarj_kw": json.loads(r["sarj_kw"]), "batarya_kwh": json.loads(r["batarya_kwh"])}
                   | {a: float(r[a]) for a in ("Z_tl", "Re_pct", "Re_temel_karar_pct", "eksik_temel_karar_kwh_gun")}
                   | {a: int(r[a]) for a in ("gemi", "unite")}
                   for r in (_csv("duyarlilik.csv") if (CIKTI / "duyarlilik.csv").exists() else [])]
     return {"dogrulama": json.loads(dogrulama.read_text(encoding="utf-8")) if dogrulama.exists() else None,
+            "dayaniklilik": json.loads(dayanikli.read_text(encoding="utf-8")) if dayanikli.exists() else None,
             "duyarlilik": duyarlilik, "iskele_ad": dict(zip(_veri()["iskeleler"].pier_id, _veri()["iskeleler"]["name"])),
             "girdiler": {a: [getattr(Girdi(), a), *sinir] for a, sinir in GIRDI_SINIR.items()},
             "temel_senaryo": BASE.code, "odunlesim": ozet["odunlesim"], "hipotez": ozet["hipotez"],
