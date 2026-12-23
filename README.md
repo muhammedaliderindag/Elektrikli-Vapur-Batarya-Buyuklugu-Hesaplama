@@ -32,6 +32,7 @@ docker compose down              # kapatır
 ```
 
 Panel şarj ünitesi ve batarya seçimini haritada denemeyi, sonucu anında görmeyi ve MILP'i tarayıcıdan başlatmayı sağlar.
+Dört sayfası vardır: Harita (gün akışı), Yerleşim (ünite, batarya ve MILP), Gemiler (doluluk) ve Karşılaştırma (kayıtlı sonuçlar).
 Yalnızca bu bilgisayardan erişilir. `data/` ve `cikti/` salt okunur bağlanır; `model_calistir.py` yeniden çalıştırılınca sayfayı
 yenilemek yeter, `veri_hazirla.py` sonrasında `docker compose restart` gerekir. Kod: `vapur_opt/panel.py` (API) ve `vapur_opt/panel_web/` (arayüz).
 

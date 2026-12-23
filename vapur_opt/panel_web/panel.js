@@ -1,15 +1,16 @@
-// Panel durumu, API cagrilari ve sekmeler.
+// Panel durumu, API cagrilari ve sayfalar.
 import { el, sayi, yuzde, milyon, saat, SINIF, socEgrisi, uniteEgrisi, gaSeridi, etkinlikAlani, ipucuGizle } from "./grafik.js";
 import { haritaKur, govde } from "./harita.js";
 
 const $ = (id) => document.getElementById(id);
 const EPS = 1e-3;                 // metrics.EPS ile ayni
 const HIZ = 10;                   // oynatmada saniyede gecen dakika
+const SAYFALAR = { harita: "Harita", yerlesim: "Yerleşim", gemiler: "Gemiler", karsilastirma: "Karşılaştırma" };
 const secimForm = $("secim");
 const D = {
   secim: null, bilgi: null, karar: null, sonuc: null, sonuclar: null,
   referanslar: new Map(), ref: null,   // ref: { karar, sonuc }
-  sekme: "karar", gemi: null, t: 510, oynuyor: false, kutu: null, cozum: null, not: "", unite: "",
+  sayfa: "harita", gemi: null, t: 510, oynuyor: false, kutu: null, cozum: null, not: "", unite: "",
 };
 let harita, socAn = null, simSira = 0, agSira = 0;
 
@@ -42,6 +43,14 @@ const ayniKarar = (a, b) => a.kural === b.kural
 const kararYap = (r) => ({ sarj_kw: { ...r.sarj_kw }, batarya_kwh: { ...r.batarya_kwh }, kural: "ihtiyac" });
 const simuleEt = (k) => api("simule", { secim: D.secim, ...k });
 
+/** Formdaki secili adlar; agYukle cagrildiginda form ile D.secim aynidir. */
+function kosulYaz() {
+  const ad = (x) => secimForm.querySelector(`[name=${x}]`).selectedOptions[0].text;
+  const kucuk = (x) => ad(x).toLocaleLowerCase("tr");
+  $("kosul").textContent = `${ad("ag")}, ${kucuk("gun")}`;
+  $("kosul-ek").textContent = `${ad("sevk")} sevk, ${ad("kimya")} batarya, ${ad("hava")} kötü hava payı, ${kucuk("maliyet")} birim maliyet`;
+}
+
 /** Ag/senaryo yukler. karar verilmezse kayitli MILP cozumu, o da yoksa onceki yerlesim kullanilir. */
 async function agYukle(secim, karar) {
   const sira = ++agSira;
@@ -49,7 +58,7 @@ async function agYukle(secim, karar) {
   if (sira !== agSira) return;
   const onceki = D.karar;
   bilgi.siniflar.sort((a, b) => Object.keys(SINIF).indexOf(a.id) - Object.keys(SINIF).indexOf(b.id));
-  D.secim = secim; D.bilgi = bilgi; D.gemi = null; kutuKapat();
+  D.secim = secim; D.bilgi = bilgi; D.gemi = null; kutuKapat(); kosulYaz();
   D.ad = Object.fromEntries(bilgi.iskeleler.map((i) => [i.id, i.ad]));
   const kayit = D.referanslar.get(anahtar(secim)) ?? bilgi.referans;
   const refKarar = kayit && kararYap(kayit);
@@ -87,7 +96,7 @@ async function kararUygula(karar) {
   D.sonuc = sonuc;
   $("gosterge").classList.remove("bekliyor");
   sayimlariHesapla();
-  gostergeCiz(); durumCiz(); sekmeCiz(); anCiz();
+  gostergeCiz(); durumCiz(); sayfaCiz(); anCiz();
   if (D.kutu) kutuAc(D.kutu);
 }
 const kararDegis = dene((parca) => { D.not = ""; return kararUygula({ ...D.karar, ...parca }); });
@@ -96,10 +105,13 @@ const uniteDegis = (id, kw) => {
   if (kw) s[id] = kw; else delete s[id];
   return kararDegis({ sarj_kw: s });
 };
+/** Kayitli cozumu yukler ve haritada gosterir. */
 const cozumYukle = dene(async (secim, r, not) => {
+  if (D.cozum) throw new Error("MILP çözülüyor. Bitince yeniden deneyin.");
   for (const x of secimForm.querySelectorAll("select")) x.value = secim[x.name];
   D.not = not;
   await agYukle(secim, kararYap(r));
+  sayfayaGit("harita");
 });
 
 // ---- Gostergeler --------------------------------------------------------------------
@@ -112,13 +124,13 @@ function gostergeCiz() {
     const renk = azIyi == null ? "" : (d < 0) === azIyi ? " iyi" : " kotu";
     return el("p", { class: "fark" + renk }, `${d > 0 ? "+" : "−"}${yaz(Math.abs(d))}`);
   };
-  const kutu = (ad, deger, birim, f, baslik) => el("div", { title: baslik }, el("h2", {}, ad), el("p", { class: "deger" }, deger, " ", el("small", {}, birim)), f);
+  const kutu = (ad, deger, birim, f, baslik, sinif) => el("div", { title: baslik, class: sinif }, el("h2", {}, ad), el("p", { class: "deger" }, deger, " ", el("small", {}, birim)), f);
   $("gosterge").replaceChildren(
     kutu("Toplam yıllık maliyet", milyon(s.Z_tl), "milyon TL", fark(s.Z_tl, r?.Z_tl, (d) => `${milyon(d)} milyon (${yuzde((100 * d) / r.Z_tl)})`, true, 5e4)),
     kutu("Elektrikli sefer", yuzde(s.Re_pct), "", fark(s.Re_pct, r?.Re_pct, (d) => sayi(d, 1) + " puan", false, .05), "Re: bataryası yeten bacakların oranı"),
-    kutu("Karşılanamayan", sayi(s.karsilanamayan_kwh_gun), "kWh/gün", fark(s.karsilanamayan_kwh_gun, r?.karsilanamayan_kwh_gun, sayi, true, .5), "Bataryanın yetmediği enerji"),
+    kutu("Karşılanamayan", sayi(s.karsilanamayan_kwh_gun), "kWh/gün", fark(s.karsilanamayan_kwh_gun, r?.karsilanamayan_kwh_gun, sayi, true, .5), "Bataryanın yetmediği enerji", "ikincil"),
     kutu("CO₂ azaltımı", sayi(s.co2.reduction_t), "t/yıl", fark(s.co2.reduction_t, r?.co2.reduction_t, sayi, false, .5), "Dizel işletmeye göre"),
-    kutu("Üniteli iskele", sayi(Object.keys(s.sarj_kw).length), `/ ${D.bilgi.iskeleler.length}`, fark(s.Ri_pct, r?.Ri_pct, (d) => sayi(d, 1) + " puan", null, .05), `Ri: ${yuzde(s.Ri_pct)}`),
+    kutu("Üniteli iskele", sayi(Object.keys(s.sarj_kw).length), `/ ${D.bilgi.iskeleler.length}`, fark(s.Ri_pct, r?.Ri_pct, (d) => sayi(d, 1) + " puan", null, .05), `Ri: ${yuzde(s.Ri_pct)}`, "ikincil"),
   );
 }
 
@@ -127,15 +139,19 @@ function durumCiz() {
   if (D.cozum) c.push(el("span", {}, `MILP çözülüyor, ${Math.floor((Date.now() - D.cozum) / 1000)} sn.`));
   else if (D.not) c.push(el("span", {}, D.not));
   if (D.ref) {
-    if (ayniKarar(D.karar, D.ref.karar)) { if (!c.length) c.push(el("span", {}, "MILP çözümü gösteriliyor. Haritada bir iskeleye tıklayıp ünite gücünü değiştirin.")); }
+    if (ayniKarar(D.karar, D.ref.karar)) { if (!c.length) c.push(el("span", {}, "MILP çözümü gösteriliyor. Ünite gücünü haritada iskeleye tıklayarak veya Yerleşim sayfasında değiştirin.")); }
     else c.push(!D.not && el("span", {}, "Kendi denemeniz gösteriliyor."), el("span", {}, "Farklar kısıtsız MILP çözümüne göre."), el("button", { type: "button", class: "baglanti", onclick: () => kararDegis(kararYap(D.ref.karar)) }, "MILP çözümüne dön"));
   }
   if (!D.ref && !D.not) c.push(el("span", {}, "Kendi denemeniz gösteriliyor. Bu koşullar için kayıtlı MILP çözümü yok."));
+  const yetmeyen = D.sonuc.karsilanamayan_kwh_gun;
+  if (yetmeyen > .5) c.push(el("span", { class: D.secim.sevk === "E" && "eksik" }, `Batarya günde ${sayi(yetmeyen)} kWh yetmiyor${D.secim.sevk === "H" ? ", dizel tamamlıyor" : ""}.`));
   if (!D.sonuc.dogrulama.ok) c.push(el("span", { class: "eksik" }, "Kısıt denetimi başarısız: " + D.sonuc.dogrulama.hatalar.join("; ")));
   $("durum").replaceChildren(...c.filter(Boolean));
 }
 
-// ---- Sekmeler -------------------------------------------------------------------------
+// ---- Sayfalar -------------------------------------------------------------------------
+const modul = (baslik, ...c) => el("section", { class: "modul" }, el("h2", {}, baslik), ...c);
+
 function gucSecici(ad, id, kw, sinif = "") {
   return el("div", { class: "guc " + sinif, role: "radiogroup", "aria-label": `${D.ad[id]} şarj ünitesi` },
     [0, ...D.bilgi.guc_kw].map((p) => el("label", {},
@@ -150,14 +166,14 @@ function iskeleOzeti() {
   return o;
 }
 
-function kararSekmesi(kap) {
+function yerlesimSayfasi(kap) {
   const o = iskeleOzeti();
   const satirlar = [...D.bilgi.iskeleler].sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   const tablo = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "İskele"), el("th", {}, "Şarj ünitesi (kW)"), el("th", { class: "sayi" }, "Yanaşma/gün"), el("th", { class: "sayi" }, "Şarj, kWh/gün"))),
     el("tbody", {}, satirlar.map((i) => el("tr", {}, el("td", {}, i.ad), el("td", {}, gucSecici("tablo", i.id, D.karar.sarj_kw[i.id] ?? 0)),
       el("td", { class: "sayi" }, sayi(o[i.id].yanasma)), el("td", { class: "sayi" }, o[i.id].kwh ? sayi(o[i.id].kwh) : "–")))));
 
-  const batarya = el("section", {}, el("h2", {}, "Gemi başına batarya"), D.bilgi.siniflar.map((k) => {
+  const batarya = modul("Gemi başına batarya", D.bilgi.siniflar.map((k) => {
     const deger = el("b", {}, sayi(D.karar.batarya_kwh[k.id]) + " kWh");
     return el("div", { class: "batarya" },
       el("label", { for: "b-" + k.id }, el("span", {}, el("i", { class: "sinif", style: `background:var(--${k.id})` }), SINIF[k.id], " ", el("small", {}, `${k.gemi} gemi`)), deger),
@@ -167,34 +183,32 @@ function kararSekmesi(kap) {
         oninput: (e) => { deger.textContent = sayi(k.duzeyler[e.target.value]) + " kWh"; },
         onchange: (e) => kararDegis({ batarya_kwh: { ...D.karar.batarya_kwh, [k.id]: k.duzeyler[e.target.value] } }),
       }));
-  }));
-
-  const kural = el("section", {}, el("h2", {}, "Şarj kuralı"),
-    el("div", { class: "guc genis sade", role: "radiogroup", "aria-label": "Şarj kuralı", style: "margin-top:8px" }, [["ihtiyac", "İhtiyaç kadar"], ["maks", "En fazla"]].map(([v, ad]) =>
+  }), el("h2", {}, "Şarj kuralı"),
+    el("div", { class: "guc genis sade", role: "radiogroup", "aria-label": "Şarj kuralı" }, [["ihtiyac", "İhtiyaç kadar"], ["maks", "En fazla"]].map(([v, ad]) =>
       el("label", {}, el("input", { type: "radio", name: "kural", value: v, checked: D.karar.kural === v, onchange: () => kararDegis({ kural: v }) }), el("span", {}, ad)))));
 
   const kalem = D.sonuc.kalemler_tl, enb = Math.max(...Object.values(kalem));
-  const maliyet = el("section", {}, el("h2", {}, "Yıllık maliyet, milyon TL"),
+  const maliyet = modul("Yıllık maliyet, milyon TL",
     [["batarya", "Batarya"], ["sarj", "Şarj üniteleri"], ["elektrik", "Gün içi elektrik"], ["karsilanamayan", D.secim.sevk === "E" ? "Karşılanamayan enerji cezası" : "Dizel yardımcı güç"]].map(([k, ad]) =>
       el("div", { class: "kalem" }, el("div", {}, el("span", {}, ad), el("span", {}, milyon(kalem[k]))), el("div", { class: "cubuk" }, el("i", { style: `width:${(100 * kalem[k]) / enb}%` })))));
 
   const sinir = el("input", { type: "number", id: "sinir", min: 0, max: D.bilgi.iskeleler.length, placeholder: "yok", value: D.unite, oninput: (e) => { D.unite = e.target.value; } });
-  const coz = el("section", {}, el("h2", {}, "En iyi çözümü bul"),
+  const coz = modul("En iyi çözümü bul",
     el("p", { class: "aciklama" }, D.secim.ag === "TUM_AG" ? "Tüm ağ yaklaşık bir dakika sürer. Bu sırada denemeye devam edebilirsiniz." : "Alt ağlar birkaç saniyede çözülür."),
     el("div", { class: "coz" }, el("label", {}, "En fazla ünite", sinir), el("button", { type: "button", class: "dugme ana", id: "coz", disabled: !!D.cozum, onclick: () => milpCoz(sinir) }, D.cozum ? "Çözülüyor…" : "MILP ile çöz")));
 
-  kap.append(el("div", { class: "karar" }, tablo, el("div", { class: "karar-yan" }, coz, batarya, kural, maliyet)));
+  kap.append(el("div", { class: "yerlesim" }, modul("Şarj üniteleri", tablo), el("div", { class: "yerlesim-yan" }, coz, batarya, maliyet)));
 }
 
 const milpCoz = dene(async (sinir) => {
   if (!sinir.reportValidity()) return;
   const n = sinir.value === "" ? null : +sinir.value;
   D.cozum = Date.now(); secimForm.disabled = true; D.not = "";
-  durumCiz(); sekmeCiz();
+  durumCiz(); sayfaCiz();
   const sayac = setInterval(durumCiz, 1000);
   let r;
   try { r = await api("coz", { secim: D.secim, en_fazla_unite: n }); }
-  finally { clearInterval(sayac); D.cozum = null; secimForm.disabled = false; durumCiz(); sekmeCiz(); }
+  finally { clearInterval(sayac); D.cozum = null; secimForm.disabled = false; durumCiz(); sayfaCiz(); }
   const karar = kararYap(r);
   if (n === null && r.durum === "Optimal") {
     D.referanslar.set(anahtar(D.secim), karar);
@@ -209,16 +223,16 @@ function gemiOzeti(g) {
   return { enDusuk: Math.min(...g.bacaklar.map((b, i) => ((y.E[i] - b.kwh + y.u[i]) / Bk) * 100)), eksik: y.u.reduce((a, b) => a + b, 0), sarj: y.q.reduce((a, b) => a + b, 0) };
 }
 
-function gemilerSekmesi(kap) {
+function gemilerSayfasi(kap) {
   const oz = D.bilgi.gemiler.map((g) => ({ g, ...gemiOzeti(g) })).sort((a, b) => b.eksik - a.eksik || a.enDusuk - b.enDusuk || a.g.id.localeCompare(b.g.id));
   D.gemi ??= oz[0].g.id;
   const { g, eksik, sarj } = oz.find((x) => x.g.id === D.gemi), y = D.sonuc.yorunge[g.id], Bk = D.karar.batarya_kwh[g.sinif];
-  const liste = el("div", { class: "liste" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Gemi"), el("th", { class: "sayi" }, "Bacak"), el("th", { class: "sayi" }, "En düşük doluluk"), el("th", { class: "sayi" }, "Karşılanamayan, kWh"))),
+  const liste = el("section", { class: "modul liste" }, el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Gemi"), el("th", { class: "sayi" }, "Bacak"), el("th", { class: "sayi" }, "En düşük doluluk"), el("th", { class: "sayi" }, "Karşılanamayan, kWh"))),
     el("tbody", {}, oz.map((x) => el("tr", { class: "tikla" + (x.g.id === D.gemi ? " secili" : ""), onclick: () => gemiSec(x.g.id) },
       el("td", {}, el("i", { class: "sinif", style: `background:var(--${x.g.sinif})`, title: SINIF[x.g.sinif] }), el("button", { type: "button", class: "baglanti", "aria-pressed": String(x.g.id === D.gemi), "data-gemi": x.g.id }, x.g.id)),
       el("td", { class: "sayi" }, x.g.bacaklar.length), el("td", { class: "sayi" }, yuzde(x.enDusuk)), el("td", { class: "sayi" + (x.eksik > EPS ? " eksik" : "") }, x.eksik > EPS ? sayi(x.eksik) : "–"))))));
   const grafik = el("div", { class: "grafik" });
-  const detay = el("div", {}, el("h2", {}, `${g.id}, ${SINIF[g.sinif].toLocaleLowerCase("tr")} vapur, ${sayi(Bk)} kWh`),
+  const detay = modul(`${g.id}, ${SINIF[g.sinif].toLocaleLowerCase("tr")} vapur, ${sayi(Bk)} kWh`,
     el("p", { class: "aciklama" }, `${saat(g.bacaklar[0].t0)}–${saat(g.bacaklar.at(-1).t1)}, ${g.bacaklar.length} bacak. Gün içinde ${sayi(sarj)} kWh şarj (macenta).`, eksik > EPS ? ` Batarya ${sayi(eksik)} kWh yetmiyor.` : ""),
     grafik,
     el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Kalkış"), el("th", {}, "Varış"), el("th", { class: "sayi" }, "Enerji, kWh"), el("th", { class: "sayi" }, "Varışta doluluk"), el("th", { class: "sayi" }, "Bekleme, dk"), el("th", { class: "sayi" }, "Şarj, kWh"))),
@@ -232,7 +246,7 @@ function gemilerSekmesi(kap) {
 function gemiSec(id) {
   const kaydir = document.querySelector(".liste")?.scrollTop ?? 0;
   D.gemi = id;
-  if (D.sekme === "gemiler") sekmeCiz(); else sekmeSec("gemiler");
+  if (D.sayfa === "gemiler") sayfaCiz(); else sayfayaGit("gemiler");
   const l = document.querySelector(".liste");
   l.scrollTop = kaydir;
   l.querySelector(`[data-gemi="${id}"]`).scrollIntoView({ block: "nearest" });
@@ -243,7 +257,7 @@ const TEMEL = { ag: "TUM_AG", gun: "hafta_ici", sevk: "E", kimya: "LFP", hava: 1
 const AG_AD = { TUM_AG: "Tüm ağ", MERKEZ: "Merkez", ADALAR: "Adalar", HALIC: "Haliç" };
 const senaryoSecimi = (kod) => { const m = kod.match(/^(\w)-(\w+)-H(\d+)-(.+)$/); return { ag: "TUM_AG", gun: "hafta_ici", sevk: m[1], kimya: m[2], hava: +m[3], maliyet: m[4] }; };
 
-function karsilastirmaSekmesi(kap) {
+function karsilastirmaSayfasi(kap) {
   const { odunlesim: od, hipotez: hp, senaryolar, ga } = D.sonuclar;
   const temelde = anahtar(D.secim) === anahtar(TEMEL);
   const seciliNokta = temelde ? od.find((n) => ayniKarar(kararYap({ sarj_kw: n.sarj, batarya_kwh: n.batarya_kwh }), D.karar))?.en_fazla_unite : null;
@@ -258,33 +272,49 @@ function karsilastirmaSekmesi(kap) {
         el("td", { class: "sayi" }, milyon(s.Z_tl)), el("td", { class: "sayi" }, yuzde(s.Re_pct, 2)), el("td", { class: "sayi" }, yuzde(s.Ri_pct)), el("td", { class: "sayi" }, sayi(s.co2_t)));
     })));
   kap.append(
-    el("h2", {}, "Kaç ünite yeter?"),
-    el("p", { class: "aciklama" }, `${hp.yuzde20_unite} üniteyle (iskelelerin beşte biri) seferlerin ${yuzde(hp.Re_pct_bu_sinirda)} kadarı tam elektrikli; hedef ${yuzde(hp.hedef_Re_pct)}. Maliyet ise sınırsız çözümün ${sayi(kat, 1)} katı. Bir noktaya tıklayınca o yerleşim haritaya yüklenir.`),
-    el("div", { class: "iki" }, el("div", {}, el("h3", { class: "aciklama" }, "Elektrikli sefer oranı"), g1), el("div", {}, el("h3", { class: "aciklama" }, "Yıllık maliyet, milyon TL (logaritmik)"), g2)),
-    el("h2", {}, "16 senaryo, tüm ağ"), el("p", { class: "aciklama" }, "Kayıtlı MILP çözümleri. Satıra tıklayınca senaryo haritaya yüklenir."), tablo,
-    el("h2", { style: "margin-top:24px" }, "Genetik algoritma ne kadar yaklaşıyor?"), el("p", { class: "aciklama" }, "Her nokta bir çalıştırma, macenta çizgi ortalama."), g3);
+    modul("Kaç ünite yeter?", el("p", { class: "aciklama" }, `${hp.yuzde20_unite} üniteyle (iskelelerin beşte biri) seferlerin ${yuzde(hp.Re_pct_bu_sinirda)} kadarı tam elektrikli; hedef ${yuzde(hp.hedef_Re_pct)}. Maliyet ise sınırsız çözümün ${sayi(kat, 1)} katı. Bir noktaya tıklayınca o yerleşim haritada açılır.`),
+    el("div", { class: "iki" }, el("div", {}, el("h3", {}, "Elektrikli sefer oranı"), g1), el("div", {}, el("h3", {}, "Yıllık maliyet, milyon TL (logaritmik)"), g2))),
+    modul("16 senaryo, tüm ağ", el("p", { class: "aciklama" }, "Kayıtlı MILP çözümleri. Satıra tıklayınca senaryo haritada açılır."), tablo),
+    modul("Genetik algoritma ne kadar yaklaşıyor?", el("p", { class: "aciklama" }, "Her nokta bir çalıştırma, macenta çizgi ortalama."), g3));
   const ortak = { secili: seciliNokta, sec, esik: hp.yuzde20_unite };
   uniteEgrisi(g1, od, { ...ortak, deger: (n) => n.Re_pct, yaz: (v) => yuzde(v), isaretler: [50, 60, 70, 80, 90, 100], aralik: [50, 100], etiket: "Ünite sayısına göre elektrikli sefer oranı" });
   uniteEgrisi(g2, od, { ...ortak, deger: (n) => n.Z_tl, yaz: (v) => milyon(v) + " milyon TL", eksenYaz: (v) => sayi(v / 1e6), isaretler: [3e8, 1e9, 3e9, 1e10, 3e10], aralik: [3e8, 4e10], log: true, etiket: "Ünite sayısına göre yıllık maliyet" });
   gaSeridi(g3, ["TUM_AG", "MERKEZ", "ADALAR", "HALIC"].flatMap((a) => [["GA-ihtiyac", "ihtiyaç"], ["GA-maks", "en fazla"]].map(([m, ad]) => ({ ad: `${AG_AD[a]}, ${ad}`, fark: ga.filter((x) => x.ag === a && x.yontem === m).map((x) => x.fark_pct) }))));
 }
 
-function sekmeCiz() {
+function sayfaCiz() {
   if (!D.sonuc) return;
   const kap = $("icerik"), kaydir = kap.scrollTop, o = document.activeElement;
   const odak = kap.contains(o) && (o.id ? "#" + o.id : o.name ? `input[name="${o.name}"]:checked` : o.dataset.gemi && `[data-gemi="${o.dataset.gemi}"]`);
   socAn = null;
   kap.replaceChildren();
-  for (const b of document.querySelectorAll("[data-sekme]")) {
-    const s = b.dataset.sekme === D.sekme;
-    b.setAttribute("aria-selected", s); b.tabIndex = s ? 0 : -1;
-    if (s) kap.setAttribute("aria-labelledby", b.id);
-  }
-  ({ karar: kararSekmesi, gemiler: gemilerSekmesi, karsilastirma: karsilastirmaSekmesi })[D.sekme](kap);
+  if (D.sayfa === "harita") { etkinlikAlani($("etkinlik"), D.sayimlar); return; }
+  ({ yerlesim: yerlesimSayfasi, gemiler: gemilerSayfasi, karsilastirma: karsilastirmaSayfasi })[D.sayfa](kap);
   kap.scrollTop = kaydir;
   if (odak) kap.querySelector(odak)?.focus({ preventScroll: true });
 }
-function sekmeSec(ad) { D.sekme = ad; $("icerik").scrollTop = 0; sekmeCiz(); }
+/** Adresteki sayfayi (#/gemiler) gosterir; bilinmeyen adres haritayi acar. */
+function sayfaGoster() {
+  const ad = location.hash.slice(2), haritada = !Object.hasOwn(SAYFALAR, ad) || ad === "harita";
+  D.sayfa = haritada ? "harita" : ad;
+  document.body.dataset.sayfa = D.sayfa;
+  document.title = `${SAYFALAR[D.sayfa]} – vapur-opt paneli`;
+  for (const a of document.querySelectorAll("nav a")) {
+    if (a.hash === "#/" + D.sayfa) a.setAttribute("aria-current", "page"); else a.removeAttribute("aria-current");
+  }
+  $("sayfa-harita").hidden = !haritada; $("icerik").hidden = haritada;
+  if (haritada) $("harita-yan").prepend($("gosterge")); else $("icerik").before($("gosterge"));
+  if (!haritada) { oynat(false); kutuKapat(); }
+  ipucuGizle();
+  $("icerik").scrollTop = 0; scrollTo(0, 0);
+  sayfaCiz();
+}
+/** Baglanti disi gecis: pushState hashchange tetiklemez, bu yuzden sayfa hemen cizilir. */
+function sayfayaGit(ad) {
+  history.pushState(null, "", "#/" + ad);
+  sayfaGoster();
+  $(ad === "harita" ? "sayfa-harita" : "icerik").focus({ preventScroll: true });
+}
 
 // ---- Iskele kutusu ---------------------------------------------------------------------
 function kutuAc(id) {
@@ -323,7 +353,6 @@ function anDurumu(t) {
 function sayimlariHesapla() {
   D.sayimlar = [];
   for (let t = D.t0; t <= D.t1; t += 5) { const d = anDurumu(t); D.sayimlar.push([t, d.seferde.length, d.nSarj, d.bekle]); }
-  etkinlikAlani($("etkinlik"), D.sayimlar);
 }
 function anCiz() {
   if (!D.sonuc) return;
@@ -358,22 +387,19 @@ function lejantYaz() {
 }
 
 const basla = dene(async () => {
+  sayfaGoster();
   const [veri, sonuclar] = await Promise.all([api("harita"), api("sonuclar")]);
   D.sonuclar = sonuclar;
   D.kaynak = veri.kaynak;
-  harita = haritaKur($("harita"), veri, [$("lejant"), document.querySelector(".harita-dugme")], { iskeleSec: kutuAc, gemiSec, hareket: () => kutuKapat() });
+  harita = haritaKur($("harita"), veri, [document.querySelector(".harita-dugme")], { iskeleSec: kutuAc, gemiSec, hareket: () => kutuKapat() });
   secimForm.addEventListener("change", dene(() => agYukle(formSecimi())));
   $("yakin").onclick = () => harita.yakinlas(1.5); $("uzak").onclick = () => harita.yakinlas(1 / 1.5);
   $("sigdir").onclick = () => { kutuKapat(); harita.sigdir(); };
   $("oynat").onclick = () => oynat(!D.oynuyor);
   $("an").oninput = (e) => { D.t = +e.target.value; anCiz(); };
-  const sekmeler = [...document.querySelectorAll("[data-sekme]")];
-  sekmeler.forEach((b, i) => {
-    b.onclick = () => sekmeSec(b.dataset.sekme);
-    b.onkeydown = (e) => { const j = { ArrowRight: 1, ArrowLeft: 2 }[e.key]; if (j) { const h = sekmeler[(i + j) % 3]; sekmeSec(h.dataset.sekme); h.focus(); } };
-  });
+  addEventListener("hashchange", sayfaGoster);
   addEventListener("keydown", (e) => { if (e.key === "Escape" && D.kutu) kutuKapat(true); });
-  let bekle; addEventListener("resize", () => { clearTimeout(bekle); bekle = setTimeout(() => { if (D.sonuc) { kutuKapat(); etkinlikAlani($("etkinlik"), D.sayimlar); sekmeCiz(); } }, 150); });
+  let bekle; addEventListener("resize", () => { clearTimeout(bekle); bekle = setTimeout(() => { if (D.sonuc) { kutuKapat(); sayfaCiz(); } }, 150); });
   await agYukle(formSecimi());
 });
 basla();
