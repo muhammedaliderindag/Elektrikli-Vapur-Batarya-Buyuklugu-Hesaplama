@@ -10,7 +10,7 @@ veri hattı; enerji, filo ve maliyet verisi **sentetik** (bkz. [docs/SENTETIK_VE
 | --- | --- | --- |
 | `vapur_opt/energy.py` | 2.3, Ek 5 | Güç–hız ilişkisi, sefer enerjisi, dizel ve şebeke CO₂ hesabı |
 | `vapur_opt/instance.py` | Ek 2 | Problem örneği veri yapısı ve sentetik test ağı |
-| `vapur_opt/milp.py` | 2.4, Ek 2 | (1)–(7) kısıtlı MILP modeli, PuLP + HiGHS |
+| `vapur_opt/milp.py` | 2.4, Ek 2 | (1)–(7) kısıtlı MILP modeli, isteğe bağlı ünite paylaşımı (8), PuLP + HiGHS |
 | `vapur_opt/simulate.py` | Ek 2 | Açgözlü şarj simülasyonu ("maks" ve "ihtiyac" kuralları) |
 | `vapur_opt/ga.py` | 2.4, Ek 2 | Genetik algoritma |
 | `vapur_opt/check.py` | Ek 4 | Bağımsız çözüm doğrulama betiği, bütün seçenekleri deneyen arama |
@@ -40,7 +40,8 @@ Sayfaları:
 * **Harita:** gün akışı. **Yerleşim:** ünite, batarya ve MILP. **Gemiler:** doluluk.
 * **Hesap:** batarya kapasitesinin adım adım hesabı; gemi gücü, hız üssü, maliyet gibi girdiler buradan değiştirilir.
 * **Dayanıklılık:** batarya yaşlanınca, bir ünite bozulunca ya da girdiler birlikte değişince ne olur; iskelelerin saatlik elektrik yükü.
-* **Karşılaştırma:** kayıtlı sonuçlar. **Doğruluk:** doğrulama sınamaları, duyarlılık analizi, iskele öncelik listesi.
+* **Senaryolar:** hafta içi, cumartesi ve pazar birlikte çözülen 16 senaryoda maliyet, elektrikli sefer, ünite, batarya ve CO₂ nasıl değişiyor.
+* **Karşılaştırma:** kayıtlı hafta içi sonuçları. **Doğruluk:** doğrulama sınamaları, duyarlılık analizi, iskele öncelik listesi.
 * **Veriler:** projedeki bütün veri setleri, gerçek/sentetik etiketiyle; arama, sıralama ve CSV indirme.
 
 Yalnızca bu bilgisayardan erişilir. `data/` ve `cikti/` salt okunur bağlanır; `model_calistir.py` yeniden çalıştırılınca sayfayı
@@ -57,9 +58,11 @@ python -m pytest -q tests
 python scripts/demo_sentetik.py --runs 30           # 8 iskeleli oyuncak ağ (v0.1.0)
 python scripts/veri_hazirla.py                      # tarife + KML -> data/islenmis/*.csv
 python scripts/model_calistir.py --runs 30 --senaryolar   # alt ağlar, tüm ağ, ödünleşim, 16 senaryo
-python scripts/dogrulama.py                         # en iyilik, enerji ve makullük sınamaları (yaklaşık 3 dk)
+python scripts/dogrulama.py                         # en iyilik, enerji ve makullük sınamaları (yaklaşık 4 dk)
 python scripts/duyarlilik.py                        # 20 durumlu duyarlılık analizi (yaklaşık 10 dk)
-python scripts/dayaniklilik.py                      # yaşlanma, 1.000 rastgele deneme, paylaşılan ünite (yaklaşık 4 dk)
+python scripts/hafta_sonu.py                        # hafta içi, cumartesi ve pazar için ortak karar (yaklaşık 5 dk)
+python scripts/hafta_sonu.py --senaryolar --sure 600   # aynı modelle 16 senaryo ve %20 sınırı (yaklaşık 30 dk)
+python scripts/dayaniklilik.py                      # yaşlanma, 1.000 rastgele deneme, paylaşılan ünite (en çok 20 dk)
 ```
 
 `veri_hazirla.py` kayıtlı PDF hücrelerini (`data/ara/tarife_hucreleri.json`) kullanır; tarifeyi PDF'ten

@@ -23,6 +23,8 @@ BATTERY_LEVELS_KWH = [250, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5
 # Sinif basina fiziksel batarya ust siniri (agirlik/hacim): yer tutucu, gemi teknik verisiyle guncellenecek
 BATTERY_MAX_KWH = {"buyuk": 3000, "orta": 1500, "kucuk": 750}
 DAYS = 365
+# Yilda gun tipi sayisi (varsayim): 52 hafta sonu; pazar satirina 10 resmi tatil gunu eklenir. Toplami DAYS
+GUN_SAYISI = {"hafta_ici": 251, "cumartesi": 52, "pazar": 62}
 
 KIMYA = {
     # c_max: en yuksek sarj orani (1/saat); soc: kullanilabilir aralik; maliyet: TL/kWh-yil (yilliklandirilmis)

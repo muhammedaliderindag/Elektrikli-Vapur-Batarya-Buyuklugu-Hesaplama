@@ -3,6 +3,7 @@
   "tarife_saat_hucresi_kullanilan": 2908,
   "tarife_kapsami_pct": 100.0,
   "tarife_saat_hucresi_kapsam_disi": 215,
+  "tarife_kapsami_tum_tablolar_pct": 93.12,
   "kapsam_disi_tablolar": [
     {
       "sayfa": 18,
@@ -60,7 +61,7 @@
   },
   "filo_buyuklugu_turetilen": {
     "hafta_ici": {
-      "buyuk": 43,
+      "buyuk": 42,
       "kucuk": 13,
       "orta": 14
     },
@@ -76,9 +77,9 @@
     }
   },
   "bos_seyir_sayisi": {
-    "hafta_ici": 21,
-    "cumartesi": 14,
-    "pazar": 18
+    "hafta_ici": 18,
+    "cumartesi": 15,
+    "pazar": 19
   },
   "hiz_siniri_asilan_bacak": 462,
   "sentetik_ais": {

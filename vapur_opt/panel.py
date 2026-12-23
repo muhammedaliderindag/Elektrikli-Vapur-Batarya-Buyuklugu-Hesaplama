@@ -21,12 +21,12 @@ from .ag import GIRDI_SINIR, Girdi
 from .check import verify
 from .instance import Instance
 from .milp import solve_milp
-from .senaryo import BASE, Scenario
+from .senaryo import BASE, GUN_SAYISI, Scenario
 from .simulate import simulate
 
 CIKTI = ag.ROOT / "cikti" / "tarife_sentetik"
 WEB = Path(__file__).parent / "panel_web"
-COZUM_SURE_SINIRI_S = 300
+COZUM_SURE_SINIRI_S = 270      # tarayici 300 sn yanit gelmeyen istegi keser
 
 app = FastAPI(title="vapur-opt paneli")
 app.add_middleware(GZipMiddleware, minimum_size=2000)
@@ -53,6 +53,7 @@ class Karar(BaseModel):
     secim: Secim
     sarj_kw: dict[str, int]          # iskele -> kW
     batarya_kwh: dict[str, float]    # sinif -> kWh
+    adet: dict[str, int] = {}        # iskele -> unite sayisi (yazilmayan 1); 1'den cogu yalnizca girdi.paylasim ile
     kural: Literal["ihtiyac", "maks"] = "ihtiyac"
 
 
@@ -83,8 +84,15 @@ def _satir_karari(r: dict) -> dict:
             "batarya_kwh": json.loads(r["battery_kwh_by_class"]), "Z_tl": float(r["cost_tl"])}
 
 
+def _dayaniklilik_kaydi() -> dict | None:
+    yol = CIKTI / "dayaniklilik.json"
+    return json.loads(yol.read_text(encoding="utf-8")) if yol.exists() else None
+
+
 def _referans(s: Secim) -> dict | None:
     """Bu ag ve senaryo icin model_calistir.py'nin kaydettigi MILP cozumu; yoksa None."""
+    if s == Secim(girdi=Girdi(paylasim=True)) and (kayit := _dayaniklilik_kaydi()):
+        return {a: kayit["paylasim"]["tasarim"][a] for a in ("sarj_kw", "adet", "batarya_kwh", "Z_tl")}
     if s.gun != "hafta_ici" or s.girdi != Girdi():
         return None
     for r in _csv("sonuc_senaryo.csv"):
@@ -110,6 +118,7 @@ def _gosterge(inst: Instance, sol: dict) -> dict:
         "co2": metrics.co2_t_per_year(inst, sol),
         "dogrulama": {"ok": kontrol["ok"], "hatalar": kontrol["errors"][:5]},
         "sarj_kw": {i: int(inst.charger_kw[j]) for i, j in sol["chargers"].items()},
+        "adet": {i: inst.charger_adet[j] for i, j in sol["chargers"].items() if inst.charger_adet[j] > 1} if inst.charger_adet else {},
         "batarya_kwh": sol["battery_kwh"],
         "yorunge": {v: {k: [round(x, 2) for x in xs] for k, xs in t.items()} for v, t in sol["trajectories"].items()},
     }
@@ -124,7 +133,7 @@ def ag_bilgisi(s: Secim) -> dict:
         "iskeleler": [{"id": i, "ad": isk.at[i, "name"], "lat": float(isk.at[i, "lat"]),
                        "lon": float(isk.at[i, "lon"])} for i in inst.piers],
         "siniflar": [{"id": k, "gemi": inst.n_k(k), "duzeyler": inst.levels_for(k)} for k in inst.classes],
-        "guc_kw": [int(p) for p in inst.charger_kw],
+        "guc_kw": sorted({int(p) for p in inst.charger_kw}), "en_fazla_adet": max(inst.charger_adet or [1]),
         "soc": [inst.soc_min, inst.soc_max],
         "gemiler": [{"id": v.vessel_id, "sinif": v.vessel_class, "bacaklar": [
             {"id": t.trip_id, "hat": legs[t.trip_id]["line_id"],
@@ -142,12 +151,14 @@ def _karari_kur(k: Karar) -> tuple[Instance, dict[str, int]]:
         raise HTTPException(422, f"Bu ağda aday olmayan iskele: {', '.join(sorted(yabanci))}")
     if gecersiz := set(k.sarj_kw.values()) - set(inst.charger_kw):
         raise HTTPException(422, f"Geçersiz şarj gücü (kW): {sorted(gecersiz)}")
+    if set(k.adet) - set(k.sarj_kw) or not set(k.adet.values()) <= set(inst.charger_adet or [1]):
+        raise HTTPException(422, "Geçersiz ünite sayısı: " + ", ".join(f"{i} {n}" for i, n in k.adet.items()))
     if set(k.batarya_kwh) != set(inst.classes):
         raise HTTPException(422, f"Batarya şu sınıflar için verilmeli: {', '.join(inst.classes)}")
     for sinif, b in k.batarya_kwh.items():
         if b not in inst.levels_for(sinif):
             raise HTTPException(422, f"{sinif} sınıfı için geçersiz batarya düzeyi: {b:g} kWh")
-    return inst, {i: inst.charger_kw.index(kw) for i, kw in k.sarj_kw.items()}
+    return inst, {i: inst.secenek(kw, k.adet.get(i, 1)) for i, kw in k.sarj_kw.items()}
 
 
 @app.post("/api/simule")
@@ -188,9 +199,33 @@ def coz(c: CozumIstegi) -> dict:
                                      "Daha küçük bir ağ seçin veya ünite sınırını kaldırın.")
         # Cozucu toleransi (1499,9999...) yuvarlanir ki sonuc /api/simule'ye geri verilebilsin.
         sol["battery_kwh"] = {k: min(inst.levels_for(k), key=lambda d: abs(d - b)) for k, b in sol["battery_kwh"].items()}
-        return _gosterge(inst, sol) | {"durum": sol["status"], "sure_s": sol["runtime_s"]}
+        return _gosterge(inst, sol) | {"durum": sol["status"], "alt_sinir_tl": sol["alt_sinir"], "sure_s": sol["runtime_s"]}
     finally:
         _cozucu.release()
+
+
+def _yillik_senaryolar() -> list[dict] | None:
+    """hafta_sonu.py --senaryolar ciktisi: uc gun tipi birlikte cozulen 16 senaryo, degisen girdileri ve maliyet kalemleriyle."""
+    if not (CIKTI / "senaryolar_yillik.csv").exists():
+        return None
+    filo = json.loads((CIKTI / "hafta_sonu.json").read_text(encoding="utf-8"))["filo"]
+    out = []
+    for r in _csv("senaryolar_yillik.csv"):
+        karar = _satir_karari(r)
+        sevk, kimya, hava, maliyet = r["scenario_id"].split("-", 3)
+        secim = {"ag": "TUM_AG", "sevk": sevk, "kimya": kimya, "hava": int(hava[1:]), "maliyet": maliyet}
+        p = Scenario(sevk, kimya, secim["hava"], maliyet).params()
+        kalem = {"sarj": sum(p["charger_cost"][p["charger_kw"].index(kw)] for kw in karar["sarj_kw"].values()),
+                 "batarya": sum(p["battery_cost_per_kwh"] * filo[k] * b for k, b in karar["batarya_kwh"].items()),
+                 "karsilanamayan": float(r["karsilanamayan_tl"])}
+        out.append(karar | {
+            "kod": r["scenario_id"], "secim": secim, "en_fazla_unite": int(r["en_fazla_unite"]) if r["en_fazla_unite"] else None,
+            "unite": int(r["n_chargers"]), "Re_pct": float(r["electric_share_pct"]), "Re_gun_pct": {g: float(r[f"Re_{g}_pct"]) for g in GUN_SAYISI},
+            "co2_t": float(r["co2_t"]), "durum": r["durum"], "kanit_farki_pct": float(r["kanit_farki_pct"]),
+            "kalemler_tl": kalem | {"elektrik": karar["Z_tl"] - sum(kalem.values())},
+            "girdi": {"karsilanamayan_tl_kwh": p["unmet_cost"], "batarya_tl_kwh": p["battery_cost_per_kwh"], "unite_tl": p["charger_cost"],
+                      "soc_min": p["soc_min"], "soc_max": p["soc_max"], "c_max": p["c_max"], "hava_payi": p["weather_margin"]}})
+    return out
 
 
 @app.get("/api/sonuclar")
@@ -201,17 +236,17 @@ def sonuclar() -> dict:
     senaryolar = [_satir_karari(r) | {
         "kod": r["scenario_id"], "Re_pct": float(r["electric_share_pct"]), "Ri_pct": float(r["charger_share_pct"]),
         "co2_t": float(r["co2_t"])} for r in _csv("senaryolar_tum_ag.csv")]
-    dogrulama, dayanikli = CIKTI / "dogrulama.json", CIKTI / "dayaniklilik.json"
+    dogrulama = CIKTI / "dogrulama.json"
     duyarlilik = [r | {"sarj_kw": json.loads(r["sarj_kw"]), "batarya_kwh": json.loads(r["batarya_kwh"])}
                   | {a: float(r[a]) for a in ("Z_tl", "Re_pct", "Re_temel_karar_pct", "eksik_temel_karar_kwh_gun")}
                   | {a: int(r[a]) for a in ("gemi", "unite")}
                   for r in (_csv("duyarlilik.csv") if (CIKTI / "duyarlilik.csv").exists() else [])]
     return {"dogrulama": json.loads(dogrulama.read_text(encoding="utf-8")) if dogrulama.exists() else None,
-            "dayaniklilik": json.loads(dayanikli.read_text(encoding="utf-8")) if dayanikli.exists() else None,
+            "dayaniklilik": _dayaniklilik_kaydi(),
             "duyarlilik": duyarlilik, "iskele_ad": dict(zip(_veri()["iskeleler"].pier_id, _veri()["iskeleler"]["name"])),
             "girdiler": {a: [getattr(Girdi(), a), *sinir] for a, sinir in GIRDI_SINIR.items()},
             "temel_senaryo": BASE.code, "odunlesim": ozet["odunlesim"], "hipotez": ozet["hipotez"],
-            "ga": ga, "senaryolar": senaryolar}
+            "ga": ga, "senaryolar": senaryolar, "yillik": _yillik_senaryolar()}
 
 
 @app.get("/api/harita")

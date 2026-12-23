@@ -60,6 +60,7 @@ def coz(is_: tuple[str, str, dict]) -> dict:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")      # Windows'ta cp1254 "−" yazamaz
     ap = argparse.ArgumentParser()
     ap.add_argument("--surec", type=int, default=4)
     with ProcessPoolExecutor(ap.parse_args().surec) as h:

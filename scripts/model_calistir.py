@@ -197,7 +197,7 @@ def main() -> None:
     df = pd.DataFrame(rows)
     df = df[COLUMNS["sonuc_senaryo.csv"] + [c for c in df.columns if c not in COLUMNS["sonuc_senaryo.csv"]]]
     df.to_csv(OUT / "sonuc_senaryo.csv", index=False)
-    (OUT / "ozet.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2))
+    (OUT / "ozet.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2), encoding="utf-8")
     print(f"\nHipotez: {summary['hipotez']}")
     print(f"Ciktilar: {OUT}")
 

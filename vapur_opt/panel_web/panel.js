@@ -3,17 +3,18 @@ import { el, modul, sayi, yuzde, milyon, saat, SINIF, socEgrisi, uniteEgrisi, ga
 import { haritaKur, govde } from "./harita.js";
 import { hesapSayfasi, dogrulukSayfasi, girdiOzeti } from "./hesap.js";
 import { dayaniklilikSayfasi } from "./dayaniklilik.js";
+import { senaryolarSayfasi } from "./senaryolar.js";
 import { verilerSayfasi } from "./veriler.js";
 
 const $ = (id) => document.getElementById(id);
 const EPS = 1e-3;                 // metrics.EPS ile ayni
 const HIZ = 10;                   // oynatmada saniyede gecen dakika
-const SAYFALAR = { harita: "Harita", yerlesim: "Yerleşim", gemiler: "Gemiler", hesap: "Hesap", dayaniklilik: "Dayanıklılık", karsilastirma: "Karşılaştırma", dogruluk: "Doğruluk", veriler: "Veriler" };
+const SAYFALAR = { harita: "Harita", yerlesim: "Yerleşim", gemiler: "Gemiler", hesap: "Hesap", dayaniklilik: "Dayanıklılık", senaryolar: "Senaryolar", karsilastirma: "Karşılaştırma", dogruluk: "Doğruluk", veriler: "Veriler" };
 const secimForm = $("secim");
 const D = {
   secim: null, bilgi: null, karar: null, sonuc: null, sonuclar: null,
   referanslar: new Map(), ref: null,   // ref: { karar, sonuc }
-  sayfa: "harita", gemi: null, t: 510, oynuyor: false, kutu: null, cozum: null, not: "", unite: "",
+  sayfa: "harita", gemi: null, t: 510, oynuyor: false, kutu: null, cozum: null, not: "", unite: "", senaryoSinir: null,
   girdi: undefined,                    // yalnizca varsayilandan farkli model girdileri
   sinif: "buyuk", hesap: null, dayaniklilik: null,   // ayni adli API yaniti + hesaplandigi sonuc
 };
@@ -43,9 +44,9 @@ const formSecimi = () => {
   return { ...f, hava: +f.hava, ...(D.girdi && { girdi: D.girdi }) };
 };
 const ayniKarar = (a, b) => a.kural === b.kural
-  && JSON.stringify(Object.entries(a.sarj_kw).sort()) === JSON.stringify(Object.entries(b.sarj_kw).sort())
+  && ["sarj_kw", "adet"].every((x) => JSON.stringify(Object.entries(a[x]).sort()) === JSON.stringify(Object.entries(b[x]).sort()))
   && JSON.stringify(Object.entries(a.batarya_kwh).sort()) === JSON.stringify(Object.entries(b.batarya_kwh).sort());
-const kararYap = (r) => ({ sarj_kw: { ...r.sarj_kw }, batarya_kwh: { ...r.batarya_kwh }, kural: "ihtiyac" });
+const kararYap = (r) => ({ sarj_kw: { ...r.sarj_kw }, adet: { ...r.adet }, batarya_kwh: { ...r.batarya_kwh }, kural: "ihtiyac" });
 const simuleEt = (k) => api("simule", { secim: D.secim, ...k });
 
 /** Formdaki secili adlar; agYukle cagrildiginda form ile D.secim aynidir. */
@@ -72,10 +73,11 @@ async function agYukle(secim, karar) {
     D.not = refKarar ? "" : "Bu koşullar için kayıtlı MILP çözümü yok; önceki yerleşim korunuyor.";
   }
   if (!karar) {
-    const e = onceki ?? { sarj_kw: {}, batarya_kwh: {}, kural: "ihtiyac" };
+    const e = onceki ?? { sarj_kw: {}, adet: {}, batarya_kwh: {}, kural: "ihtiyac" };
     karar = {
       kural: e.kural,
       sarj_kw: Object.fromEntries(Object.entries(e.sarj_kw).filter(([i]) => D.ad[i])),
+      adet: Object.fromEntries(Object.entries(e.adet).filter(([i, n]) => D.ad[i] && n <= bilgi.en_fazla_adet)),
       batarya_kwh: Object.fromEntries(bilgi.siniflar.map((k) => [k.id, k.duzeyler.includes(e.batarya_kwh[k.id]) ? e.batarya_kwh[k.id] : k.duzeyler.at(-1)])),
     };
   }
@@ -106,9 +108,14 @@ async function kararUygula(karar) {
 }
 const kararDegis = dene((parca) => { D.not = ""; return kararUygula({ ...D.karar, ...parca }); });
 const uniteDegis = (id, kw) => {
-  const s = { ...D.karar.sarj_kw };
-  if (kw) s[id] = kw; else delete s[id];
-  return kararDegis({ sarj_kw: s });
+  const s = { ...D.karar.sarj_kw }, adet = { ...D.karar.adet };
+  if (kw) s[id] = kw; else { delete s[id]; delete adet[id]; }
+  return kararDegis({ sarj_kw: s, adet });
+};
+const adetDegis = (id, n) => {
+  const adet = { ...D.karar.adet };
+  if (n > 1) adet[id] = n; else delete adet[id];
+  return kararDegis({ adet });
 };
 /** Model girdilerini degistirir (undefined: varsayilan); yerlesim korunur, varsayilana donuste kayitli cozum gelir. */
 const girdiUygula = dene((girdi) => { D.girdi = girdi; return agYukle(formSecimi()); });
@@ -165,6 +172,10 @@ function gucSecici(ad, id, kw, sinif = "") {
       el("span", {}, p ? sayi(p) : "Yok"))));
 }
 
+/** Iskeledeki unite sayisi; yalnizca unite paylasimi acikken secilebilir. */
+const adetSecici = (id) => D.bilgi.en_fazla_adet > 1 && el("select", { class: "adet", "aria-label": `${D.ad[id]} ünite sayısı`, disabled: !D.karar.sarj_kw[id], onchange: (e) => adetDegis(id, +e.target.value) },
+  Array.from({ length: D.bilgi.en_fazla_adet }, (_, i) => el("option", { value: i + 1, selected: (D.karar.adet[id] ?? 1) === i + 1 }, `${i + 1} adet`)));
+
 /** Iskele basina gunluk yanasma ve verilen sarj enerjisi. */
 function iskeleOzeti() {
   const o = Object.fromEntries(D.bilgi.iskeleler.map((i) => [i.id, { yanasma: 0, kwh: 0 }]));
@@ -176,7 +187,7 @@ function yerlesimSayfasi(kap) {
   const o = iskeleOzeti();
   const satirlar = [...D.bilgi.iskeleler].sort((a, b) => a.ad.localeCompare(b.ad, "tr"));
   const tablo = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "İskele"), el("th", {}, "Şarj ünitesi (kW)"), el("th", { class: "sayi" }, "Yanaşma/gün"), el("th", { class: "sayi" }, "Şarj, kWh/gün"))),
-    el("tbody", {}, satirlar.map((i) => el("tr", {}, el("td", {}, i.ad), el("td", {}, gucSecici("tablo", i.id, D.karar.sarj_kw[i.id] ?? 0)),
+    el("tbody", {}, satirlar.map((i) => el("tr", {}, el("td", {}, i.ad), el("td", {}, gucSecici("tablo", i.id, D.karar.sarj_kw[i.id] ?? 0), adetSecici(i.id)),
       el("td", { class: "sayi" }, sayi(o[i.id].yanasma)), el("td", { class: "sayi" }, o[i.id].kwh ? sayi(o[i.id].kwh) : "–")))));
 
   const batarya = modul("Gemi başına batarya", D.bilgi.siniflar.map((k) => {
@@ -189,9 +200,9 @@ function yerlesimSayfasi(kap) {
         oninput: (e) => { deger.textContent = sayi(k.duzeyler[e.target.value]) + " kWh"; },
         onchange: (e) => kararDegis({ batarya_kwh: { ...D.karar.batarya_kwh, [k.id]: k.duzeyler[e.target.value] } }),
       }));
-  }), el("h2", {}, "Şarj kuralı"),
+  }), ...(D.girdi?.paylasim ? [el("p", { class: "aciklama alt" }, "Şarj, ünitelerin gücü en ucuz biçimde paylaştırılarak hesaplanır; şarj kuralı kullanılmaz.")] : [el("h2", {}, "Şarj kuralı"),
     el("div", { class: "guc genis sade", role: "radiogroup", "aria-label": "Şarj kuralı" }, [["ihtiyac", "İhtiyaç kadar"], ["maks", "En fazla"]].map(([v, ad]) =>
-      el("label", {}, el("input", { type: "radio", name: "kural", value: v, checked: D.karar.kural === v, onchange: () => kararDegis({ kural: v }) }), el("span", {}, ad)))));
+      el("label", {}, el("input", { type: "radio", name: "kural", value: v, checked: D.karar.kural === v, onchange: () => kararDegis({ kural: v }) }), el("span", {}, ad))))]));
 
   const kalem = D.sonuc.kalemler_tl, enb = Math.max(...Object.values(kalem));
   const maliyet = modul("Yıllık maliyet, milyon TL",
@@ -200,7 +211,7 @@ function yerlesimSayfasi(kap) {
 
   const sinir = el("input", { type: "number", id: "sinir", min: 0, max: D.bilgi.iskeleler.length, placeholder: "yok", value: D.unite, oninput: (e) => { D.unite = e.target.value; } });
   const coz = modul("En iyi çözümü bul",
-    el("p", { class: "aciklama" }, D.secim.ag === "TUM_AG" ? "Tüm ağ bir iki dakika sürer. Bu sırada denemeye devam edebilirsiniz." : "Alt ağlar birkaç saniyede çözülür."),
+    el("p", { class: "aciklama" }, D.secim.ag === "TUM_AG" ? D.girdi?.paylasim ? "Ünite paylaşımıyla tüm ağ 4,5 dakikaya kadar sürer. Süre dolarsa o ana kadarki en iyi çözüm gelir." : "Tüm ağ bir iki dakika sürer. Bu sırada denemeye devam edebilirsiniz." : "Alt ağlar birkaç saniyede çözülür."),
     el("div", { class: "coz" }, el("label", {}, "En fazla ünite", sinir), el("button", { type: "button", class: "dugme ana", id: "coz", disabled: !!D.cozum, onclick: () => milpCoz(sinir) }, D.cozum ? "Çözülüyor…" : "MILP ile çöz")));
 
   kap.append(el("div", { class: "yerlesim" }, modul("Şarj üniteleri", tablo), el("div", { class: "yerlesim-yan" }, coz, batarya, maliyet)));
@@ -220,7 +231,7 @@ const milpCoz = dene(async (sinir) => {
     D.referanslar.set(anahtar(D.secim), karar);
     D.ref = { karar, sonuc: await simuleEt(karar) };
   }
-  D.not = `MILP ${sayi(r.sure_s, 1)} saniyede çözüldü: ${milyon(r.Z_tl)} milyon TL${n === null ? "" : `, en fazla ${n} ünite`}${r.durum === "Optimal" ? "" : ". Süre sınırına ulaşıldı, en iyi olduğu kanıtlanmadı"}.`;
+  D.not = `MILP ${sayi(r.sure_s, 1)} saniyede çözüldü: ${milyon(r.Z_tl)} milyon TL${n === null ? "" : `, en fazla ${n} ünite`}${r.durum === "Optimal" ? "" : `. Süre sınırına ulaşıldı; en iyi çözümden en çok ${yuzde((100 * (r.Z_tl - r.alt_sinir_tl)) / r.Z_tl, 2)} pahalı`}.`;
   await kararUygula(karar);
 });
 
@@ -262,6 +273,13 @@ function gemiSec(id) {
 const TEMEL = { ag: "TUM_AG", gun: "hafta_ici", sevk: "E", kimya: "LFP", hava: 10, maliyet: "M0" };
 const AG_AD = { TUM_AG: "Tüm ağ", MERKEZ: "Merkez", ADALAR: "Adalar", HALIC: "Haliç" };
 const senaryoSecimi = (kod) => { const m = kod.match(/^(\w)-(\w+)-H(\d+)-(.+)$/); return { ag: "TUM_AG", gun: "hafta_ici", sevk: m[1], kimya: m[2], hava: +m[3], maliyet: m[4] }; };
+const senaryoAdi = (x) => `${x.sevk === "E" ? "Elektrikli" : "Hibrit"}, ${x.kimya}, hava payı %${x.hava}, ${x.maliyet === "M0" ? "temel" : "%20 yüksek"} maliyet`;
+const SENARYO_SAYFASI = {
+  ad: (s) => senaryoAdi(s.secim),
+  secili: (s) => anahtar(D.secim) === anahtar({ ...s.secim, gun: D.secim.gun }) && ayniKarar(kararYap(s), D.karar),
+  yukle: (s) => cozumYukle({ ...s.secim, gun: D.secim.gun }, s, `Üç gün tipine göre birlikte seçilen karar gösteriliyor (${s.unite} ünite). Göstergeler yalnızca seçili güne göredir.`),
+  sinirSec: (n) => { D.senaryoSinir = n; sayfaCiz(); },
+};
 
 function karsilastirmaSayfasi(kap) {
   const { odunlesim: od, hipotez: hp, senaryolar, ga } = D.sonuclar;
@@ -274,13 +292,13 @@ function karsilastirmaSayfasi(kap) {
     el("tbody", {}, senaryolar.map((s) => {
       const x = senaryoSecimi(s.kod), yukle = () => cozumYukle(x, s, "");
       return el("tr", { class: "tikla" + (anahtar(x) === anahtar(D.secim) ? " secili" : ""), onclick: yukle },
-        el("td", {}, el("button", { type: "button", class: "baglanti", title: s.kod }, `${x.sevk === "E" ? "Elektrikli" : "Hibrit"}, ${x.kimya}, hava payı %${x.hava}, ${x.maliyet === "M0" ? "temel" : "%20 yüksek"} maliyet`)),
+        el("td", {}, el("button", { type: "button", class: "baglanti", title: s.kod }, senaryoAdi(x))),
         el("td", { class: "sayi" }, milyon(s.Z_tl)), el("td", { class: "sayi" }, yuzde(s.Re_pct, 2)), el("td", { class: "sayi" }, yuzde(s.Ri_pct)), el("td", { class: "sayi" }, sayi(s.co2_t)));
     })));
   kap.append(
     modul("Kaç ünite yeter?", el("p", { class: "aciklama" }, `${hp.yuzde20_unite} üniteyle (iskelelerin beşte biri) seferlerin ${yuzde(hp.Re_pct_bu_sinirda)} kadarı tam elektrikli; hedef ${yuzde(hp.hedef_Re_pct)}. Maliyet ise sınırsız çözümün ${sayi(kat, 1)} katı. Bir noktaya tıklayınca o yerleşim haritada açılır.`),
     el("div", { class: "iki" }, el("div", {}, el("h3", {}, "Elektrikli sefer oranı"), g1), el("div", {}, el("h3", {}, "Yıllık maliyet, milyon TL (logaritmik)"), g2))),
-    modul("16 senaryo, tüm ağ", el("p", { class: "aciklama" }, "Kayıtlı MILP çözümleri. Satıra tıklayınca senaryo haritada açılır."), tablo),
+    modul("16 senaryo, yalnızca hafta içi", el("p", { class: "aciklama" }, "Yalnızca hafta içi gününe göre çözülmüş kayıtlı MILP kararları. Üç gün tipini birlikte kapsayanlar ", el("a", { href: "#/senaryolar" }, "Senaryolar"), " sayfasında. Satıra tıklayınca senaryo haritada açılır."), tablo),
     modul("Genetik algoritma ne kadar yaklaşıyor?", el("p", { class: "aciklama" }, "Her nokta bir çalıştırma, macenta çizgi ortalama."), g3));
   const ortak = { secili: seciliNokta, sec, esik: hp.yuzde20_unite };
   uniteEgrisi(g1, od, { ...ortak, deger: (n) => n.Re_pct, yaz: (v) => yuzde(v), isaretler: [50, 60, 70, 80, 90, 100], aralik: [50, 100], etiket: "Ünite sayısına göre elektrikli sefer oranı" });
@@ -316,7 +334,7 @@ function sayfaCiz() {
   if (!D.sonuc) return;
   if (CANLI.has(D.sayfa) && D[D.sayfa]?.sonuc !== D.sonuc) {
     const kap = $("icerik");
-    if (kap.dataset.sayfa !== D.sayfa) kap.replaceChildren(el("p", { class: "aciklama" }, "Hesaplanıyor…"));
+    if (kap.dataset.sayfa !== D.sayfa) kap.replaceChildren(el("p", { class: "aciklama" }, D.girdi?.paylasim ? "Hesaplanıyor. Ünite paylaşımıyla 20 saniye kadar sürer." : "Hesaplanıyor…"));
     kap.dataset.sayfa = D.sayfa; kap.classList.add("bekliyor");
     canliYukle(D.sayfa);
     return;
@@ -327,7 +345,7 @@ function sayfaCiz() {
   kap.replaceChildren(); kap.dataset.sayfa = D.sayfa; kap.classList.remove("bekliyor");
   if (D.sayfa === "harita") { etkinlikAlani($("etkinlik"), D.sayimlar); return; }
   ({
-    yerlesim: yerlesimSayfasi, gemiler: gemilerSayfasi, karsilastirma: karsilastirmaSayfasi, dogruluk: (k) => dogrulukSayfasi(k, D), dayaniklilik: (k) => dayaniklilikSayfasi(k, D),
+    yerlesim: yerlesimSayfasi, gemiler: gemilerSayfasi, karsilastirma: karsilastirmaSayfasi, senaryolar: (k) => senaryolarSayfasi(k, D, SENARYO_SAYFASI), dogruluk: (k) => dogrulukSayfasi(k, D), dayaniklilik: (k) => dayaniklilikSayfasi(k, D),
     hesap: (k) => hesapSayfasi(k, D, { sinifSec: (s) => { D.sinif = s; sayfaCiz(); }, kararDegis, gemiSec, uygula: girdiUygula }),
     veriler: dene((k) => verilerSayfasi(k, api, dene, SATIR_SEC)),
   })[D.sayfa](kap);
@@ -365,7 +383,7 @@ function kutuAc(id) {
   const o = iskeleOzeti()[id], kutu = $("iskele-kutu"), [x, y] = harita.iskeleEkranda(id), kap = $("harita");
   kutu.replaceChildren(el("h2", {}, D.ad[id]),
     el("p", {}, `Günde ${sayi(o.yanasma)} yanaşma, ${o.kwh ? sayi(o.kwh) + " kWh şarj" : "şarj yok"}`),
-    gucSecici("kutu", id, D.karar.sarj_kw[id] ?? 0, "genis"),
+    gucSecici("kutu", id, D.karar.sarj_kw[id] ?? 0, "genis"), adetSecici(id) || "",
     el("button", { type: "button", class: "kapat", "aria-label": "Kapat", onclick: () => kutuKapat(true) }, "×"));
   kutu.hidden = false;
   kutu.style.left = Math.max(8, Math.min(x + 16, kap.clientWidth - kutu.offsetWidth - 8)) + "px";

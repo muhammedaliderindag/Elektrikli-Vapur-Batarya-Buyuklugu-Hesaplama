@@ -16,7 +16,7 @@ değişince sonuç ne kadar değişiyor. Aynı içerik panelin **Hesap** ve **Do
 Yeniden üretmek için:
 
 ```bash
-python scripts/dogrulama.py      # yaklaşık 3 dk -> cikti/tarife_sentetik/dogrulama.json
+python scripts/dogrulama.py      # yaklaşık 4 dk -> cikti/tarife_sentetik/dogrulama.json
 python scripts/duyarlilik.py     # yaklaşık 10 dk -> cikti/tarife_sentetik/duyarlilik.csv
 ```
 
@@ -89,8 +89,21 @@ Bu bacaklarda hız sınırda tutulur, enerji olduğundan düşük hesaplanır.
 Karar biraz değişiyor, gerçek toplam ise yalnızca 1,6 milyon TL (%0,3) düşüyor. Formül öneride tanımlandığı için
 varsayılan değiştirilmedi; gece şarjı Hesap sayfasından isteğe bağlı olarak maliyete katılabilir. Rapor 3'te bir model sınırı olarak yazılmalı.
 
-**Ünitenin paylaşılması modelde yok.** Kısıt (4) şarj gücünü gemi başına sınırlar. Aynı iskeledeki gemiler tek üniteyi paylaşırsa elektrikli
-sefer oranı %94,1 olur. Ayrıntı ve çözüm: [DAYANIKLILIK.md](DAYANIKLILIK.md).
+**Ünitenin paylaşılması önerideki modelde yok.** Kısıt (4) şarj gücünü gemi başına sınırlar. Aynı iskeledeki gemiler üniteyi paylaşırsa kayıtlı
+yerleşimde elektrikli sefer oranı en çok %95,6 olur. Paylaşım isteğe bağlı olarak modele katılabilir. Ayrıntı: [DAYANIKLILIK.md](DAYANIKLILIK.md).
+
+**Öneriden ayrılan iki varsayım.** Tüm ağ, temel senaryo; ikisi de ayrı ayrı MILP ile yeniden çözüldü (`dogrulama.json`, `oneriden_fark`):
+
+| Durum | Maliyet, milyon TL/yıl | Ünite | Büyük / orta / küçük, kWh | Re |
+| --- | --- | --- | --- | --- |
+| Kayıtlı çözüm | 449,1 | 16 | 2.500 / 1.500 / 750 | %100 |
+| LFP alt doluluk sınırı %20 (öneri Bölüm 2.4), kayıtlı %10 | 491,5 (+%9,4) | 17 | 3.000 / 1.500 / 750 | %100 |
+| İskelede beklerken otel yükü de bataryadan | 491,3 (+%9,4) | 17 | 2.500 / 1.500 / 750 | %99,95 |
+
+Kayıtlı sonuçlar bu iki yönden iyimserdir. Varsayılanlar değiştirilmedi; Rapor 3'te model sınırı olarak yazılmalı.
+
+**Tasarım günü hafta içi.** Kayıtlı karar cumartesi %97,0, pazar %91,4 Re veriyor. Üç gün birlikte çözülünce 22 ünite gerekiyor. Ayrıntı:
+[SONRAKI_ADIMLAR_SONUCLARI.md](SONRAKI_ADIMLAR_SONUCLARI.md), "Hafta sonu".
 
 ## 3. Girdiler değişince sonuç ne kadar değişiyor?
 

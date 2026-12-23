@@ -6,7 +6,7 @@ from fastapi import HTTPException
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from vapur_opt import panel
+from vapur_opt import ag, panel
 from vapur_opt.metrics import electric_share
 from vapur_opt.milp import solve_milp
 from vapur_opt.panel import CozumIstegi, Karar, Secim
@@ -96,3 +96,20 @@ def test_re_eksik_enerjinin_dagilimina_bagli_degil():
     beklenen = 100 * sum(u <= 1e-3 for t in sim["trajectories"].values() for u in t["u"]) / inst.n_trips
     assert beklenen < 60
     assert [electric_share(inst, s) for s in (milp, sim, maks)] == [beklenen] * 3
+
+
+def test_yillik_senaryolar_modelle_tutarli():
+    """Panelin maliyet kalemleri ve gun oranlari, ayni karar yeniden simule edilince cikan degerlerdir."""
+    y = panel.sonuclar()["yillik"]
+    assert len(y) == 32 and {s["en_fazla_unite"] for s in y} == {None, 8}
+    for s in (s for s in y if s["kod"] in ("E-LFP-H10-M0", "H-NMC-H20-M+")):
+        sc = Secim(**s["secim"]).senaryo
+        inst = ag.yillik_ornek(panel._veri(), scenario=sc)
+        g = panel._gosterge(inst, simulate(inst, {i: inst.secenek(kw) for i, kw in s["sarj_kw"].items()}, s["batarya_kwh"], "ihtiyac"))
+        assert (sc.code, len(g["sarj_kw"])) == (s["kod"], s["unite"])
+        assert g["Z_tl"] == pytest.approx(s["Z_tl"], rel=1e-4) and g["Re_pct"] == pytest.approx(s["Re_pct"], abs=0.01)
+        for k in ("sarj", "batarya"):
+            assert g["kalemler_tl"][k] == pytest.approx(s["kalemler_tl"][k])
+        eksik = sum(v.pay * sum(g["yorunge"][v.vessel_id]["u"]) for v in inst.vessels) * inst.days * inst.unmet_cost
+        assert eksik == pytest.approx(s["kalemler_tl"]["karsilanamayan"], rel=1e-3) and s["kalemler_tl"]["elektrik"] > 0
+        assert panel.simule(Karar(secim=Secim(**s["secim"], gun="pazar"), sarj_kw=s["sarj_kw"], batarya_kwh=s["batarya_kwh"]))["Re_pct"] == pytest.approx(s["Re_gun_pct"]["pazar"], abs=0.01)

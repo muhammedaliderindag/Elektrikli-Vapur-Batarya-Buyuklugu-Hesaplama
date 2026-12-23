@@ -17,10 +17,12 @@ sys.path.insert(0, str(ROOT))
 
 import pandas as pd
 
-from vapur_opt import ag, energy, sentetik
+from vapur_opt import ag, energy, metrics, sentetik
 from vapur_opt.check import tum_secenekler, verify
 from vapur_opt.instance import toy_instance
 from vapur_opt.milp import solve_milp
+from vapur_opt.senaryo import GUN_SAYISI
+from vapur_opt.simulate import simulate
 
 OUT = ROOT / "cikti" / "tarife_sentetik"
 # Sentetik sinif -> karsilastirilan yayimlanmis gemiler: (yaz yolcu alt, ust sinir)
@@ -92,6 +94,36 @@ def gece_sarji() -> dict:
     return {"kayitli": ozet(inst.elec_price), "gece_dahil": ozet(0.0)}
 
 
+def oneriden_fark(ad: str) -> dict:
+    """Modelin oneriden ayrildigi iki varsayimin etkisi (tum ag, temel senaryo, MILP yeniden cozulur).
+
+    soc_20: LFP alt doluluk siniri oneri Bolum 2.4'teki %20. bekleme_oteli: iskelede beklerken otel yuku de bataryadan.
+    """
+    inst = ag.build_instance(ag.load(), name="TUM_AG")
+    if ad == "soc_20":
+        inst = replace(inst, soc_min=0.20)
+    else:
+        inst = replace(inst, vessels=[replace(v, trips=[replace(
+            t, energy_kwh=t.energy_kwh + sentetik.SINIFLAR[v.vessel_class].hotel_kw * t.wait_h) for t in v.trips]) for v in inst.vessels])
+    s = solve_milp(inst, time_limit_s=600)
+    return {"ad": ad, "durum": s["status"], "Z_tl": s["objective"], "unite": len(s["chargers"]), "Re_pct": metrics.electric_share(inst, s),
+            "batarya_kwh": {k: round(b) for k, b in s["battery_kwh"].items()}, "kisit_ok": verify(inst, s)["ok"]}
+
+
+def gun_tipleri() -> dict:
+    """Hafta icine gore secilen kayitli karar cumartesi ve pazar da yetiyor mu; CO2 azaltimi gun tipleriyle ne olur?"""
+    k = json.loads((OUT / "ozet.json").read_text(encoding="utf-8"))["aglar"]["TUM_AG"]["milp"]
+    d, gunler = ag.load(), []
+    for gun in GUN_SAYISI:
+        inst = ag.build_instance(d, day=gun)
+        s = simulate(inst, {i: inst.secenek(kw) for i, kw in k["sarj"].items()}, k["batarya_kwh"], "ihtiyac")
+        eksik = [sum(t["u"]) for t in s["trajectories"].values()]
+        gunler.append({"gun": gun, "gun_sayisi": GUN_SAYISI[gun], "gemi": len(inst.vessels), "Re_pct": metrics.electric_share(inst, s),
+                       "yetmeyen_gemi": sum(bool(u > metrics.EPS) for u in eksik), "eksik_kwh_gun": float(sum(eksik)),
+                       "azaltim_t_365_gun": metrics.co2_t_per_year(inst, s)["reduction_t"]})
+    return {"gunler": gunler, "azaltim_t_yil": sum(g["azaltim_t_365_gun"] * g["gun_sayisi"] for g in gunler) / 365}
+
+
 def kayitlar() -> dict:
     with open(OUT / "sonuc_senaryo.csv", encoding="utf-8", newline="") as f:
         r = list(csv.DictReader(f))
@@ -99,12 +131,14 @@ def kayitlar() -> dict:
 
 
 def main() -> None:
+    sys.stdout.reconfigure(encoding="utf-8")      # Windows'ta cp1254 "₂" yazamaz
     isler = [("MERKEZ", None), ("HALIC", 3), *((f"T{i}", None) for i in range(1, 6))]
-    with ProcessPoolExecutor(4) as h:
-        gece = h.submit(gece_sarji)
+    with ProcessPoolExecutor(6) as h:
+        gece, fark = h.submit(gece_sarji), h.map(oneriden_fark, ("soc_20", "bekleme_oteli"))
         eniyi = list(h.map(en_iyilik, isler))
-        gece = gece.result()
-    d = {"en_iyilik": eniyi, "enerji": enerji(), "makulluk": makulluk(), "gece_sarji": gece, "kisit_denetimi": kayitlar()}
+        gece, fark = gece.result(), list(fark)
+    d = {"en_iyilik": eniyi, "enerji": enerji(), "makulluk": makulluk(), "gece_sarji": gece, "oneriden_fark": fark,
+         "gun_tipleri": gun_tipleri(), "kisit_denetimi": kayitlar()}
     (OUT / "dogrulama.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(d, ensure_ascii=False, indent=1))
     assert all(abs(e["fark_pct"]) < 1e-3 for e in eniyi), "MILP en iyi cozumu bulamadi"

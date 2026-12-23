@@ -178,6 +178,66 @@
       "yatirim_ve_ceza_tl": 291300000.0
     }
   },
+  "oneriden_fark": [
+    {
+      "ad": "soc_20",
+      "durum": "Optimal",
+      "Z_tl": 491468471.76842445,
+      "unite": 17,
+      "Re_pct": 100.0,
+      "batarya_kwh": {
+        "buyuk": 3000,
+        "kucuk": 750,
+        "orta": 1500
+      },
+      "kisit_ok": true
+    },
+    {
+      "ad": "bekleme_oteli",
+      "durum": "Optimal",
+      "Z_tl": 491300377.63163745,
+      "unite": 17,
+      "Re_pct": 99.94783515910277,
+      "batarya_kwh": {
+        "buyuk": 2500,
+        "kucuk": 750,
+        "orta": 1500
+      },
+      "kisit_ok": true
+    }
+  ],
+  "gun_tipleri": {
+    "gunler": [
+      {
+        "gun": "hafta_ici",
+        "gun_sayisi": 251,
+        "gemi": 69,
+        "Re_pct": 100.0,
+        "yetmeyen_gemi": 0,
+        "eksik_kwh_gun": 1.9895196601282805e-13,
+        "azaltim_t_365_gun": 8944.217203707212
+      },
+      {
+        "gun": "cumartesi",
+        "gun_sayisi": 52,
+        "gemi": 57,
+        "Re_pct": 97.03579418344519,
+        "yetmeyen_gemi": 9,
+        "eksik_kwh_gun": 5011.209999999999,
+        "azaltim_t_365_gun": 7957.792127473746
+      },
+      {
+        "gun": "pazar",
+        "gun_sayisi": 62,
+        "gemi": 54,
+        "Re_pct": 91.40955837870538,
+        "yetmeyen_gemi": 17,
+        "eksik_kwh_gun": 15787.572333333334,
+        "azaltim_t_365_gun": 7116.0924308789445
+      }
+    ],
+    "azaltim_t_yil": 8493.154628694901
+  },
   "kisit_denetimi": {
     "cozum": 260,
     "gecen": 260

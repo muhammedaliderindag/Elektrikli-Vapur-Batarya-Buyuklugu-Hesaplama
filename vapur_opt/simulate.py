@@ -8,6 +8,7 @@ SoC_max'in izin verdigi kadar sarj edilir.
 from __future__ import annotations
 
 from .instance import Instance
+from .milp import solve_milp
 
 
 def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, float],
@@ -15,7 +16,10 @@ def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, fl
     """rule="maks": izin verilen en fazla sarj (oneri Ek 2).
     rule="ihtiyac": en fazla, zincirin kalan seferleri icin gereken kadar sarj
     (gun sonunda gereksiz doldurmayi onler; elektrikli sefer orani degismez).
+    Unite paylasimi aciksa (inst.charger_adet) kural kullanilmaz, en ucuz dagitim aranir.
     """
+    if inst.charger_adet:
+        return _paylasimli(inst, chargers, battery_kwh)
     trajectories = {}
     elec_kwh = 0.0
     unmet_kwh = 0.0
@@ -41,11 +45,16 @@ def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, fl
                     q = min(q, max(0.0, remaining[s] + inst.soc_min * Bk - after))
             E = after + q
             Es.append(E); qs.append(q); us.append(u)
-            elec_kwh += q / inst.eta_c
-            unmet_kwh += u
-        gece_kwh += (inst.soc_max * Bk - E) / inst.eta_c
+            elec_kwh += v.pay * q / inst.eta_c
+            unmet_kwh += v.pay * u
+        gece_kwh += v.pay * (inst.soc_max * Bk - E) / inst.eta_c
         trajectories[v.vessel_id] = {"E": Es, "q": qs, "u": us}
 
+    return _sonuc(inst, chargers, battery_kwh, trajectories, elec_kwh, gece_kwh, unmet_kwh)
+
+
+def _sonuc(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, float], trajectories: dict,
+           elec_kwh: float, gece_kwh: float, unmet_kwh: float) -> dict:
     capex = sum(inst.charger_cost[j] for j in chargers.values())
     capex += sum(inst.battery_cost_per_kwh * inst.n_k(k) * battery_kwh[k] for k in inst.classes)
     if inst.gece_sarji:
@@ -53,3 +62,34 @@ def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, fl
     opex = inst.days * (inst.elec_price * elec_kwh + inst.unmet_cost * unmet_kwh)
     return {"objective": capex + opex, "trajectories": trajectories,
             "chargers": dict(chargers), "battery_kwh": dict(battery_kwh)}
+
+
+
+def eksigi_yerlestir(inst: Instance, battery_kwh: dict[str, float], trajectories: dict) -> dict:
+    """Ayni q ile gunu yeniden yurutur; eksik enerji (u) bataryanin gercekten yetmedigi seferde sayilir.
+
+    LP ve MILP yalnizca toplam u'ya bakar, onu gemi icinde herhangi bir sefere yazabilir.
+    """
+    out = {}
+    for v in inst.vessels:
+        B, qs = battery_kwh[v.vessel_class], trajectories[v.vessel_id]["q"]
+        Es, us = [inst.soc_max * B], []
+        for t, q in zip(v.trips, qs):
+            sonra = Es[-1] - t.energy_kwh
+            us.append(max(0.0, inst.soc_min * B - sonra))
+            Es.append(sonra + us[-1] + q)
+        out[v.vessel_id] = {"E": Es, "q": qs, "u": us}
+    return out
+
+
+def _paylasimli(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, float]) -> dict:
+    """Gemiler unitelerin toplam gucunu paylasirken maliyeti en dusuk sarj dagitimi (LP).
+
+    shortcut: cagri basina yaklasik 0,7 sn (tum ag); GA gibi binlerce degerlendirme gerekirse hizli bir dagitim kurali yazilmali.
+    """
+    s = solve_milp(inst, sabit=(chargers, battery_kwh))
+    traj = {g: t | {"q": [max(0.0, q) for q in t["q"]]} for g, t in s["trajectories"].items()}
+    traj = eksigi_yerlestir(inst, battery_kwh, traj)
+    gece = sum(inst.soc_max * battery_kwh[v.vessel_class] - traj[v.vessel_id]["E"][-1] for v in inst.vessels) / inst.eta_c
+    return _sonuc(inst, chargers, battery_kwh, traj, sum(sum(t["q"]) for t in traj.values()) / inst.eta_c, gece,
+                  sum(sum(t["u"]) for t in traj.values())) | {"cizelge": s["cizelge"]}

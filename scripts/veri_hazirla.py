@@ -24,7 +24,7 @@ sys.path.insert(0, str(ROOT))
 import numpy as np
 import pandas as pd
 
-from vapur_opt import iskele, schemas, sentetik, tarife, zincir
+from vapur_opt import ag, iskele, schemas, sentetik, tarife, zincir
 from vapur_opt import tarife_tanim as TT
 
 DAY_CODE = {"hafta_ici": "HI", "cumartesi": "CT", "pazar": "PZ"}
@@ -128,7 +128,7 @@ def main() -> None:
     for day, code in DAY_CODE.items():
         d = sef[sef.day_type == day]
         lg = d.to_dict("records")
-        ch, dh = zincir.build_chains(lg, cls_of, dist, synth_duration, allow_deadhead=True, day_prefix=f"{code}-")
+        ch, dh = zincir.build_chains(lg, cls_of, dist, lambda cls, a, b: ag.bos_seyir_suresi(d, dist, cls, a, b), allow_deadhead=True, day_prefix=f"{code}-")
         for r in ch:
             r["day_type"] = day
         for r in dh:
@@ -209,6 +209,7 @@ def main() -> None:
         "tarife_saat_hucresi_kullanilan": rep.cells_used,
         "tarife_kapsami_pct": round(100 * rep.cells_used / rep.cells_total, 2),
         "tarife_saat_hucresi_kapsam_disi": rep.cells_excluded,
+        "tarife_kapsami_tum_tablolar_pct": round(100 * rep.cells_used / (rep.cells_total + rep.cells_excluded), 2),
         "kapsam_disi_tablolar": TT.KAPSAM_DISI,
         "uyarilar": rep.warnings,
         "hat_sayisi": int(sef.line_id.nunique()),
@@ -228,7 +229,7 @@ def main() -> None:
                          "kalkis_iskele_eslesme_pct": round(100 * v.dep_berth_matched.mean(), 1),
                          "sure_MAPE_pct": round(mape, 2), "sure_MAPE_sinif_pct": mape_cls},
     }
-    (out / "veri_ozeti.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str))
+    (out / "veri_ozeti.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
     print(json.dumps({k: v for k, v in summary.items() if k not in ("kapsam_disi_tablolar",)},
                      ensure_ascii=False, indent=1, default=str))
 
