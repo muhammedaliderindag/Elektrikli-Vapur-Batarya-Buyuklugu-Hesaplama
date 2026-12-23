@@ -1,12 +1,11 @@
 // Dayaniklilik sayfasi: secili karar sabitken yaslanma, unite arizasi, birlikte degisen girdiler, iskele yuku.
 import { el, modul, sayi, yuzde, milyon, saat, SINIF, dagilim } from "./grafik.js";
 
-const bas = (...x) => el("thead", {}, el("tr", {}, x.map(([ad, sag, en]) => el("th", { class: sag && "sayi", colspan: en }, ad))));
-const hucre = (x, sinif = "") => el("td", { class: "sayi " + sinif }, x);
+export const bas = (...x) => el("thead", {}, el("tr", {}, x.map(([ad, sag, en]) => el("th", { class: sag && "sayi", colspan: en }, ad))));
+export const hucre = (x, sinif = "") => el("td", { class: "sayi " + sinif }, x);
 const pay = (v, enb) => el("td", {}, el("div", { class: "pay" }, el("i", { style: `width:${enb ? (100 * v) / enb : 0}%` })));
-const aciklama = (...x) => el("p", { class: "aciklama" }, ...x);
+export const aciklama = (...x) => el("p", { class: "aciklama" }, ...x);
 const siniflar = (o) => Object.keys(SINIF).filter((k) => k in o);
-const unite = (r) => Object.values(r.adet).reduce((a, b) => a + b, 0);
 
 function yaslanma({ yaslanma: y }, kayit) {
   const s = y.siniflar, dar = siniflar(s).filter((k) => s[k].pay_pct < 5 && s[k].pay_pct >= 0), enb = Math.max(...y.kapasite.map((r) => r.eksik_kwh_gun));
@@ -30,7 +29,7 @@ function ariza({ ariza: a }, ad) {
   if (!a.length) return modul("Bir şarj ünitesi bozulursa", aciklama("Bu yerleşimde şarj ünitesi yok."));
   const enb = a[0].eksik_kwh_gun;
   return modul("Bir şarj ünitesi bozulursa",
-    aciklama("Her satırda o iskeledeki ünite bütün gün çalışmaz, tarife ve diğer üniteler aynı kalır. En ağır sonuç başta."),
+    aciklama("Her satırda o iskeledeki ünite (birden çoksa hepsi) bütün gün çalışmaz, tarife ve diğer üniteler aynı kalır. En ağır sonuç başta."),
     el("table", {}, bas(["Bozulan ünite"], ["Güç, kW", 1], ["Yetmeyen enerji, kWh/gün", 0, 2], ["Yetmeyen gemi", 1], ["Elektrikli sefer", 1]),
       el("tbody", {}, a.map((r) => el("tr", {}, el("td", {}, ad[r.iskele]), hucre(sayi(r.kw)), pay(r.eksik_kwh_gun, enb), hucre(sayi(r.eksik_kwh_gun)), hucre(r.yetmeyen_gemi || "–"), hucre(yuzde(r.Re_pct, 2)))))));
 }
@@ -47,29 +46,40 @@ function birlikte(d, grafik) {
     el("p", { class: "aciklama alt" }, "Girdilerin gerçek dağılımı bilinmediği için aralıktaki her değer eşit olası sayıldı. Oranlar bu varsayıma bağlıdır, gerçek bir olasılık değildir."));
 }
 
-function yuk({ yuk: y }, ad, kayit) {
+function paylasimTasarimi(t, temel, ad) {
+  const cok = Object.entries(t.adet), degisen = [...new Set([...Object.keys(t.sarj_kw), ...Object.keys(temel.sarj_kw)])].filter((i) => t.sarj_kw[i] !== temel.sarj_kw[i]).sort((a, b) => ad[a].localeCompare(ad[b], "tr"));
+  const kw = (o, i) => (o[i] ? sayi(o[i]) : "–");
+  return el("div", {}, el("h2", { class: "ara-baslik" }, "MILP paylaşımı baştan bilseydi"),
+    aciklama(`Kayıtlı temel koşullar, tüm ağ. ${t.unite} ünite, ${milyon(t.Z_tl)} milyon TL/yıl; paylaşımsız çözümden ${milyon(t.Z_tl - temel.Z_tl)} milyon TL pahalı. Elektrikli sefer ${yuzde(t.Re_pct, 2)}, bataryalar ${siniflar(t.batarya_kwh).map((k) => sayi(t.batarya_kwh[k])).join(" / ")} kWh. `
+      + (cok.length ? `Birden çok ünite: ${cok.map(([i, n]) => `${ad[i]} ${n}`).join(", ")}. ` : "Hiçbir iskelede birden çok ünite gerekmiyor, güçler yeniden dağıtılıyor. ")
+      + (t.cozum === "en iyi" ? "En iyi olduğu kanıtlandı." : `En iyi olduğu kanıtlanmadı; en iyi çözümden en çok ${yuzde((100 * (t.Z_tl - t.alt_sinir_tl)) / t.Z_tl, 2)} pahalı.`)),
+    ["KINALIADA", "MALTEPE"].every((i) => degisen.includes(i)) && aciklama("Kınalıada ile Maltepe birbirinin yerine geçebilir, maliyet aynı kalır."),
+    el("table", { class: "oncelik" }, bas(["Gücü değişen iskele"], ["Paylaşımsız, kW", 1], ["Paylaşımla, kW", 1]),
+      el("tbody", {}, degisen.map((i) => el("tr", {}, el("td", {}, ad[i]), hucre(kw(temel.sarj_kw, i)), hucre(kw(t.sarj_kw, i)))))));
+}
+
+function yuk({ yuk: y }, ad, kayit, temel) {
   const baslik = "İskeleler saat saat ne kadar elektrik çeker?";
   if (!y.toplam) return modul(baslik, aciklama("Bu yerleşimde gün içinde şarj yok."));
   const enb = y.iskeleler[0].tepe_kw, asan = y.iskeleler.filter((i) => i.asim_dk), p = y.paylasimli;
   const mw = (kw) => (kw ? (kw < 50 ? "<0,1" : sayi(kw / 1000, 1)) : "");
   const renk = (kw) => kw && `background:color-mix(in srgb, var(--macenta) ${Math.round(8 + (92 * kw) / enb)}%, #fff);color:${kw / enb > .45 ? "#fff" : "var(--murekkep)"}`;
   return modul(baslik,
-    aciklama(`Hücreler o saatteki en yüksek güçtür (MW). Bütün iskelelerin toplamı en çok ${sayi(y.toplam.tepe_kw / 1000, 1)} MW (saat ${saat(y.toplam.tepe_dk)}). Şarjın bekleme süresine eşit yayıldığı varsayılır, gerçek tepe daha yüksek olabilir. `
+    aciklama(`Hücreler o saatteki en yüksek güçtür (MW). Bütün iskelelerin toplamı en çok ${sayi(y.toplam.tepe_kw / 1000, 1)} MW (saat ${saat(y.toplam.tepe_dk)}). ${p ? "Şarjın bekleme süresine eşit yayıldığı varsayılır, gerçek tepe daha yüksek olabilir." : "Gemiler ünitelerin toplam gücünü paylaşır."} `
       + `Gece şarjı tabloda yok: ${sayi(y.gece.toplam_kwh / 1000)} MWh, ${y.gece.iskele} iskelede${y.gece.unitesiz_iskele ? `. Bunların ${y.gece.unitesiz_iskele} tanesinde ünite yok; model gece şarjını orada da mümkün sayar` : ""}.`),
-    el("div", { class: "kaydir" }, el("table", { class: "isi" }, bas(["İskele"], ["Ünite, kW", 1], ["Tepe, kW", 1], ["Aynı anda gemi", 1], ...y.saatler.map((s) => [saat(60 * s).slice(0, 2), 1])),
+    el("div", { class: "kaydir" }, el("table", { class: "isi" }, bas(["İskele"], ["Kurulu güç, kW", 1], ["Tepe, kW", 1], ["Aynı anda gemi", 1], ...y.saatler.map((s) => [saat(60 * s).slice(0, 2), 1])),
       el("tbody", {}, y.iskeleler.map((i) => el("tr", {}, el("td", {}, ad[i.iskele]), hucre(sayi(i.kw)), hucre(sayi(i.tepe_kw), i.asim_dk && "eksik"), hucre(i.ayni_anda || "–"),
         i.saatlik_kw.map((k) => el("td", { class: "sayi isi-h" + (k > i.kw + 1 ? " asim" : ""), style: renk(k) || null }, mw(k)))))),
       el("tfoot", {}, el("tr", {}, el("td", {}, "Toplam"), hucre(""), hucre(sayi(y.toplam.tepe_kw)), hucre(""), y.toplam.saatlik_kw.map((k) => hucre(mw(k))))))),
     asan.length ? el("p", { class: "aciklama alt" }, "Koyu çerçeveli saatlerde tepe, kurulu üniteyi aşar.") : null,
-    el("h2", {}, "Tek ünite bütün gemilere yeter mi?"),
-    aciklama("Model (öneri Ek 2, kısıt 4) şarj gücünü gemi başına sınırlar: aynı iskelede bekleyen her gemi ünitenin tam gücünü alır. Gerçekte gemiler üniteyi paylaşır. Burada önce kalkacak gemi önce şarj olur."),
-    el("p", { class: "sonuc-cumle" }, "Her iskelede tek ünite paylaşılırsa elektrikli sefer ", el("b", {}, yuzde(p.Re_pct)), p.yetmeyen_gemi ? [", ", el("span", { class: "eksik" }, `${p.yetmeyen_gemi} gemiye batarya yetmiyor`), "."] : ", bütün gemilere batarya yetiyor."),
-    kayit && aciklama(`Kayıtlı temel kararda bu oran ${yuzde(kayit.tek_unite.Re_pct)}. `
-      + `${Object.entries(kayit.adet).filter(([, n]) => n > 1).map(([i, n]) => `${ad[i] ?? i} ${n}`).join(", ")} üniteye çıkarılınca (toplam ${Object.keys(kayit.adet).length} yerine ${unite(kayit)}) oran ${yuzde(kayit.yeterli.Re_pct)} olur ve maliyet ${milyon(kayit.ek_tl)} milyon TL/yıl artar.`));
+    p && el("h2", {}, "Tek ünite bütün gemilere yeter mi?"),
+    p && aciklama("Model (öneri Ek 2, kısıt 4) şarj gücünü gemi başına sınırlar: aynı iskelede bekleyen her gemi ünitenin tam gücünü alır. Gerçekte gemiler üniteyi paylaşır. Burada güç, eksik enerjiyi en aza indirecek biçimde paylaştırılır."),
+    p && el("p", { class: "sonuc-cumle" }, "Her iskelede tek ünite paylaşılırsa elektrikli sefer ", el("b", {}, yuzde(p.Re_pct)), p.yetmeyen_gemi ? [", ", el("span", { class: "eksik" }, `${p.yetmeyen_gemi} gemiye batarya yetmiyor`), "."] : ", bütün gemilere batarya yetiyor."),
+    kayit && paylasimTasarimi(kayit.tasarim, temel, ad));
 }
 
 export function dayaniklilikSayfasi(kap, D) {
   const k = D.sonuclar.dayaniklilik, ad = D.sonuclar.iskele_ad, grafik = el("div", { class: "grafik" });
-  kap.append(yaslanma(D.dayaniklilik, k), ariza(D.dayaniklilik, ad), ...(k ? [birlikte(k.deneme, grafik)] : []), yuk(D.dayaniklilik, ad, k?.paylasim));
+  kap.append(yaslanma(D.dayaniklilik, k), ariza(D.dayaniklilik, ad), ...(k ? [birlikte(k.deneme, grafik)] : []), yuk(D.dayaniklilik, ad, k?.paylasim, D.sonuclar.senaryolar.find((s) => s.kod === D.sonuclar.temel_senaryo)));
   if (k) dagilim(grafik, k.deneme.Re_pct, { adim: 0.5, baslik: "elektrikli sefer oranı", yaz: (v) => yuzde(v) });
 }

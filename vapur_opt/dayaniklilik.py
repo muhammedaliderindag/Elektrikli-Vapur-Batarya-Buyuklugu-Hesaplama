@@ -11,7 +11,7 @@ from dataclasses import replace
 from . import metrics
 from .ag import GIRDI_SINIR, Girdi
 from .batarya import HASSASIYET_KWH, gereken_kwh
-from .instance import Instance
+from .instance import Instance, paylasimli_ornek
 from .simulate import simulate
 
 KAPASITELER = [1.0, 0.98, 0.96, 0.94, 0.92, 0.90, 0.85, 0.80]
@@ -54,8 +54,8 @@ def omur_sonu_ornegi(inst: Instance, f: float) -> Instance:
 
 
 def ariza(inst: Instance, sarj: dict[str, int], batarya: dict[str, float]) -> list[dict]:
-    """Her uniteyi tek tek butun gun devre disi birakir; en agir sonuc basta."""
-    out = [{"iskele": i, "kw": int(inst.charger_kw[j]), **_ozet(inst, {a: b for a, b in sarj.items() if a != i}, batarya)} for i, j in sarj.items()]
+    """Her iskelenin unitelerini tek tek butun gun devre disi birakir; en agir sonuc basta."""
+    out = [{"iskele": i, "kw": int(inst.charger_kw[j] * (inst.charger_adet[j] if inst.charger_adet else 1)), **_ozet(inst, {a: b for a, b in sarj.items() if a != i}, batarya)} for i, j in sarj.items()]
     return sorted(out, key=lambda r: (-r["eksik_kwh_gun"], r["iskele"]))
 
 
@@ -71,72 +71,26 @@ def deneme(inst: Instance, sarj: dict[str, int], batarya: dict[str, float]) -> d
         k: max(gereken_kwh(inst, sarj, v) for v in inst.vessels if v.vessel_class == k) for k in inst.classes}}
 
 
-def _beklemeler(inst: Instance, v) -> list[tuple[int, int]]:
-    L = inst.notes["legs"]
-    return [(int(L[a.trip_id]["arr_min"]), int(L[b.trip_id]["dep_min"])) for a, b in zip(v.trips, v.trips[1:])]
-
-
-def paylasimli(inst: Instance, sarj: dict[str, int], batarya: dict[str, float], adet: dict[str, int] | None = None, ortak: bool = True) -> dict:
-    """Dakika dakika simulasyon: bir iskeledeki butun gemiler oradaki unitelerin (adet, yoksa 1) gucunu paylasir, once kalkacak olan once sarj olur.
-
-    Model (kisit 4) gucu gemi basina sinirlar; ortak=False ayni kurali bu simulasyonda uygular ve simulate ile ayni sonucu verir.
-    """
-    E = {v.vessel_id: inst.soc_max * batarya[v.vessel_class] for v in inst.vessels}
-    u = {v.vessel_id: [] for v in inst.vessels}
-    varis, bekleyen = defaultdict(list), defaultdict(list)
-    for v in inst.vessels:
-        bek = _beklemeler(inst, v) + [(int(inst.notes["legs"][v.trips[-1].trip_id]["arr_min"]),) * 2]
-        kalan = sum(t.energy_kwh for t in v.trips)
-        for t, (a, b) in zip(v.trips, bek):
-            kalan -= t.energy_kwh
-            varis[a].append((v, t, b, kalan))
-    for dk in range(min(varis), max(varis) + 1):
-        for v, t, b, kalan in varis[dk]:
-            B = batarya[v.vessel_class]
-            E[v.vessel_id] -= t.energy_kwh
-            eksik = max(0.0, inst.soc_min * B - E[v.vessel_id])
-            E[v.vessel_id] += eksik
-            u[v.vessel_id].append(eksik)
-            if t.wait_pier in sarj and b > dk:
-                bekleyen[t.wait_pier].append((b, v.vessel_id, B, min(inst.soc_max * B, inst.soc_min * B + kalan)))
-        for i, liste in bekleyen.items():
-            liste[:] = sorted(g for g in liste if g[0] > dk)
-            guc = inst.eta_c * inst.charger_kw[sarj[i]] / 60          # bataryaya giren, kWh/dk
-            bos = guc * (adet or {}).get(i, 1)
-            for _, gemi, B, hedef in liste:
-                q = max(0.0, min(guc, bos if ortak else guc, inst.c_max * B / 60, hedef - E[gemi]))
-                E[gemi] += q
-                bos -= q
-    tum = [x for xs in u.values() for x in xs]
-    return {"Re_pct": 100 * sum(bool(x <= metrics.EPS) for x in tum) / inst.n_trips, "eksik_kwh_gun": float(sum(tum)),
-            "yetmeyen_gemi": sum(bool(sum(xs) > metrics.EPS) for xs in u.values())}
-
-
-def yeterli_adet(inst: Instance, sarj: dict[str, int], batarya: dict[str, float], bagli: dict[str, int]) -> dict[str, int]:
-    """Ortak kullanimda da kararin sonucunu koruyan unite adetleri; ayni anda bagli gemi sayisindan birer birer eksiltilir.
-
-    shortcut: acgozlu eksiltme, tek unite daha cikarilamaz ama en az toplam kanitli degildir; gerekirse MILP'e adet degiskeni eklenir.
-    """
-    adet = {i: max(1, bagli[i]) for i in sarj}
-    sinir = paylasimli(inst, sarj, batarya, ortak=False)["eksik_kwh_gun"] + metrics.EPS
-    for i in sorted(adet, key=lambda i: (-inst.charger_cost[sarj[i]], i)):
-        while adet[i] > 1 and paylasimli(inst, sarj, batarya, {**adet, i: adet[i] - 1})["eksik_kwh_gun"] <= sinir:
-            adet[i] -= 1
-    return adet
+def paylasimli(inst: Instance, sarj: dict[str, int], batarya: dict[str, float]) -> dict:
+    """Ayni karar, ama her iskeledeki tek unitenin gucu gemiler arasinda en iyi bicimde paylasilinca."""
+    p = paylasimli_ornek(inst, 1)
+    return _ozet(p, sarj, batarya)
 
 
 def iskele_yuku(inst: Instance, sarj: dict[str, int], batarya: dict[str, float]) -> dict:
-    """Iskelelerin sebekeden cektigi guc, saat saat. Sarj beklemeye esit yayilir; gercek tepe bundan yuksek olabilir."""
-    yor = simulate(inst, sarj, batarya, "ihtiyac")["trajectories"]
+    """Iskelelerin sebekeden cektigi guc, saat saat. Paylasim yoksa sarj beklemeye esit yayilir; gercek tepe bundan yuksek olabilir."""
+    sol = simulate(inst, sarj, batarya, "ihtiyac")
+    yor, adet = sol["trajectories"], inst.charger_adet or [1] * len(inst.charger_kw)
     kw, bagli = {i: defaultdict(float) for i in sarj}, {i: defaultdict(int) for i in sarj}
     gece = defaultdict(float)
     for v in inst.vessels:
         t = yor[v.vessel_id]
-        for trip, (a, b), q in zip(v.trips, _beklemeler(inst, v), t["q"]):
+        for s, (trip, q) in enumerate(zip(v.trips, t["q"])):
             if q > metrics.EPS:
-                for dk in range(a, b):
-                    kw[trip.wait_pier][dk] += 60 * q / inst.eta_c / (b - a)
-                    bagli[trip.wait_pier][dk] += 1
+                for a, b, p in sol["cizelge"][v.vessel_id, s] if inst.charger_adet else [(*trip.bekleme, q)]:
+                    for dk in range(a, b):
+                        kw[trip.wait_pier][dk] += 60 * p / inst.eta_c / (b - a)
+                        bagli[trip.wait_pier][dk] += p > metrics.EPS
         gece[v.trips[-1].wait_pier] += (inst.soc_max * batarya[v.vessel_class] - t["E"][-1]) / inst.eta_c
     toplam = defaultdict(float)
     for d in kw.values():
@@ -150,10 +104,10 @@ def iskele_yuku(inst: Instance, sarj: dict[str, int], batarya: dict[str, float])
         tepe = max(d, key=d.get, default=None)
         return {"saatlik_kw": [round(max((d.get(60 * s + m, 0.0) for m in range(60)))) for s in saatler],
                 "tepe_kw": float(d[tepe]) if d else 0.0, "tepe_dk": tepe}
-    isk = [{"iskele": i, "kw": int(inst.charger_kw[j]), **satir(kw[i]), "ayni_anda": max(bagli[i].values(), default=0),
-            "asim_dk": sum(bool(p > inst.charger_kw[j] + 1) for p in kw[i].values()), "ek_unite_tl": inst.charger_cost[j]} for i, j in sarj.items()]
+    isk = [{"iskele": i, "kw": int(inst.charger_kw[j] * adet[j]), **satir(kw[i]), "ayni_anda": int(max(bagli[i].values(), default=0)),
+            "asim_dk": sum(bool(p > inst.charger_kw[j] * adet[j] + 1) for p in kw[i].values())} for i, j in sarj.items()]
     return {"saatler": saatler, "iskeleler": sorted(isk, key=lambda r: (-r["tepe_kw"], r["iskele"])), "toplam": satir(toplam),
-            "gece": _gece(gece, sarj), "paylasimli": paylasimli(inst, sarj, batarya)}
+            "gece": _gece(gece, sarj), "paylasimli": None if inst.charger_adet else paylasimli(inst, sarj, batarya)}
 
 
 def _gece(gece: dict[str, float], sarj: dict[str, int]) -> dict:

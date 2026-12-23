@@ -57,7 +57,7 @@ h1 { font-size: 26px; font-weight: 600; font-stretch: 85%; line-height: 1.2; min
 
 /* Gostergeler: Harita'da yan sutunda uc, Yerlesim'de ustte bes, digerlerinde yok */
 .gosterge { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; grid-template-columns: 1.5fr; gap: var(--ara); margin: 0 var(--ara) var(--ara); padding: 16px var(--ic) 10px; background: var(--zemin); border-radius: 8px; }
-.gosterge:empty, [data-sayfa=gemiler] .gosterge, [data-sayfa=karsilastirma] .gosterge, [data-sayfa=dogruluk] .gosterge, [data-sayfa=veriler] .gosterge, [data-sayfa=harita] .gosterge > .ikincil { display: none; }
+.gosterge:empty, [data-sayfa=gemiler] .gosterge, [data-sayfa=senaryolar] .gosterge, [data-sayfa=karsilastirma] .gosterge, [data-sayfa=dogruluk] .gosterge, [data-sayfa=veriler] .gosterge, [data-sayfa=harita] .gosterge > .ikincil { display: none; }
 .gosterge > div { min-width: 0; display: grid; grid-template-rows: auto 1fr auto; align-items: end; }
 .gosterge h2 { font-size: 15px; font-weight: 400; color: var(--ikincil); }
 .gosterge .deger { font-size: 32px; font-weight: 600; font-stretch: 85%; line-height: 1.2; white-space: nowrap; }
@@ -215,9 +215,14 @@ g[role=button]:hover .nokta, g[role=button]:focus-visible .nokta { stroke: var(-
 .pay { width: min(320px, 24vw); background: var(--yikama); } .oncelik { max-width: 860px; }
 
 /* Dayaniklilik */
-.alt-tablo { margin-top: 20px; }
+.alt-tablo { margin-top: 20px; } .ara-baslik { margin-top: 28px; }
+.adet { height: 42px; margin-left: 10px; padding: 0 6px; border: 1px solid var(--ikincil); border-radius: 6px; background: var(--zemin); } .adet:disabled { opacity: .45; } .iskele-kutu .adet { margin: 10px 0 0; }
 .isi td, .isi th { padding-right: 6px; white-space: nowrap; } .isi .isi-h { min-width: 34px; padding: 8px 4px; font-size: 14px; border-left: 1px solid var(--zemin); }
 .isi .asim { box-shadow: inset 0 0 0 2px var(--murekkep); } .isi tfoot td { font-weight: 600; font-size: 14px; border-top: 2px solid var(--murekkep); }
+
+/* Senaryolar */
+.etkenler td { vertical-align: top; } .etkenler td:is(:first-child, :last-child) { min-width: 170px; } .etki { white-space: nowrap; } .etki b, .etki small { display: block; } .etki small { font-size: 14px; color: var(--ikincil); }
+.kalemler .pay { width: 90px; } .iskele-isi thead th { position: static; } .iskele-isi thead .isi-h { text-align: center; } .iskele-isi .isi-h { min-width: 48px; }
 
 /* Veriler */
 .veriler { display: grid; grid-template-columns: 270px minmax(0, 1fr); gap: var(--ara); min-height: 0; }

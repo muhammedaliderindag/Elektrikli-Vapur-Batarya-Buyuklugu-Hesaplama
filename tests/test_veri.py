@@ -1,17 +1,22 @@
 """Tarife yapilandirma, iskele, zincir ve sentetik enerji testleri (kayitli PDF hucreleriyle)."""
 import sys
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 
+import pandas as pd
 import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from vapur_opt import ag, iskele, sentetik, tarife, zincir
+from vapur_opt import ag, iskele, metrics, senaryo, sentetik, tarife, zincir
 from vapur_opt import tarife_tanim as TT
-from vapur_opt.check import verify
+from vapur_opt.check import tum_secenekler, verify
+from vapur_opt.ga import run_ga
+from vapur_opt.instance import toy_instance
 from vapur_opt.milp import solve_milp
+from vapur_opt.simulate import simulate
 
 CELLS = ROOT / "data" / "ara" / "tarife_hucreleri.json"
 KML = ROOT / "data" / "ham" / "sehir_hatlari_iskeleleri.kml"
@@ -112,6 +117,42 @@ def test_halic_alt_agi_milp_dogrulanir():
 def test_batarya_ust_siniri_uygulanir():
     inst = ag.build_instance(ag.load(), ag.ALT_AGLAR["HALIC"])
     assert max(inst.levels_for("orta")) == inst.battery_max_kwh["orta"]
-    from vapur_opt.simulate import simulate
     sol = simulate(inst, {}, {"orta": 5000.0})
     assert not verify(inst, sol)["ok"]
+
+
+@pytest.mark.parametrize("gun", ["hafta_ici", "cumartesi", "pazar"])
+def test_kayitli_zincir_modelin_zinciriyle_ayni(gun):
+    z = pd.read_csv(ag.DATA / "sefer_zinciri.csv").query("day_type == @gun")
+    kayitli = {v: [(t.split("-", 1)[1] if "BOS" in t else t, w) for t, w in zip(g.trip_id, g.wait_min)] for v, g in z.groupby("vessel_id")}
+    model = {v.vessel_id: [(t.trip_id, round(60 * t.wait_h)) for t in v.trips] for v in ag.build_instance(ag.load(), day=gun).vessels}
+    assert kayitli == model
+
+
+def test_ga_varsayilan_kurali_ihtiyac():
+    assert run_ga(toy_instance(), seed=1, pop_size=4, generations=1)["method"] == "GA-ihtiyac"
+
+
+def test_gun_paylari_bolununce_sonuc_degismez():
+    """Ayni gun iki gun tipine bolunurse (%70 + %30) karar ve maliyet tek gunluk modelle ayni kalir."""
+    inst = toy_instance(3)
+    bol = replace(inst, filo={k: inst.n_k(k) for k in inst.classes},
+                  vessels=[replace(v, vessel_id=f"{g}:{v.vessel_id}", pay=p) for g, p in (("a", 0.7), ("b", 0.3)) for v in inst.vessels])
+    for gece in (False, True):
+        a, b = (solve_milp(replace(i, gece_sarji=gece), mip_gap=0.0) for i in (inst, bol))
+        assert b["objective"] == pytest.approx(a["objective"]) and verify(replace(bol, gece_sarji=gece), b)["ok"]
+
+
+def test_yillik_ornek_butun_gunleri_ve_en_iyi_karari_icerir():
+    d, hat = ag.load(), ag.ALT_AGLAR["HALIC"]
+    gun = {g: ag.build_instance(d, hat, g) for g in senaryo.GUN_SAYISI}
+    yil = ag.yillik_ornek(d, hat)
+    assert yil.n_trips == sum(i.n_trips for i in gun.values()) == len({t.trip_id for v in yil.vessels for t in v.trips})
+    assert yil.filo == {"orta": max(i.n_k("orta") for i in gun.values())} and sum(senaryo.GUN_SAYISI.values()) == senaryo.DAYS
+    m, t = solve_milp(yil, max_chargers=2, mip_gap=0.0), tum_secenekler(yil, 2)
+    assert verify(yil, m)["ok"] and m["objective"] == pytest.approx(t["objective"])
+    s = {g: simulate(i, m["chargers"], m["battery_kwh"], "ihtiyac") for g, i in gun.items()}      # ayni karar, gunler ayri ayri
+    azaltim = sum(senaryo.GUN_SAYISI[g] / 365 * metrics.co2_t_per_year(gun[g], s[g])["reduction_t"] for g in gun)
+    assert metrics.co2_t_per_year(yil, m)["reduction_t"] == pytest.approx(azaltim)
+    with pytest.raises(ValueError):
+        ag.yillik_ornek(d, hat, girdi=ag.Girdi(paylasim=True))

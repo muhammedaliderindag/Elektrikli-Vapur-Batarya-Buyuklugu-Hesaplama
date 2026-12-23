@@ -18,6 +18,7 @@ from vapur_opt.check import tum_secenekler
 from vapur_opt.instance import toy_instance
 from vapur_opt.milp import solve_milp
 from vapur_opt.panel import Karar, Secim
+from vapur_opt.senaryo import all_scenarios
 
 
 def halic(batarya_kwh=1000, **girdi) -> Karar:
@@ -131,3 +132,31 @@ def test_kayitli_dogrulama_ve_duyarlilik_panelle_tutarli():
     for r in s["duyarlilik"]:
         g = panel.simule(Karar(secim=Secim(girdi=json.loads(r["girdi"])), sarj_kw=r["sarj_kw"], batarya_kwh=r["batarya_kwh"]))
         assert g["Z_tl"] == pytest.approx(r["Z_tl"], rel=1e-6), r["durum"]
+
+
+def test_kayitli_gun_tipleri_panelle_tutarli():
+    s = panel.sonuclar()
+    k = next(r for r in s["senaryolar"] if r["kod"] == s["temel_senaryo"])
+    for g in s["dogrulama"]["gun_tipleri"]["gunler"]:
+        p = panel.simule(Karar(secim=Secim(gun=g["gun"]), sarj_kw=k["sarj_kw"], batarya_kwh=k["batarya_kwh"]))
+        assert (p["Re_pct"], p["co2"]["reduction_t"]) == pytest.approx((g["Re_pct"], g["azaltim_t_365_gun"]))
+
+
+def test_kayitli_hafta_sonu_kararlari_panelle_tutarli():
+    d = json.loads((panel.CIKTI / "hafta_sonu.json").read_text(encoding="utf-8"))
+    for ad in ("hafta_ici_karari", "ortak_karar", "yuzde20_unite"):
+        for gun, g in d[ad]["gunler"].items():
+            p = panel.simule(Karar(secim=Secim(gun=gun), sarj_kw=d[ad]["sarj_kw"], batarya_kwh=d[ad]["batarya_kwh"]))
+            assert p["Re_pct"] == pytest.approx(g["Re_pct"]) and p["dogrulama"]["ok"]
+    assert d["ortak_karar"]["Z_tl"] < d["yuzde20_unite"]["Z_tl"] < d["hafta_ici_karari"]["Z_tl"]
+
+
+def test_kayitli_yillik_senaryolar_tam_ve_hipotezle_tutarli():
+    r = panel._csv("senaryolar_yillik.csv")
+    ortak = json.loads((panel.CIKTI / "hafta_sonu.json").read_text(encoding="utf-8"))
+    kod = {s.code for s in all_scenarios()}
+    for sinir, ad in (("", "ortak_karar"), ("8", "yuzde20_unite")):
+        g = {x["scenario_id"]: x for x in r if x["en_fazla_unite"] == sinir}
+        assert set(g) == kod and all(x["verified"] == "True" for x in g.values())
+        assert float(g["E-LFP-H10-M0"]["cost_tl"]) == pytest.approx(ortak[ad]["Z_tl"], rel=1e-4)
+    assert len(r) == 32 and all(float(x["electric_share_pct"]) >= 80 for x in r)      # temel hipotez

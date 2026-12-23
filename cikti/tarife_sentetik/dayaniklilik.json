@@ -28,7 +28,8 @@
     "SARIYER": 500,
     "USKUDAR": 2000
    },
-   "cozum": "en iyi"
+   "cozum": "en iyi",
+   "alt_sinir_tl": 449025916.27180713
   },
   {
    "kapasite_pct": 90,
@@ -59,7 +60,8 @@
     "SARIYER": 500,
     "USKUDAR": 2000
    },
-   "cozum": "en iyi"
+   "cozum": "en iyi",
+   "alt_sinir_tl": 486473727.48016036
   },
   {
    "kapasite_pct": 80,
@@ -95,56 +97,47 @@
     "SARIYER": 500,
     "USKUDAR": 1000
    },
-   "cozum": "en iyi"
+   "cozum": "en iyi",
+   "alt_sinir_tl": 528105369.9789474
   }
  ],
  "paylasim": {
-  "adet": {
-   "ANADOLUKAVAGI": 1,
-   "ASIYAN": 1,
-   "BESIKTAS": 2,
-   "BEYKOZ": 1,
-   "BOSTANCI": 1,
-   "BUYUKADA": 2,
-   "EMINONU": 3,
-   "EYUPSULTAN": 1,
-   "HEYBELIADA": 1,
-   "ISTINYE": 1,
-   "KABATAS": 3,
-   "KADIKOY": 2,
-   "MALTEPE": 1,
-   "RUMELIKAVAGI": 1,
-   "SARIYER": 1,
-   "USKUDAR": 1
-  },
-  "bagli": {
-   "KABATAS": 8,
-   "USKUDAR": 6,
-   "BESIKTAS": 5,
-   "BOSTANCI": 3,
-   "BUYUKADA": 4,
-   "EMINONU": 10,
-   "KADIKOY": 5,
-   "HEYBELIADA": 3,
-   "MALTEPE": 1,
-   "RUMELIKAVAGI": 1,
-   "SARIYER": 3,
-   "ASIYAN": 2,
-   "BEYKOZ": 1,
-   "EYUPSULTAN": 2,
-   "ANADOLUKAVAGI": 2,
-   "ISTINYE": 4
-  },
-  "ek_tl": 8700000.0,
   "tek_unite": {
-   "Re_pct": 94.10537297861242,
-   "eksik_kwh_gun": 14931.48033333334,
-   "yetmeyen_gemi": 27
+   "Re_pct": 95.61815336463224,
+   "yetmeyen_gemi": 15,
+   "eksik_kwh_gun": 8178.37000000001
   },
-  "yeterli": {
+  "tasarim": {
+   "Z_tl": 450170741.1368432,
+   "alt_sinir_tl": 449025916.27180713,
+   "cozum": "süre sınırı",
+   "sure_s": 1202,
    "Re_pct": 100.0,
-   "eksik_kwh_gun": 1.56035184772918e-11,
-   "yetmeyen_gemi": 0
+   "unite": 16,
+   "batarya_kwh": {
+    "buyuk": 2500,
+    "kucuk": 750,
+    "orta": 1500
+   },
+   "sarj_kw": {
+    "ANADOLUKAVAGI": 500,
+    "ASIYAN": 500,
+    "BESIKTAS": 500,
+    "BEYKOZ": 1000,
+    "BOSTANCI": 2000,
+    "BUYUKADA": 1000,
+    "EMINONU": 1000,
+    "EYUPSULTAN": 500,
+    "HEYBELIADA": 500,
+    "ISTINYE": 500,
+    "KABATAS": 2000,
+    "KADIKOY": 500,
+    "KINALIADA": 1000,
+    "RUMELIKAVAGI": 1000,
+    "SARIYER": 500,
+    "USKUDAR": 2000
+   },
+   "adet": {}
   }
  },
  "deneme": {

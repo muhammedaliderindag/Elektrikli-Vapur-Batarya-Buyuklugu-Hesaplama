@@ -4,12 +4,14 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
+from fastapi import HTTPException
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 from vapur_opt import ag, dayaniklilik as d, panel
 from vapur_opt.check import tum_secenekler, verify
-from vapur_opt.instance import toy_instance
+from vapur_opt.instance import Instance, Trip, Vessel, paylasimli_ornek, toy_instance
+from vapur_opt.metrics import electric_share
 from vapur_opt.milp import solve_milp
 from vapur_opt.panel import Karar, Secim
 from vapur_opt.simulate import simulate
@@ -45,20 +47,59 @@ def test_ariza_her_uniteyi_bir_kez_cikarir(temel):
 
 
 @pytest.mark.parametrize("olcek", [1.0, 0.8])
-def test_paylasilmayan_unite_simulasyonla_ayni(temel, olcek):
+def test_bol_uniteyle_paylasim_simulasyonla_ayni(temel, olcek):
     inst, sarj, bat = temel
     b = {k: olcek * x for k, x in bat.items()}
-    p, s = d.paylasimli(inst, sarj, b, ortak=False), d._ozet(inst, sarj, b)
-    assert p["eksik_kwh_gun"] == pytest.approx(s["eksik_kwh_gun"], abs=0.1)
-    assert p["yetmeyen_gemi"] == s["yetmeyen_gemi"] and p["Re_pct"] == pytest.approx(s["Re_pct"])
+    bol = replace(inst, charger_adet=[99] * len(inst.charger_kw))
+    p, s = simulate(bol, sarj, b), simulate(inst, sarj, b, "ihtiyac")
+    assert p["objective"] == pytest.approx(s["objective"], rel=1e-6) and verify(bol, p)["ok"]
+    assert electric_share(bol, p) == pytest.approx(electric_share(inst, s), abs=0.11)      # LP eksigi baska sefere kaydirabilir
 
 
-def test_paylasilan_unite_yetmez_yeterli_adet_yeter(temel):
+def test_tek_unite_paylasilinca_kayitli_karar_yetmez(temel):
     inst, sarj, bat = temel
-    k = panel.sonuclar()["dayaniklilik"]["paylasim"]
     tek = d.paylasimli(inst, sarj, bat)
-    assert tek["yetmeyen_gemi"] == k["tek_unite"]["yetmeyen_gemi"] > 0
-    assert d.paylasimli(inst, sarj, bat, k["adet"])["yetmeyen_gemi"] == 0
+    assert tek["yetmeyen_gemi"] > 0 and tek == pytest.approx(panel.sonuclar()["dayaniklilik"]["paylasim"]["tek_unite"])
+
+
+def es_zamanli(adet: int, gemi: int = 3) -> Instance:
+    """Butun gemiler A iskelesinde ayni 10 dakikada bekler."""
+    seferler = [Trip(f"s{s}", 100.0, 1 / 6 if s < 7 else 0.0, "AB"[s % 2], 480 + 40 * s) for s in range(8)]
+    return paylasimli_ornek(Instance(
+        piers=["A", "B"], charger_kw=[500.0, 1000.0], charger_cost=[900_000.0, 1_500_000.0], classes=["k"],
+        vessels=[Vessel(f"g{i}", "k", list(seferler)) for i in range(gemi)], battery_levels_kwh=[300, 500, 800, 1200],
+        battery_cost_per_kwh=2_000.0, elec_price=3.0, unmet_cost=1_000.0, c_max=2.0, notes={}), adet)
+
+
+def test_paylasimli_milp_butun_seceneklerin_en_iyisi():
+    inst = es_zamanli(3)
+    m, t = solve_milp(inst, mip_gap=0.0), tum_secenekler(inst)
+    assert m["objective"] == pytest.approx(t["objective"], rel=1e-6) and verify(inst, m)["ok"]
+    assert solve_milp(replace(inst, charger_adet=None), mip_gap=0.0)["objective"] < m["objective"] - 1       # paylasim kisiti baglayici
+
+
+def test_denetim_asilan_iskele_gucunu_yakalar():
+    inst = es_zamanli(3)
+    s = simulate(inst, {"A": inst.secenek(500, 3), "B": inst.secenek(500, 3)}, {"k": 500})
+    assert verify(inst, s)["ok"]
+    dar = replace(inst, charger_adet=[1] * len(inst.charger_kw))
+    assert any("toplam gucu" in e for e in verify(dar, s)["errors"])
+
+
+def test_unite_adedi_yalnizca_paylasim_acikken():
+    k = dict(sarj_kw={"USKUDAR": 500}, batarya_kwh={"orta": 1000}, adet={"USKUDAR": 2})
+    with pytest.raises(HTTPException):
+        panel.simule(Karar(secim=Secim(ag="HALIC"), **k))
+    g = panel.simule(Karar(secim=Secim(ag="HALIC", girdi={"paylasim": True}), **k))
+    assert g["adet"] == {"USKUDAR": 2} and g["kalemler_tl"]["sarj"] == pytest.approx(1_800_000) and g["dogrulama"]["ok"]
+
+
+def test_kayitli_paylasimli_cozum_panelde_ayni():
+    s = Secim(girdi={"paylasim": True})
+    r = panel._referans(s)
+    g = panel.simule(Karar(secim=s, sarj_kw=r["sarj_kw"], adet=r["adet"], batarya_kwh=r["batarya_kwh"]))
+    assert g["Z_tl"] == pytest.approx(r["Z_tl"], rel=1e-6) and g["dogrulama"]["ok"]
+    assert g["Z_tl"] >= 449_070_741 - 1        # paylasim kisiti maliyeti dusuremez
 
 
 def test_iskele_yuku_sarj_enerjisiyle_tutarli(temel):

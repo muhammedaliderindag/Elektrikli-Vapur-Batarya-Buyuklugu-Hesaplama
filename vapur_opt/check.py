@@ -7,6 +7,7 @@ ve amac fonksiyonunu yeniden hesaplar.
 from __future__ import annotations
 
 import itertools
+from collections import defaultdict
 from dataclasses import replace
 
 from .instance import Instance
@@ -48,10 +49,12 @@ def verify(inst: Instance, sol: dict) -> dict:
                 errors.append(f"(5) {v.vessel_id}/{s}: sarj orani ihlali")
             if u[s] < -TOL or q[s] < -TOL:
                 errors.append(f"{v.vessel_id}/{s}: negatif q veya u")
-            elec += q[s] / inst.eta_c
-            unmet += u[s]
+            elec += v.pay * q[s] / inst.eta_c
+            unmet += v.pay * u[s]
         if inst.gece_sarji:
-            elec += (inst.soc_max * Bk - E[-1]) / inst.eta_c
+            elec += v.pay * (inst.soc_max * Bk - E[-1]) / inst.eta_c
+    if inst.charger_adet:
+        errors += _paylasim_hatalari(inst, sol)
     z = sum(inst.charger_cost[j] for j in ch.values())
     z += sum(inst.battery_cost_per_kwh * inst.n_k(k) * B[k] for k in inst.classes)
     z += inst.days * (inst.elec_price * elec + inst.unmet_cost * unmet)
@@ -61,12 +64,39 @@ def verify(inst: Instance, sol: dict) -> dict:
     return {"ok": not errors, "errors": errors, "objective_recomputed": z}
 
 
+def _paylasim_hatalari(inst: Instance, sol: dict) -> list[str]:
+    """(8) Sarj cizelgesi q ile tutarli mi, beklemenin icinde mi, gemi ve iskele guclerini dakika dakika asiyor mu?"""
+    errors, ch = [], sol["chargers"]
+    iskele: dict[tuple[str, int], float] = defaultdict(float)
+    for v in inst.vessels:
+        for s, t in enumerate(v.trips):
+            q, parca = sol["trajectories"][v.vessel_id]["q"][s], sol["cizelge"].get((v.vessel_id, s), [])
+            if abs(sum(p for *_, p in parca) - q) > TOL * max(1, q):
+                errors.append(f"(8) {v.vessel_id}/{s}: cizelge q ile tutmuyor")
+            if not parca or q <= TOL:
+                continue
+            a0, b0 = t.bekleme
+            sinir = min(inst.eta_c * inst.charger_kw[ch[t.wait_pier]], inst.c_max * sol["battery_kwh"][v.vessel_class]) / 60
+            for a, b, p in parca:
+                if a < a0 or b > b0 or p > sinir * (b - a) * (1 + TOL) + TOL:
+                    errors.append(f"(8) {v.vessel_id}/{s}: gemi sarj hizi ya da bekleme penceresi asildi")
+                for dk in range(a, b):
+                    iskele[t.wait_pier, dk] += p / (b - a)
+    for (i, dk), p in iskele.items():
+        toplam = inst.eta_c * inst.charger_kw[ch[i]] * inst.charger_adet[ch[i]] / 60
+        if p > toplam * (1 + TOL) + TOL:
+            errors.append(f"(8) {i}/{dk}: iskelenin toplam gucu asildi ({60 * p:.0f} > {60 * toplam:.0f} kW)")
+    return errors
+
+
 def tum_secenekler(inst: Instance, en_fazla_unite: int | None = None) -> dict:
     """Butun sarj yerlesimlerini ve batarya duzeylerini deneyerek en dusuk maliyeti bulur (MILP'ten bagimsiz).
 
     Sarj yerlesimi sabitken siniflarin maliyetleri birbirinden bagimsizdir; her sinifin en iyi bataryasi ayri aranir.
     en_fazla_unite verilirse yalnizca en cok o kadar uniteli yerlesimler denenir.
     """
+    if inst.charger_adet and len(inst.classes) > 1:
+        raise ValueError("Unite paylasiminda siniflar birbirinden bagimsiz degildir")
     J = range(len(inst.charger_kw))
     parca = {k: replace(inst, classes=[k], vessels=[v for v in inst.vessels if v.vessel_class == k],
                         charger_cost=[0.0] * len(J)) for k in inst.classes}

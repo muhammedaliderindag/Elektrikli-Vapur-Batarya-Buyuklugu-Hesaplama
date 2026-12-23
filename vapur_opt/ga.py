@@ -29,7 +29,7 @@ def run_ga(
     tournament: int = 3,
     elite: int = 2,
     initial: list[list[int]] | None = None,
-    rule: str = "maks",
+    rule: str = "ihtiyac",      # "maks" (oneri Ek 2) gun sonunda gereksiz sarj eder, alt aglarda MILP'ten %8-14 pahali kalir
 ) -> dict:
     rng = random.Random(seed)
     nI, nK = len(inst.piers), len(inst.classes)

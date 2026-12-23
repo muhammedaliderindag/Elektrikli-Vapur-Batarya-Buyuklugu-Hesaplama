@@ -19,7 +19,7 @@ HASSASIYET_KWH = 0.05
 
 
 def _tek_gemi(inst: Instance, sarj: dict[str, int], v: Vessel, kwh: float) -> dict:
-    tek = replace(inst, vessels=[v], classes=[v.vessel_class])
+    tek = replace(inst, vessels=[v], classes=[v.vessel_class], charger_adet=None)      # gemi tek basina, paylasacak kimse yok
     return simulate(tek, sarj, {v.vessel_class: kwh}, "ihtiyac")["trajectories"][v.vessel_id]
 
 

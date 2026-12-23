@@ -61,8 +61,8 @@ günleri yapılmaz", "Sadece pazar günleri yapılır" vb. Parantezli saatler ba
 saatini tekrarladığı için çift sayılmaz. 04:30'dan önceki saatler önceki hizmet gününe
 yazılır (gece seferleri).
 
-**Kapsam.** Kapsam içi tablolardaki 2.908 saat hücresinin tamamı seferlere eşlendi
-(önerideki hedef %95). Kapsam dışı bırakılan 215 hücre:
+**Kapsam.** Kapsam içi tablolardaki 2.908 saat hücresinin tamamı seferlere eşlendi. 215 hücre kapsam dışı bırakıldı;
+onlar da sayılınca oran **%93,1**, yani önerideki %95 hedefinin altında. Kapsam dışı tablolar:
 
 | Tablo | Neden |
 | --- | --- |
@@ -89,6 +89,11 @@ pazar 582 / 1.634 (`data/islenmis/veri_ozeti.json`).
    Aynı satırda iki iskeleden aynı saatte kalkış (ör. Kadıköy 21:00 / Karaköy 21:00) karşılıklı
    iki ayrı sefer olarak okundu.
 
+**Olası mükerrer bacaklar (düzeltilmedi).** Hafta içi 5 bacakta dönüş tablosu, gidiş tablosunun son bacağını aynı saatle yineliyor:
+H13 Karaköy–Kabataş 07:50 ve 08:45; H28 Emirgan–İstinye 08:15, 10:15 ve 13:15. Büyük olasılıkla aynı gemidir. Çıkarılınca gemi sayısı
+69 kalıyor, maliyet %0,6 artıyor (451,7 milyon TL), 8 üniteyle Re %98,2 oluyor. Tarife bunların tek sefer olduğunu açıkça yazmadığı
+için veri değiştirilmedi; Şehir Hatları'na sorulmalı ya da AIS ile doğrulanmalı.
+
 ## 2. İskeleler ve mesafeler
 
 **Kaynak (gerçek):** Şehir Hatları aktif iskeleler KML'i (`data/ham/sehir_hatlari_iskeleleri.kml`,
@@ -110,14 +115,14 @@ gibi tarifeden en az gemi sayısını hedefleyen bir araç çizelgeleme kuralıy
 * Gemi hareketleri kalkış saatine göre işlenir; kalkış iskelesinde en az 3 dk'dır bekleyen
   aynı sınıftan gemi varsa **en uzun süredir bekleyen** seçilir (FIFO).
 * Yoksa en fazla 5 deniz mili uzaktaki boş gemi **boş seyirle** getirilir (yolcusuz bacak,
-  enerjisi hesaba katılır; hafta içi 21 boş seyir).
+  enerjisi hesaba katılır; hafta içi 18 boş seyir).
 * O da yoksa filoya yeni gemi eklenir. Sınıflar arasında gemi paylaşımı yoktur.
 
 Hat → gemi sınıfı ataması (`HATLAR`) sentetiktir: Adalar, Boğaz, Kadıköy/Üsküdar–Eminönü gibi
 yoğun ve uzun hatlar "büyük", Haliç ve kısa Boğaz hatları "orta", tek iskele çiftli kısa
 hatlar "küçük".
 
-**Bulgu:** Bu kuralla hafta içi filo 70 gemi çıkıyor (43 büyük, 13 küçük, 14 orta). Aynı veride
+**Bulgu:** Bu kuralla hafta içi filo 69 gemi çıkıyor (42 büyük, 13 küçük, 14 orta). Aynı veride
 iki taraflı eşleştirmeyle hesaplanan kesin en az filo 68 (5 nm boş seyirle), yani açgözlü kural
 en iyiye çok yakın. Tarifede aynı anda seferde olan gemi sayısı en çok 53. Gerçek filonun
 (öneride 30 vapur) bundan küçük olmasının olası nedenleri: sınıflar arası gemi paylaşımı,
@@ -140,7 +145,7 @@ gemileri mertebesinde yer tutucu değerler:
 sınıf ivmesiyle seyir hızına çıkış, sabit seyir, yavaşlama, varışta 0,5 dk manevra. Seyir hızı,
 profil tarifedeki süre içinde bacak mesafesini alacak şekilde ikiye bölme ile bulunur.
 Gerekli hız v_max'ı aşarsa v_max'ta kalınır ve bacak `speed_capped` olarak işaretlenir
-(5.306 bacağın 462'si; çoğu tarifede 5 dk arayla verilen kısa komşu iskele atlamaları).
+(5.306 bacağın 457'si; çoğu tarifede 5 dk arayla verilen kısa komşu iskele atlamaları).
 Bu bacaklarda enerji biraz düşük kalır.
 
 **Enerji:** önerideki model, `P = P_ref (v/v_ref)³`, sevk zinciri verimi 0,90, sabit otel yükü
@@ -167,7 +172,7 @@ okur. Gerçek AIS alıcısı kurulduğunda aynı kod gerçek kayıtlarla çalı�
 | Şarj ünitesi güç düzeyleri | 500 / 1.000 / 2.000 kW | |
 | Yıllıklandırılmış şarj ünitesi maliyeti | 0,9 / 1,5 / 2,6 milyon TL/yıl | kurulum + şebeke bağlantısı |
 | Batarya (LFP / NMC) | 2.000 / 2.400 TL/kWh-yıl | yıllıklandırılmış |
-| Kullanılabilir doluluk (LFP / NMC) | %10–90 / %20–90 | |
+| Kullanılabilir doluluk (LFP / NMC) | %10–90 / %20–90 | LFP alt sınırı öneri Bölüm 2.4'teki %20'den farklı; Ek 3 kimyaya göre aralığa izin verir ama literatür kaynağı eklenmeli |
 | En yüksek şarj oranı (LFP / NMC) | 1,0 C / 1,5 C | |
 | Şarj verimi | 0,95 | |
 | Elektrik fiyatı | 4,0 TL/kWh | EPİAŞ verisiyle güncellenecek |
@@ -175,7 +180,7 @@ okur. Gerçek AIS alıcısı kurulduğunda aynı kod gerçek kayıtlarla çalı�
 | Tam elektrikli ceza | 1.000 TL/kWh | duyarlılık analizine açık |
 | Batarya düzeyleri | 250 … 5.000 kWh (11 düzey) | |
 | Sınıf başına batarya üst sınırı | büyük 3.000, orta 1.500, küçük 750 kWh | gemide yer/ağırlık sınırı yerine |
-| Yıllık işletme günü | 365 | hafta içi tasarım günü ile (temkinli) |
+| Yıllık işletme günü | 365 | hafta içi tasarım günü ile; `hafta_sonu.py` 251 hafta içi + 52 cumartesi + 62 pazar ve tatil kullanır |
 
 Senaryo kodu önerideki Ek 3 ile aynıdır (ör. temel senaryo `E-LFP-H10-M0`); `M+` maliyetleri
 %20 artırır, `M-` %20 düşürür.
@@ -184,7 +189,11 @@ Senaryo kodu önerideki Ek 3 ile aynıdır (ör. temel senaryo `E-LFP-H10-M0`); 
 jeneratörden karşılanır), motor verimi 0,40, alt ısıl değer 42.700 kJ/kg ve 3,206 t CO₂/t
 yakıt ile; elektrikli işletme, gün içi şarj + gece şarjı (gün sonunda SoC_max'a tamamlama)
 şebeke enerjisi × 0,474 kg CO₂/kWh (2022, dağıtım) ile hesaplanır. Hibritte karşılanamayan
-enerjinin dizel emisyonu elektrikli işletmeye eklenir.
+enerjinin dizel emisyonu elektrikli işletmeye eklenir. Kayıtlı değerler 365 günü hafta içi sayar; gün tipleriyle azaltım
+8.944 yerine 8.493 t/yıl olur (`dogrulama.json`, `gun_tipleri`).
+
+**Otel yükü** yalnızca seyirde hesaplanır, iskelede beklerken sayılmaz (günde yaklaşık 22.400 kWh). Etkisi:
+[DOGRULAMA_VE_DUYARLILIK.md](DOGRULAMA_VE_DUYARLILIK.md), Bölüm 2.
 
 ## 6. Gerçek veri geldiğinde ne değişecek
 

@@ -11,10 +11,11 @@ from pathlib import Path
 import pandas as pd
 
 from . import iskele, senaryo, sentetik, zincir
-from .instance import Instance, Trip, Vessel
+from .instance import Instance, Trip, Vessel, paylasimli_ornek
 from .senaryo import BASE, Scenario
 
 ROOT = Path(__file__).resolve().parents[1]
+EN_FAZLA_ADET = 4       # paylasimda iskele basina en cok unite
 DATA = ROOT / "data" / "islenmis"
 
 ALT_AGLAR = {
@@ -44,6 +45,7 @@ class Girdi:
     donus_dk: int = zincir.MIN_TURN_MIN               # iki sefer arasi en kisa bekleme
     bos_seyir_nm: float = zincir.BOS_SEYIR_MAX_NM     # en uzun bos seyir
     gece_sarji: bool = False                          # gece sarjinin elektrigi de maliyete girsin
+    paylasim: bool = False                            # gemiler unitelerin toplam gucunu paylasir, iskelede birden cok unite olabilir
 
     def __post_init__(self):
         for ad, (alt, ust) in GIRDI_SINIR.items():
@@ -59,6 +61,14 @@ def load(data_dir: Path = DATA) -> dict:
     }
 
 
+def bos_seyir_suresi(sef: pd.DataFrame, dist, cls: str, a: str, b: str) -> int:
+    """Bos seyir suresi (dk): o gunun tarifesinde ayni iskele ciftinin medyani, yoksa sinif hizindan."""
+    same = sef[((sef.dep_pier_id == a) & (sef.arr_pier_id == b)) | ((sef.dep_pier_id == b) & (sef.arr_pier_id == a))]
+    if len(same):
+        return int((same.arr_min - same.dep_min).median())
+    return int(round(2 * sentetik.MANEUVER_MIN + 60 * dist(a, b) / (0.9 * sentetik.SINIFLAR[cls].v_max_kn))) + 1
+
+
 def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ici",
                    scenario: Scenario = BASE, name: str | None = None, girdi: Girdi = Girdi()) -> Instance:
     sef = d["seferler"]
@@ -72,10 +82,7 @@ def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ic
         return iskele.distance_nm(P[a], P[b])
 
     def dh_dur(cls, a, b):
-        same = sef[((sef.dep_pier_id == a) & (sef.arr_pier_id == b)) | ((sef.dep_pier_id == b) & (sef.arr_pier_id == a))]
-        if len(same):
-            return int((same.arr_min - same.dep_min).median())
-        return int(round(2 * sentetik.MANEUVER_MIN + 60 * dist(a, b) / (0.9 * sentetik.SINIFLAR[cls].v_max_kn))) + 1
+        return bos_seyir_suresi(sef, dist, cls, a, b)
 
     siniflar = {k: replace(c, p_ref_kw=c.p_ref_kw * girdi.guc, hotel_kw=c.hotel_kw * girdi.otel)
                 for k, c in sentetik.SINIFLAR.items()}
@@ -104,13 +111,13 @@ def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ic
             e_kwh, m_kwh = e["energy_kwh"], e["mech_kwh"] + e["hotel_kwh"]
         mech[tid] = m_kwh * (1 + margin)
         vessels.setdefault(r["vessel_id"], []).append(
-            Trip(tid, round(e_kwh * (1 + margin), 3), r["wait_min"] / 60.0, r["wait_pier_id"]))
+            Trip(tid, round(e_kwh * (1 + margin), 3), r["wait_min"] / 60.0, r["wait_pier_id"], int(trip_info[tid]["arr_min"])))
         vcls[r["vessel_id"]] = r["vessel_class"]
     piers = sorted(set(sef.dep_pier_id) | set(sef.arr_pier_id))
     classes = sorted(set(vcls.values()))
     p = scenario.params()
     ceza = girdi.ceza_tl if scenario.sevk == "E" else p["unmet_cost"]
-    return Instance(
+    inst = Instance(
         piers=piers, charger_kw=p["charger_kw"], charger_cost=[c * girdi.sarj_maliyet for c in p["charger_cost"]], classes=classes,
         vessels=[Vessel(v, vcls[v], t) for v, t in vessels.items()],
         battery_levels_kwh=p["battery_levels_kwh"], battery_cost_per_kwh=p["battery_cost_per_kwh"] * girdi.batarya_maliyet,
@@ -121,3 +128,27 @@ def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ic
                "siniflar": siniflar, "us": girdi.us, "hava_payi": margin,
                "sentetik": "Enerji, zincir ve maliyetler sentetiktir; bkz. docs/SENTETIK_VERI.md"},
     )
+    return paylasimli_ornek(inst, EN_FAZLA_ADET) if girdi.paylasim else inst
+
+
+def yillik_ornek(d: dict, lines: list[str] | None = None, scenario: Scenario = BASE, name: str | None = None, girdi: Girdi = Girdi()) -> Instance:
+    """Hafta ici, cumartesi ve pazari birlikte iceren ornek: unite ve batarya karari ortak, isletme gideri gun sayisiyla agirlikli.
+
+    Her gun tipinin zincirleri ayri gemilerdir; batarya, sinif basina en kalabalik gundeki gemi sayisi kadar alinir.
+    """
+    if girdi.paylasim:
+        raise ValueError("Unite paylasimi (kisit 8) gun tiplerini ayirmaz; birlikte kullanilamaz")
+    gunler = {g: build_instance(d, lines, g, scenario, girdi=girdi) for g in senaryo.GUN_SAYISI}
+    vessels, mech, legs = [], {}, {}
+    for g, inst in gunler.items():
+        for v in inst.vessels:      # kimliklere gun eklenir; bos seyir adlari gunler arasinda cakisir
+            vessels.append(replace(v, vessel_id=f"{g}:{v.vessel_id}", pay=senaryo.GUN_SAYISI[g] / inst.days,
+                                   trips=[replace(t, trip_id=f"{g}:{t.trip_id}") for t in v.trips]))
+        mech |= {f"{g}:{t}": x for t, x in inst.notes["mech_kwh"].items()}
+        legs |= {f"{g}:{t}": x for t, x in inst.notes["legs"].items()}
+    classes = sorted({v.vessel_class for v in vessels})
+    ilk = gunler["hafta_ici"]
+    return replace(ilk, piers=sorted({i for inst in gunler.values() for i in inst.piers}), classes=classes, vessels=vessels,
+                   filo={k: max(inst.n_k(k) for inst in gunler.values()) for k in classes},
+                   name=name or f"{'+'.join(lines) if lines else 'TUM_AG'}_yillik_{scenario.code}",
+                   notes=ilk.notes | {"mech_kwh": mech, "legs": legs, "deadheads": sum(i.notes["deadheads"] for i in gunler.values())})

@@ -1,6 +1,6 @@
 """Kayitli tum ag cozumunun dayanikliligi: yaslanmaya dayanikli tasarim, birlikte degisen girdiler, paylasilan uniteler.
 
-Kullanim: python scripts/dayaniklilik.py [--deneme 1000] [--surec 4]     (yaklasik 4 dk)
+Kullanim: python scripts/dayaniklilik.py [--deneme 1000] [--surec 4]     (en cok 20 dk; paylasimli MILP sureyi belirler)
 Cikti: cikti/tarife_sentetik/dayaniklilik.json (panelin "Dayaniklilik" sayfasi okur)
 """
 from __future__ import annotations
@@ -23,6 +23,7 @@ from vapur_opt.milp import solve_milp
 
 OUT = panel.CIKTI / "dayaniklilik.json"
 SURE_SINIRI_S = 900
+PAYLASIM_SURESI_S = 1200
 
 veri = lru_cache(maxsize=1)(ag.load)
 
@@ -42,19 +43,24 @@ def tasarim(f: float) -> dict:
     inst = dayaniklilik.omur_sonu_ornegi(ag.build_instance(veri(), name="TUM_AG"), f)
     s = solve_milp(inst, time_limit_s=SURE_SINIRI_S)
     assert verify(inst, s)["ok"], f
-    return {"kapasite_pct": round(100 * f), "Z_tl": s["objective"], "unite": len(s["chargers"]), "Re_pct": metrics.electric_share(inst, s),
+    return {"kapasite_pct": round(100 * f), "Z_tl": s["objective"], "alt_sinir_tl": s["alt_sinir"], "unite": len(s["chargers"]), "Re_pct": metrics.electric_share(inst, s),
             "batarya_kwh": {k: round(b / f) for k, b in s["battery_kwh"].items()},
             "sarj_kw": {i: int(inst.charger_kw[j]) for i, j in sorted(s["chargers"].items())},
             "cozum": "en iyi" if s["status"] == "Optimal" and s["runtime_s"] < SURE_SINIRI_S else "süre sınırı"}
 
 
 def paylasim() -> dict:
+    """Uniteler paylasilinca kayitli karar ne olur, MILP paylasimi bilerek ne secer?"""
     inst = ag.build_instance(veri(), name="TUM_AG")
-    sarj, bat = karar(inst)
-    bagli = {r["iskele"]: r["ayni_anda"] for r in dayaniklilik.iskele_yuku(inst, sarj, bat)["iskeleler"]}
-    adet = dayaniklilik.yeterli_adet(inst, sarj, bat, bagli)
-    return {"adet": adet, "bagli": bagli, "ek_tl": sum((n - 1) * inst.charger_cost[sarj[i]] for i, n in adet.items()),
-            "tek_unite": dayaniklilik.paylasimli(inst, sarj, bat), "yeterli": dayaniklilik.paylasimli(inst, sarj, bat, adet)}
+    p = ag.build_instance(veri(), name="TUM_AG", girdi=ag.Girdi(paylasim=True))
+    s = solve_milp(p, time_limit_s=PAYLASIM_SURESI_S)
+    s["battery_kwh"] = {k: min(p.levels_for(k), key=lambda d: abs(d - b)) for k, b in s["battery_kwh"].items()}
+    assert verify(p, s)["ok"] and max(p.charger_adet[j] for j in s["chargers"].values()) < ag.EN_FAZLA_ADET
+    return {"tek_unite": dayaniklilik.paylasimli(inst, *karar(inst)), "tasarim": {
+        "Z_tl": s["objective"], "alt_sinir_tl": s["alt_sinir"], "cozum": "en iyi" if s["status"] == "Optimal" else "süre sınırı", "sure_s": round(s["runtime_s"]),
+        "Re_pct": metrics.electric_share(p, s), "unite": sum(p.charger_adet[j] for j in s["chargers"].values()), "batarya_kwh": s["battery_kwh"],
+        "sarj_kw": {i: int(p.charger_kw[j]) for i, j in sorted(s["chargers"].items())},
+        "adet": {i: p.charger_adet[j] for i, j in sorted(s["chargers"].items()) if p.charger_adet[j] > 1}}}
 
 
 def main() -> None:
@@ -66,6 +72,8 @@ def main() -> None:
         tas, pay = h.map(tasarim, (1.0, 0.9, 0.8)), h.submit(paylasim)
         r = list(h.map(deneme, dayaniklilik.rastgele_girdiler(a.deneme), chunksize=10))
         tas, pay = list(tas), pay.result()
+    # paylasim yalnizca kisit ekler: paylasimsiz problemin alt siniri burada da gecerlidir
+    pay["tasarim"]["alt_sinir_tl"] = max(pay["tasarim"]["alt_sinir_tl"], tas[0]["alt_sinir_tl"])
     inst = ag.build_instance(veri(), name="TUM_AG")
     bat, re = karar(inst)[1], np.array([x["Re_pct"] for x in r])
     yuzdelik = lambda x: dict(zip(("p5", "p50", "p95"), np.percentile(x, [5, 50, 95]).round(2).tolist()))

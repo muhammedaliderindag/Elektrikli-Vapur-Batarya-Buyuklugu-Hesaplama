@@ -1,8 +1,9 @@
 """Problem ornegi veri yapisi (oneri Ek 2'deki kumeler ve parametreler)."""
 from __future__ import annotations
 
+import itertools
 import random
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 
 
 @dataclass
@@ -11,6 +12,12 @@ class Trip:
     energy_kwh: float     # e_vs: seferin bataryadan cektigi enerji
     wait_h: float         # d_vs: seferden sonraki bekleme suresi (saat)
     wait_pier: str        # i(v,s): bekleme iskelesi
+    varis_dk: int | None = None   # varis dakikasi; yalnizca unite paylasiminda gerekir
+
+    @property
+    def bekleme(self) -> tuple[int, int]:
+        """Iskelede beklenen [varis, kalkis) dakikalari."""
+        return self.varis_dk, self.varis_dk + round(60 * self.wait_h)
 
 
 @dataclass
@@ -18,6 +25,7 @@ class Vessel:
     vessel_id: str
     vessel_class: str     # k(v)
     trips: list[Trip]     # gunluk sefer zinciri, sirali
+    pay: float = 1.0      # bu gunluk zincirin yilin gunleri icindeki payi (birden cok gun tipi birlikte cozulurken < 1)
 
 
 @dataclass
@@ -39,19 +47,35 @@ class Instance:
     name: str = "ornek"
     notes: dict = field(default_factory=dict)
     battery_max_kwh: dict | None = None    # sinif basina fiziksel batarya ust siniri (yoksa sinirsiz)
+    charger_adet: list[int] | None = None  # j seceneginde kac unite var; None: paylasim modelde yok (oneri Ek 2, kisit 4)
     gece_sarji: bool = False               # gun sonunda SoC_max'a tamamlama elektrigi de amaca girer (oneri Ek 2'de yok)
+    filo: dict | None = None               # sinif basina batarya alinacak gemi; None: vessels sayilir (gun tipleri birlikteyken en kalabalik gun)
 
     def levels_for(self, k: str) -> list[float]:
         """k sinifi icin izin verilen batarya duzeyleri."""
         cap = (self.battery_max_kwh or {}).get(k)
         return [b for b in self.battery_levels_kwh if cap is None or b <= cap + 1e-9]
 
+    def secenek(self, kw: float, adet: int = 1) -> int:
+        """Unite gucu ve adedinin charger_kw icindeki sirasi."""
+        return list(zip(self.charger_kw, self.charger_adet or [1] * len(self.charger_kw))).index((kw, adet))
+
     def n_k(self, k: str) -> int:
-        return sum(1 for v in self.vessels if v.vessel_class == k)
+        return self.filo[k] if self.filo else sum(1 for v in self.vessels if v.vessel_class == k)
 
     @property
     def n_trips(self) -> int:
         return sum(len(v.trips) for v in self.vessels)
+
+
+def paylasimli_ornek(inst: Instance, en_fazla_adet: int) -> Instance:
+    """Bir iskeledeki gemilerin unitelerin toplam gucunu paylastigi ornek.
+
+    Her j secenegi (unite gucu, adet) ciftidir. charger_kw gemi basina sinir olarak kalir; iskelenin toplam gucu charger_kw * charger_adet.
+    """
+    ciftler = list(itertools.product(range(len(inst.charger_kw)), range(1, en_fazla_adet + 1)))
+    return replace(inst, charger_kw=[inst.charger_kw[j] for j, _ in ciftler], charger_cost=[n * inst.charger_cost[j] for j, n in ciftler],
+                   charger_adet=[n for _, n in ciftler])
 
 
 def toy_instance(seed: int = 7) -> Instance:
