@@ -54,8 +54,8 @@ const saatCizgileri = (a, b, adim) => {
 
 /** Bir geminin gun boyu doluluk egrisi (%). Sarj, bekleme suresine esit yayilmis cizilir. */
 export function socEgrisi(kap, gemi, yor, Bk, [alt, ust]) {
-  const h = 230, [s, w] = tuval(kap, h, `${gemi.id} gün boyu batarya doluluğu`);
-  const L = 42, R = 12, T = 10, A = 24, b = gemi.bacaklar;
+  const h = 320, [s, w] = tuval(kap, h, `${gemi.id} gün boyu batarya doluluğu`);
+  const L = 52, R = 12, T = 10, A = 30, b = gemi.bacaklar;
   const t0 = b[0].t0, t1 = b.at(-1).t1;
   const X = (t) => L + ((t - t0) / Math.max(1, t1 - t0)) * (w - L - R);
   const Y = (p) => T + (1 - p / 100) * (h - T - A);
@@ -70,7 +70,7 @@ export function socEgrisi(kap, gemi, yor, Bk, [alt, ust]) {
     s.append(el("text", { class: "eksen", x: X(t), y: h - 6, "text-anchor": "middle" }, saat(t)));
   for (const p of [alt, ust])
     s.append(el("line", { class: "esik", x1: L, x2: w - R, y1: Y(p * 100), y2: Y(p * 100) }));
-  s.append(el("text", { class: "etiket", x: w - R, y: Y(alt * 100) + 14, "text-anchor": "end" }, `alt sınır ${yuzde(alt * 100)}`),
+  s.append(el("text", { class: "etiket", x: w - R, y: Y(alt * 100) + 17, "text-anchor": "end" }, `alt sınır ${yuzde(alt * 100)}`),
     el("text", { class: "etiket", x: w - R, y: Y(ust * 100) - 5, "text-anchor": "end" }, `üst sınır ${yuzde(ust * 100)}`));
   s.append(el("path", { class: "cizgi", d: "M" + n.map(([t, p]) => `${X(t).toFixed(1)},${Y(p).toFixed(1)}`).join("L") }));
   b.forEach((x, i) => {
@@ -99,15 +99,15 @@ export function socEgrisi(kap, gemi, yor, Bk, [alt, ust]) {
 
 /** Unite sayisina gore tek olcut. log: y ekseni logaritmik. */
 export function uniteEgrisi(kap, noktalar, { deger, yaz, eksenYaz = yaz, isaretler, aralik, log, secili, sec, etiket, esik }) {
-  const h = 210, [s, w] = tuval(kap, h, etiket);
-  const L = 58, R = 18, T = 14, A = 38, f = log ? Math.log10 : (v) => v;
+  const h = 280, [s, w] = tuval(kap, h, etiket);
+  const L = 72, R = 18, T = 14, A = 50, f = log ? Math.log10 : (v) => v;
   const xs = noktalar.map((n) => n.en_fazla_unite), xm = Math.max(...xs);
   const X = (n) => L + (n / xm) * (w - L - R);
   const Y = (v) => T + (1 - (f(v) - f(aralik[0])) / (f(aralik[1]) - f(aralik[0]))) * (h - T - A);
   for (const v of isaretler)
-    s.append(el("line", { class: "izgara", x1: L, x2: w - R, y1: Y(v), y2: Y(v) }), el("text", { class: "eksen", x: L - 6, y: Y(v) + 4, "text-anchor": "end" }, eksenYaz(v)));
-  for (const x of xs) s.append(el("text", { class: "eksen", x: X(x), y: h - 20, "text-anchor": "middle" }, x));
-  s.append(el("text", { class: "eksen", x: (L + w - R) / 2, y: h - 3, "text-anchor": "middle" }, "kurulan şarj ünitesi"));
+    s.append(el("line", { class: "izgara", x1: L, x2: w - R, y1: Y(v), y2: Y(v) }), el("text", { class: "eksen", x: L - 13, y: Y(v) + 4, "text-anchor": "end" }, eksenYaz(v)));
+  for (const x of xs) s.append(el("text", { class: "eksen", x: X(x), y: h - 29, "text-anchor": "middle" }, x));
+  s.append(el("text", { class: "eksen", x: (L + w - R) / 2, y: h - 6, "text-anchor": "middle" }, "kurulan şarj ünitesi"));
   s.append(el("line", { class: "esik", x1: X(esik), x2: X(esik), y1: T, y2: h - A }));
   s.append(el("path", { class: "cizgi", d: "M" + noktalar.map((n) => `${X(n.en_fazla_unite)},${Y(deger(n))}`).join("L") }));
   for (const n of noktalar) {
@@ -116,26 +116,26 @@ export function uniteEgrisi(kap, noktalar, { deger, yaz, eksenYaz = yaz, isaretl
       role: "button", tabindex: 0, "aria-label": `${m.replaceAll("\n", ", ")}. Haritaya yükle`, ...ipucuOzellik(m + "\nTıkla: haritaya yükle"),
       onclick: () => sec(n), onkeydown: (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); sec(n); } },
     }, el("circle", { cx: X(n.en_fazla_unite), cy: Y(deger(n)), r: 13, fill: "transparent" }),
-      el("circle", { class: "nokta" + (secili === n.en_fazla_unite ? " secili" : ""), cx: X(n.en_fazla_unite), cy: Y(deger(n)), r: 5.5 })));
+      el("circle", { class: "nokta" + (secili === n.en_fazla_unite ? " secili" : ""), cx: X(n.en_fazla_unite), cy: Y(deger(n)), r: 7 })));
   }
 }
 
 /** Her satir bir (ag, kural); her nokta bir GA calistirmasinin MILP'e farki. */
 export function gaSeridi(kap, satirlar) {
-  const sat = 24, T = 20, A = 34, h = T + satirlar.length * sat + A, [s, w] = tuval(kap, h, "GA çalıştırmalarının MILP optimumuna farkı");
-  const L = 128, R = 64, ust = Math.ceil(Math.max(...satirlar.flatMap((r) => r.fark)) / 5) * 5;
+  const sat = 32, T = 26, A = 44, h = T + satirlar.length * sat + A, [s, w] = tuval(kap, h, "GA çalıştırmalarının MILP optimumuna farkı");
+  const L = 136, R = 72, ust = Math.ceil(Math.max(...satirlar.flatMap((r) => r.fark)) / 5) * 5;
   const X = (v) => L + (Math.max(0, v) / ust) * (w - L - R);
   for (let v = 0; v <= ust; v += w < 420 ? 10 : 5)
-    s.append(el("line", { class: "izgara", x1: X(v), x2: X(v), y1: T, y2: h - A }), el("text", { class: "eksen", x: X(v), y: h - A + 16, "text-anchor": "middle" }, "%" + v));
+    s.append(el("line", { class: "izgara", x1: X(v), x2: X(v), y1: T, y2: h - A }), el("text", { class: "eksen", x: X(v), y: h - A + 18, "text-anchor": "middle" }, "%" + v));
   s.append(el("line", { class: "esik", x1: X(5), x2: X(5), y1: T - 6, y2: h - A }), el("text", { class: "etiket", x: X(5) + 5, y: T - 6 }, "hedef: %5'in altı"),
-    el("text", { class: "eksen", x: (L + w - R) / 2, y: h - 2, "text-anchor": "middle" }, "MILP optimumuna fark"),
+    el("text", { class: "eksen", x: (L + w - R) / 2, y: h - 4, "text-anchor": "middle" }, "MILP optimumuna fark"),
     el("text", { class: "eksen", x: w, y: T - 6, "text-anchor": "end" }, "ortalama"));
   satirlar.forEach((r, i) => {
     const y = T + (i + .5) * sat, ort = r.fark.reduce((a, b) => a + b, 0) / r.fark.length;
     const m = `ortalama ${yuzde(ort, 2)}\nen kötü ${yuzde(Math.max(...r.fark), 2)}\n${r.ad}, ${r.fark.length} çalıştırma`;
     s.append(el("text", { class: "etiket", x: 0, y: y + 4 }, r.ad),
-      ...r.fark.map((v) => el("circle", { class: "ince-nokta", cx: X(v), cy: y, r: 4 })),
-      el("line", { x1: X(ort), x2: X(ort), y1: y - 9, y2: y + 9, stroke: "var(--macenta)", "stroke-width": 2.5 }),
+      ...r.fark.map((v) => el("circle", { class: "ince-nokta", cx: X(v), cy: y, r: 5 })),
+      el("line", { x1: X(ort), x2: X(ort), y1: y - 11, y2: y + 11, stroke: "var(--macenta)", "stroke-width": 2.5 }),
       el("text", { class: "etiket", x: w, y: y + 4, "text-anchor": "end" }, yuzde(ort, 2)),
       el("rect", { x: 0, y: y - sat / 2, width: w, height: sat, fill: "transparent", ...ipucuOzellik(m) }));
   });
@@ -143,7 +143,7 @@ export function gaSeridi(kap, satirlar) {
 
 /** Gun boyu seferde / sarjda / bekleyen gemi sayisi (yigilmis alan). sayimlar: [t, sefer, sarj, bekle] */
 export function etkinlikAlani(kap, sayimlar) {
-  const h = 44, [s, w] = tuval(kap, h, "Gün boyu gemi durumu");
+  const h = 56, [s, w] = tuval(kap, h, "Gün boyu gemi durumu");
   s.setAttribute("preserveAspectRatio", "none");
   const a = sayimlar[0][0], b = sayimlar.at(-1)[0], ust = Math.max(1, ...sayimlar.map((r) => r[1] + r[2] + r[3]));
   const X = (t) => 8 + ((t - a) / (b - a)) * (w - 16), Y = (v) => h - (v / ust) * (h - 2);
