@@ -22,7 +22,8 @@ BOS_SEYIR_MAX_NM = 5.0
 
 
 def build_chains(legs: list[dict], vessel_class: dict[str, str], dist_nm, duration_fn,
-                 allow_deadhead: bool = True, day_prefix: str = "") -> tuple[list[dict], list[dict]]:
+                 allow_deadhead: bool = True, day_prefix: str = "", min_turn_min: float = MIN_TURN_MIN,
+                 max_deadhead_nm: float = BOS_SEYIR_MAX_NM) -> tuple[list[dict], list[dict]]:
     """legs: tek gun tipinin bacaklari (run_id, line_id, dep/arr_pier_id, dep/arr_min ...).
 
     vessel_class: line_id -> sinif. dist_nm(a, b) ve duration_fn(cls, a, b) bos seyir icin.
@@ -42,7 +43,7 @@ def build_chains(legs: list[dict], vessel_class: dict[str, str], dist_nm, durati
     for run in run_list:
         cls = vessel_class[run[0]["line_id"]]
         p0, t0 = run[0]["dep_pier_id"], run[0]["dep_min"]
-        cands = [(t, v) for t, v in idle[cls][p0] if t + MIN_TURN_MIN <= t0]
+        cands = [(t, v) for t, v in idle[cls][p0] if t + min_turn_min <= t0]
         chosen = None
         if cands:
             chosen = min(cands)
@@ -54,18 +55,18 @@ def build_chains(legs: list[dict], vessel_class: dict[str, str], dist_nm, durati
                 if q == p0 or not lst:
                     continue
                 d = dist_nm(q, p0)
-                if d > BOS_SEYIR_MAX_NM:
+                if d > max_deadhead_nm:
                     continue
                 dur = duration_fn(cls, q, p0)
                 for t, v in lst:
-                    if t + MIN_TURN_MIN + dur + MIN_TURN_MIN <= t0:
+                    if t + min_turn_min + dur + min_turn_min <= t0:
                         key = (d, t)
                         if best is None or key < best[0]:
                             best = (key, q, t, v, dur, d)
             if best:
                 _, q, t, vid, dur, d = best
                 idle[cls][q].remove((t, vid))
-                dep = t0 - MIN_TURN_MIN - dur
+                dep = t0 - min_turn_min - dur
                 dh_id = f"{day_prefix}BOS-{len(deadheads) + 1:03d}"
                 dh = {"trip_id": dh_id, "run_id": dh_id, "line_id": "BOS", "leg_seq": 1,
                       "dep_pier_id": q, "arr_pier_id": p0, "dep_min": dep, "arr_min": dep + dur,

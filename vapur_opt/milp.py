@@ -50,6 +50,8 @@ def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int 
         + inst.days * pulp.lpSum(
             inst.elec_price * q[key] / inst.eta_c + inst.unmet_cost * u[key] for key in q
         )
+        + (inst.days * inst.elec_price / inst.eta_c * pulp.lpSum(
+            inst.soc_max * B[v.vessel_class] - E[v.vessel_id, len(v.trips)] for v in inst.vessels) if inst.gece_sarji else 0)
     )
 
     for v in inst.vessels:

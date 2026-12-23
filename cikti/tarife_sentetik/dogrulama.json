@@ -1,0 +1,185 @@
+{
+  "en_iyilik": [
+    {
+      "ag": "MERKEZ",
+      "iskele": 6,
+      "gemi": 13,
+      "en_fazla_unite": null,
+      "secenek": 36864,
+      "Z_milp": 99214153.97894748,
+      "Z_deneme": 99214153.97894737,
+      "durum": "Optimal",
+      "fark_pct": 1.0513432224505702e-13,
+      "kisit_ok": true
+    },
+    {
+      "ag": "HALIC",
+      "iskele": 12,
+      "gemi": 6,
+      "en_fazla_unite": 3,
+      "secenek": 39426,
+      "Z_milp": 27862105.13684209,
+      "Z_deneme": 27862105.13684213,
+      "durum": "Optimal",
+      "fark_pct": -1.4707500772759445e-13,
+      "kisit_ok": true
+    },
+    {
+      "ag": "T1",
+      "iskele": 8,
+      "gemi": 6,
+      "en_fazla_unite": null,
+      "secenek": 656100,
+      "Z_milp": 19719832.894736838,
+      "Z_deneme": 19719832.89473684,
+      "durum": "Optimal",
+      "fark_pct": -1.8891084515509166e-14,
+      "kisit_ok": true
+    },
+    {
+      "ag": "T2",
+      "iskele": 8,
+      "gemi": 6,
+      "en_fazla_unite": null,
+      "secenek": 656100,
+      "Z_milp": 19921667.84210524,
+      "Z_deneme": 19921667.842105262,
+      "durum": "Optimal",
+      "fark_pct": -1.121981450947102e-13,
+      "kisit_ok": true
+    },
+    {
+      "ag": "T3",
+      "iskele": 8,
+      "gemi": 6,
+      "en_fazla_unite": null,
+      "secenek": 656100,
+      "Z_milp": 19950794.842105273,
+      "Z_deneme": 19950794.842105284,
+      "durum": "Optimal",
+      "fark_pct": -5.6017171164527003e-14,
+      "kisit_ok": true
+    },
+    {
+      "ag": "T4",
+      "iskele": 8,
+      "gemi": 6,
+      "en_fazla_unite": null,
+      "secenek": 656100,
+      "Z_milp": 19757074.421052627,
+      "Z_deneme": 19757074.421052635,
+      "durum": "Optimal",
+      "fark_pct": -3.7710950711329406e-14,
+      "kisit_ok": true
+    },
+    {
+      "ag": "T5",
+      "iskele": 8,
+      "gemi": 6,
+      "en_fazla_unite": null,
+      "secenek": 656100,
+      "Z_milp": 19074949.42105263,
+      "Z_deneme": 19074949.421052653,
+      "durum": "Optimal",
+      "fark_pct": -1.1717851144654832e-13,
+      "kisit_ok": true
+    }
+  ],
+  "enerji": {
+    "ek5": [
+      {
+        "ad": "Sevk enerjisi",
+        "beklenen": 133,
+        "hesaplanan": 133.33333333333334,
+        "birim": "kWh"
+      },
+      {
+        "ad": "Dizel yakıt",
+        "beklenen": 28.1,
+        "hesaplanan": 28.103044496487122,
+        "birim": "kg"
+      },
+      {
+        "ad": "Dizel CO₂",
+        "beklenen": 90,
+        "hesaplanan": 90.09836065573771,
+        "birim": "kg"
+      },
+      {
+        "ad": "Şebekeden çekilen",
+        "beklenen": 148,
+        "hesaplanan": 148.14814814814815,
+        "birim": "kWh"
+      },
+      {
+        "ad": "Şebeke CO₂",
+        "beklenen": 70,
+        "hesaplanan": 70.22222222222221,
+        "birim": "kg"
+      }
+    ],
+    "adim_10sn_kwh": 187291.35262457232,
+    "adim_1sn_kwh": 187619.54781777618,
+    "adim_fark_pct": -0.17492590565382946,
+    "bacak": 1899,
+    "hiz_sinirinda": 168
+  },
+  "makulluk": [
+    {
+      "sinif": "buyuk",
+      "sinif_yolcu": 1500,
+      "gemi": 11,
+      "yolcu": [
+        1450,
+        1519
+      ],
+      "hiz_kn": 14.0,
+      "yayin_kw": 1103.0,
+      "model_kw": 1746.7592592592596,
+      "fark_pct": 58.36439340519126
+    },
+    {
+      "sinif": "orta",
+      "sinif_yolcu": 700,
+      "gemi": 4,
+      "yolcu": [
+        700,
+        700
+      ],
+      "hiz_kn": 13.0,
+      "yayin_kw": 736.0,
+      "model_kw": 907.8512396694216,
+      "fark_pct": 23.34935321595402
+    }
+  ],
+  "gece_sarji": {
+    "kayitli": {
+      "durum": "Optimal",
+      "unite": 16,
+      "batarya_kwh": {
+        "buyuk": 2500,
+        "kucuk": 750,
+        "orta": 1500
+      },
+      "gun_ici_tl": 156170741.1368421,
+      "gece_tl": 163830056.35789475,
+      "yatirim_ve_ceza_tl": 292899999.99999976
+    },
+    "gece_dahil": {
+      "durum": "Optimal",
+      "unite": 20,
+      "batarya_kwh": {
+        "buyuk": 2500,
+        "kucuk": 750,
+        "orta": 1250
+      },
+      "gun_ici_tl": 160246624.6736849,
+      "gece_tl": 159754172.82105264,
+      "yatirim_ve_ceza_tl": 291300000.0
+    }
+  },
+  "kisit_denetimi": {
+    "cozum": 260,
+    "gecen": 260
+  }
+}

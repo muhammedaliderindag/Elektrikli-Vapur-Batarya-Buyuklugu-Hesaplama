@@ -39,6 +39,7 @@ class Instance:
     name: str = "ornek"
     notes: dict = field(default_factory=dict)
     battery_max_kwh: dict | None = None    # sinif basina fiziksel batarya ust siniri (yoksa sinirsiz)
+    gece_sarji: bool = False               # gun sonunda SoC_max'a tamamlama elektrigi de amaca girer (oneri Ek 2'de yok)
 
     def levels_for(self, k: str) -> list[float]:
         """k sinifi icin izin verilen batarya duzeyleri."""

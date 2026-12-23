@@ -1,6 +1,6 @@
 """Kontrol paneli: modelin web arayuzu (docker compose up -d --build, http://localhost:8000).
 
-Panel yeni bir hesap yontemi icermez; simulate, solve_milp, metrics ve verify'i cagirir.
+Panel yeni bir hesap yontemi icermez; simulate, solve_milp, metrics, batarya, dayaniklilik ve verify'i cagirir.
 """
 from __future__ import annotations
 
@@ -11,12 +11,13 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Literal
 
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Response
 from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import ag, metrics
+from . import ag, batarya, dayaniklilik, metrics, veri_katalogu
+from .ag import GIRDI_SINIR, Girdi
 from .check import verify
 from .instance import Instance
 from .milp import solve_milp
@@ -41,6 +42,7 @@ class Secim(BaseModel):
     kimya: Literal["LFP", "NMC"] = "LFP"
     hava: Literal[10, 20] = 10
     maliyet: Literal["M0", "M+", "M-"] = "M0"
+    girdi: Girdi = Girdi()
 
     @property
     def senaryo(self) -> Scenario:
@@ -66,7 +68,7 @@ def _veri() -> dict:
 
 @lru_cache(maxsize=32)
 def _ornek(s: Secim) -> Instance:
-    return ag.build_instance(_veri(), ag.ALT_AGLAR.get(s.ag), day=s.gun, scenario=s.senaryo, name=s.ag)
+    return ag.build_instance(_veri(), ag.ALT_AGLAR.get(s.ag), day=s.gun, scenario=s.senaryo, name=s.ag, girdi=s.girdi)
 
 
 def _csv(ad: str) -> list[dict]:
@@ -83,7 +85,7 @@ def _satir_karari(r: dict) -> dict:
 
 def _referans(s: Secim) -> dict | None:
     """Bu ag ve senaryo icin model_calistir.py'nin kaydettigi MILP cozumu; yoksa None."""
-    if s.gun != "hafta_ici":
+    if s.gun != "hafta_ici" or s.girdi != Girdi():
         return None
     for r in _csv("sonuc_senaryo.csv"):
         if r["method"] == "MILP" and r["network"] == s.ag and r["scenario_id"] == s.senaryo.code:
@@ -101,7 +103,8 @@ def _gosterge(inst: Instance, sol: dict) -> dict:
             "batarya": sum(inst.battery_cost_per_kwh * inst.n_k(k) * sol["battery_kwh"][k] for k in inst.classes),
             "elektrik": inst.days * inst.elec_price * sum(sum(t["q"]) for t in tr) / inst.eta_c,
             "karsilanamayan": inst.days * inst.unmet_cost * sum(sum(t["u"]) for t in tr),
-        },
+        } | ({"gece": inst.days * inst.elec_price / inst.eta_c * sum(
+            inst.soc_max * sol["battery_kwh"][v.vessel_class] - sol["trajectories"][v.vessel_id]["E"][-1] for v in inst.vessels)} if inst.gece_sarji else {}),
         "Re_pct": metrics.electric_share(inst, sol), "Ri_pct": metrics.charger_share(inst, sol),
         "karsilanamayan_kwh_gun": sum(sum(t["u"]) for t in tr),
         "co2": metrics.co2_t_per_year(inst, sol),
@@ -132,8 +135,8 @@ def ag_bilgisi(s: Secim) -> dict:
     }
 
 
-@app.post("/api/simule")
-def simule(k: Karar) -> dict:
+def _karari_kur(k: Karar) -> tuple[Instance, dict[str, int]]:
+    """Karari dogrular; ornegi ve {iskele: guc duzeyi sirasi} sozlugunu dondurur."""
     inst = _ornek(k.secim)
     if yabanci := set(k.sarj_kw) - set(inst.piers):
         raise HTTPException(422, f"Bu ağda aday olmayan iskele: {', '.join(sorted(yabanci))}")
@@ -144,8 +147,30 @@ def simule(k: Karar) -> dict:
     for sinif, b in k.batarya_kwh.items():
         if b not in inst.levels_for(sinif):
             raise HTTPException(422, f"{sinif} sınıfı için geçersiz batarya düzeyi: {b:g} kWh")
-    sarj = {i: inst.charger_kw.index(kw) for i, kw in k.sarj_kw.items()}
+    return inst, {i: inst.charger_kw.index(kw) for i, kw in k.sarj_kw.items()}
+
+
+@app.post("/api/simule")
+def simule(k: Karar) -> dict:
+    inst, sarj = _karari_kur(k)
     return _gosterge(inst, simulate(inst, sarj, k.batarya_kwh, k.kural))
+
+
+@app.post("/api/hesap")
+def hesap(k: Karar) -> dict:
+    """Secili sarj yerlesiminde her sinifin bataryasini neyin belirledigi."""
+    inst, sarj = _karari_kur(k)
+    return {"soc": [inst.soc_min, inst.soc_max], "siniflar": {
+        s: batarya.sinif_hesabi(inst, sarj, s) | {"duzeyler": batarya.duzey_tablosu(inst, sarj, k.batarya_kwh, s, k.kural)}
+        for s in inst.classes}}
+
+
+@app.post("/api/dayaniklilik")
+def dayaniklilik_ozeti(k: Karar) -> dict:
+    """Secili karar sabitken yaslanma, unite arizasi ve iskelelerin saatlik yuku."""
+    inst, sarj = _karari_kur(k)
+    return {"yaslanma": dayaniklilik.yaslanma(inst, sarj, k.batarya_kwh), "ariza": dayaniklilik.ariza(inst, sarj, k.batarya_kwh),
+            "yuk": dayaniklilik.iskele_yuku(inst, sarj, k.batarya_kwh)}
 
 
 @app.post("/api/coz")
@@ -176,13 +201,47 @@ def sonuclar() -> dict:
     senaryolar = [_satir_karari(r) | {
         "kod": r["scenario_id"], "Re_pct": float(r["electric_share_pct"]), "Ri_pct": float(r["charger_share_pct"]),
         "co2_t": float(r["co2_t"])} for r in _csv("senaryolar_tum_ag.csv")]
-    return {"temel_senaryo": BASE.code, "odunlesim": ozet["odunlesim"], "hipotez": ozet["hipotez"],
+    dogrulama, dayanikli = CIKTI / "dogrulama.json", CIKTI / "dayaniklilik.json"
+    duyarlilik = [r | {"sarj_kw": json.loads(r["sarj_kw"]), "batarya_kwh": json.loads(r["batarya_kwh"])}
+                  | {a: float(r[a]) for a in ("Z_tl", "Re_pct", "Re_temel_karar_pct", "eksik_temel_karar_kwh_gun")}
+                  | {a: int(r[a]) for a in ("gemi", "unite")}
+                  for r in (_csv("duyarlilik.csv") if (CIKTI / "duyarlilik.csv").exists() else [])]
+    return {"dogrulama": json.loads(dogrulama.read_text(encoding="utf-8")) if dogrulama.exists() else None,
+            "dayaniklilik": json.loads(dayanikli.read_text(encoding="utf-8")) if dayanikli.exists() else None,
+            "duyarlilik": duyarlilik, "iskele_ad": dict(zip(_veri()["iskeleler"].pier_id, _veri()["iskeleler"]["name"])),
+            "girdiler": {a: [getattr(Girdi(), a), *sinir] for a, sinir in GIRDI_SINIR.items()},
+            "temel_senaryo": BASE.code, "odunlesim": ozet["odunlesim"], "hipotez": ozet["hipotez"],
             "ga": ga, "senaryolar": senaryolar}
 
 
 @app.get("/api/harita")
 def harita() -> dict:
     return json.loads((ag.DATA / "harita.json").read_text(encoding="utf-8"))
+
+
+@app.get("/api/veriler")
+def veriler() -> list[dict]:
+    return veri_katalogu.liste()
+
+
+def _veri_seti(kimlik: str) -> veri_katalogu.VeriSeti:
+    if kimlik not in veri_katalogu.SETLER:
+        raise HTTPException(404, f"Böyle bir veri seti yok: {kimlik}")
+    return veri_katalogu.SETLER[kimlik]
+
+
+@app.get("/api/veri/{kimlik}/csv")
+def veri_csv(kimlik: str) -> Response:
+    return Response(veri_katalogu.csv_metni(_veri_seti(kimlik)), media_type="text/csv; charset=utf-8",
+                    headers={"Content-Disposition": f'attachment; filename="{kimlik}.csv"'})
+
+
+@app.get("/api/veri/{kimlik}")
+def veri(kimlik: str, ara: str = "", sirala: str = "", azalan: bool = False, sayfa: int = 0) -> dict:
+    v = _veri_seti(kimlik)
+    if sirala and sirala not in {s.ad for s in v.sutunlar}:
+        raise HTTPException(422, f"Bu veri setinde olmayan sütun: {sirala}")
+    return veri_katalogu.sayfa(v, ara, sirala, azalan, max(0, sayfa))
 
 
 app.mount("/", StaticFiles(directory=WEB, html=True), name="web")

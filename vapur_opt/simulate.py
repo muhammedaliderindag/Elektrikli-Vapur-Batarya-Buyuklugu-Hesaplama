@@ -19,6 +19,7 @@ def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, fl
     trajectories = {}
     elec_kwh = 0.0
     unmet_kwh = 0.0
+    gece_kwh = 0.0
     for v in inst.vessels:
         Bk = battery_kwh[v.vessel_class]
         E = inst.soc_max * Bk
@@ -42,10 +43,13 @@ def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, fl
             Es.append(E); qs.append(q); us.append(u)
             elec_kwh += q / inst.eta_c
             unmet_kwh += u
+        gece_kwh += (inst.soc_max * Bk - E) / inst.eta_c
         trajectories[v.vessel_id] = {"E": Es, "q": qs, "u": us}
 
     capex = sum(inst.charger_cost[j] for j in chargers.values())
     capex += sum(inst.battery_cost_per_kwh * inst.n_k(k) * battery_kwh[k] for k in inst.classes)
+    if inst.gece_sarji:
+        elec_kwh += gece_kwh
     opex = inst.days * (inst.elec_price * elec_kwh + inst.unmet_cost * unmet_kwh)
     return {"objective": capex + opex, "trajectories": trajectories,
             "chargers": dict(chargers), "battery_kwh": dict(battery_kwh)}
