@@ -8,8 +8,9 @@ from typing import Sequence
 
 DIESEL_LHV_KJ_PER_KG = 42_700.0   # dizel alt isil deger [16]
 DIESEL_CO2_T_PER_T = 3.206        # dizel CO2 donusum katsayisi [16]
-GRID_EF_DAGITIM_2022 = 0.474      # kg CO2/kWh, dagitim hattina bagli tuketim noktasi [13]
-GRID_EF_ILETIM_2022 = 0.442       # kg CO2/kWh, iletim hattina bagli tuketim noktasi [13]
+GRID_EF_DAGITIM = 0.462           # kg CO2/kWh, 2024 verisi, dagitim hattina bagli tuketim noktasi (ETKB bilgi formu)
+GRID_EF_ILETIM = 0.433            # kg CO2/kWh, 2024 verisi, iletim hattina bagli tuketim noktasi
+GRID_EF_DAGITIM_2022 = 0.474      # oneri Ek 5'teki elle ornek bu degeri kullanir [13]
 
 
 def propulsion_power_kw(v_kn: float, p_ref_kw: float, v_ref_kn: float, n: float = 3.0) -> float:
@@ -48,5 +49,5 @@ def diesel_co2_kg(mech_kwh: float, engine_eff: float = 0.40) -> float:
     return diesel_fuel_kg(mech_kwh, engine_eff) * DIESEL_CO2_T_PER_T
 
 
-def grid_co2_kg(grid_kwh: float, ef_kg_per_kwh: float = GRID_EF_DAGITIM_2022) -> float:
+def grid_co2_kg(grid_kwh: float, ef_kg_per_kwh: float = GRID_EF_DAGITIM) -> float:
     return grid_kwh * ef_kg_per_kwh

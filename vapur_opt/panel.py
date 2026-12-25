@@ -7,6 +7,7 @@ from __future__ import annotations
 import csv
 import json
 import threading
+from dataclasses import replace
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
@@ -69,7 +70,12 @@ def _veri() -> dict:
 
 @lru_cache(maxsize=32)
 def _ornek(s: Secim) -> Instance:
-    return ag.build_instance(_veri(), ag.ALT_AGLAR.get(s.ag), day=s.gun, scenario=s.senaryo, name=s.ag, girdi=s.girdi)
+    hatlar, sef = ag.ALT_AGLAR.get(s.ag), _veri()["seferler"]
+    if hatlar:
+        sef = sef[sef.line_id.isin(hatlar)]
+    # karar uc gun tipinde ortaktir: o gun ugranmayan iskele de adaydir
+    return replace(ag.build_instance(_veri(), hatlar, day=s.gun, scenario=s.senaryo, name=s.ag, girdi=s.girdi),
+                   piers=sorted(set(sef.dep_pier_id) | set(sef.arr_pier_id)))
 
 
 def _csv(ad: str) -> list[dict]:
@@ -90,15 +96,32 @@ def _dayaniklilik_kaydi() -> dict | None:
 
 
 def _referans(s: Secim) -> dict | None:
-    """Bu ag ve senaryo icin model_calistir.py'nin kaydettigi MILP cozumu; yoksa None."""
+    """Bu ag ve senaryo icin uc gun tipi birlikte cozulmus kayitli karar (her gun tipinde ayni); yoksa None."""
     if s == Secim(girdi=Girdi(paylasim=True)) and (kayit := _dayaniklilik_kaydi()):
         return {a: kayit["paylasim"]["tasarim"][a] for a in ("sarj_kw", "adet", "batarya_kwh", "Z_tl")}
-    if s.gun != "hafta_ici" or s.girdi != Girdi():
+    if s.girdi != Girdi():
         return None
-    for r in _csv("sonuc_senaryo.csv"):
-        if r["method"] == "MILP" and r["network"] == s.ag and r["scenario_id"] == s.senaryo.code:
-            return _satir_karari(r)
-    return None
+    if s.senaryo == BASE:
+        return next((_satir_karari(r) for r in _csv("sonuc_senaryo.csv") if r["method"] == "MILP" and r["network"] == s.ag), None)
+    if s.ag != "TUM_AG" or not (CIKTI / "senaryolar_yillik.csv").exists():
+        return None
+    return next((_satir_karari(r) for r in _csv("senaryolar_yillik.csv") if r["scenario_id"] == s.senaryo.code and not r["en_fazla_unite"]), None)
+
+
+@lru_cache(maxsize=32)
+def _yillik_ornek(s: Secim) -> Instance:
+    return ag.yillik_ornek(_veri(), ag.ALT_AGLAR.get(s.ag), scenario=s.senaryo, name=s.ag, girdi=s.girdi)
+
+
+def _yillik(k: Karar) -> dict | None:
+    """Ayni kararin uc gun tipi birlikteyken verdigi sonuc; yalnizca bir gun tipinin gostergeleri kayitli Z ile karsilastirilamaz."""
+    if k.secim.girdi.paylasim:
+        return None
+    inst = _yillik_ornek(k.secim.model_copy(update={"gun": "hafta_ici"}))
+    if any(b not in inst.levels_for(s) for s, b in k.batarya_kwh.items()):
+        return None
+    s = simulate(inst, {i: inst.secenek(kw) for i, kw in k.sarj_kw.items()}, k.batarya_kwh, k.kural)
+    return {"Z_tl": s["objective"], "Re_pct": metrics.electric_share(inst, s), "co2_t": metrics.co2_t_per_year(inst, s)["reduction_t"]}
 
 
 def _gosterge(inst: Instance, sol: dict) -> dict:
@@ -164,7 +187,7 @@ def _karari_kur(k: Karar) -> tuple[Instance, dict[str, int]]:
 @app.post("/api/simule")
 def simule(k: Karar) -> dict:
     inst, sarj = _karari_kur(k)
-    return _gosterge(inst, simulate(inst, sarj, k.batarya_kwh, k.kural))
+    return _gosterge(inst, simulate(inst, sarj, k.batarya_kwh, k.kural)) | {"yillik": _yillik(k)}
 
 
 @app.post("/api/hesap")
@@ -206,7 +229,7 @@ def coz(c: CozumIstegi) -> dict:
 
 def _yillik_senaryolar() -> list[dict] | None:
     """hafta_sonu.py --senaryolar ciktisi: uc gun tipi birlikte cozulen 16 senaryo, degisen girdileri ve maliyet kalemleriyle."""
-    if not (CIKTI / "senaryolar_yillik.csv").exists():
+    if not all((CIKTI / a).exists() for a in ("senaryolar_yillik.csv", "hafta_sonu.json")):
         return None
     filo = json.loads((CIKTI / "hafta_sonu.json").read_text(encoding="utf-8"))["filo"]
     out = []
@@ -233,9 +256,6 @@ def sonuclar() -> dict:
     ozet = json.loads((CIKTI / "ozet.json").read_text(encoding="utf-8"))
     ga = [{"ag": r["network"], "yontem": r["method"], "fark_pct": float(r["gap_pct"])}
           for r in _csv("sonuc_senaryo.csv") if r["method"].startswith("GA")]
-    senaryolar = [_satir_karari(r) | {
-        "kod": r["scenario_id"], "Re_pct": float(r["electric_share_pct"]), "Ri_pct": float(r["charger_share_pct"]),
-        "co2_t": float(r["co2_t"])} for r in _csv("senaryolar_tum_ag.csv")]
     dogrulama = CIKTI / "dogrulama.json"
     duyarlilik = [r | {"sarj_kw": json.loads(r["sarj_kw"]), "batarya_kwh": json.loads(r["batarya_kwh"])}
                   | {a: float(r[a]) for a in ("Z_tl", "Re_pct", "Re_temel_karar_pct", "eksik_temel_karar_kwh_gun")}
@@ -244,9 +264,9 @@ def sonuclar() -> dict:
     return {"dogrulama": json.loads(dogrulama.read_text(encoding="utf-8")) if dogrulama.exists() else None,
             "dayaniklilik": _dayaniklilik_kaydi(),
             "duyarlilik": duyarlilik, "iskele_ad": dict(zip(_veri()["iskeleler"].pier_id, _veri()["iskeleler"]["name"])),
-            "girdiler": {a: [getattr(Girdi(), a), *sinir] for a, sinir in GIRDI_SINIR.items()},
+            "girdiler": {a: [getattr(Girdi(), a), *sinir] for a, sinir in GIRDI_SINIR.items()}, "gun_sayisi": GUN_SAYISI,
             "temel_senaryo": BASE.code, "odunlesim": ozet["odunlesim"], "hipotez": ozet["hipotez"],
-            "ga": ga, "senaryolar": senaryolar, "yillik": _yillik_senaryolar()}
+            "ga": ga, "yillik": _yillik_senaryolar()}
 
 
 @app.get("/api/harita")

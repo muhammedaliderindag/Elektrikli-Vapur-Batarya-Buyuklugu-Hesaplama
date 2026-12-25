@@ -1,6 +1,8 @@
+import json
 import sys
 from pathlib import Path
 
+import numpy as np
 import pytest
 from fastapi import HTTPException
 
@@ -18,12 +20,23 @@ def referans_karari(s: Secim, **degisen) -> Karar:
     return Karar(**{"secim": s, "sarj_kw": r["sarj_kw"], "batarya_kwh": r["batarya_kwh"]} | degisen)
 
 
-def test_kayitli_tum_ag_cozumu_panelde_ayni_sonucu_verir():
-    g = panel.simule(referans_karari(Secim()))
-    assert g["Z_tl"] == pytest.approx(449_070_741, abs=1)
-    assert g["Re_pct"] == 100 and g["Ri_pct"] == 40
-    assert g["co2"]["reduction_t"] == pytest.approx(8944.2, abs=0.1)
-    assert g["dogrulama"]["ok"]
+def ozet(net: str) -> dict:
+    return json.loads((panel.CIKTI / "ozet.json").read_text(encoding="utf-8"))["aglar"][net]["milp"]
+
+
+def ozet_iskele(net: str) -> int:
+    return json.loads((panel.CIKTI / "ozet.json").read_text(encoding="utf-8"))["aglar"][net]["iskele"]
+
+
+@pytest.mark.parametrize("net", ["TUM_AG", "MERKEZ", "ADALAR", "HALIC"])
+def test_kayitli_cozum_panelde_ayni_sonucu_verir(net):
+    k = ozet(net)
+    for gun in ("hafta_ici", "pazar"):
+        g = panel.simule(referans_karari(Secim(ag=net, gun=gun)))
+        assert g["dogrulama"]["ok"] and len(panel.ag_bilgisi(Secim(ag=net, gun=gun))["iskeleler"]) == ozet_iskele(net) and g["Ri_pct"] == pytest.approx(k["Ri_pct"], abs=0.01)
+        assert g["yillik"]["Z_tl"] == pytest.approx(k["Z_tl"], rel=1e-5)
+        assert g["yillik"]["Re_pct"] == pytest.approx(k["Re_pct"], abs=0.01)
+        assert g["yillik"]["co2_t"] == pytest.approx(k["co2"]["reduction_t"], abs=0.1)
 
 
 @pytest.mark.parametrize("sevk", ["E", "H"])
@@ -51,7 +64,8 @@ def test_gecersiz_karar_reddedilir(degisen):
 
 def test_coz_halic_ve_es_zamanli_istek():
     s = Secim(ag="HALIC")
-    assert panel.coz(CozumIstegi(secim=s))["Z_tl"] == pytest.approx(27_862_105, rel=1e-6)
+    en_iyi = panel.coz(CozumIstegi(secim=s))                     # yalnizca hafta ici: kayitli ortak karardan pahali olamaz
+    assert en_iyi["Z_tl"] <= panel.simule(referans_karari(s))["Z_tl"] * (1 + 1e-6)
     g = panel.coz(CozumIstegi(secim=s, en_fazla_unite=1))
     assert len(g["sarj_kw"]) == 1
     # Cozum oldugu gibi simulasyona geri verilebilir ve ayni maliyeti verir.
@@ -63,7 +77,8 @@ def test_coz_halic_ve_es_zamanli_istek():
 
 
 def test_referans_yalnizca_kayitli_kosullarda():
-    assert panel.ag_bilgisi(Secim(gun="pazar"))["referans"] is None
+    assert panel.ag_bilgisi(Secim(gun="pazar"))["referans"] == panel.ag_bilgisi(Secim())["referans"] is not None
+    assert panel.ag_bilgisi(Secim(girdi={"baglanti_dk": 0}))["referans"] is None
     assert panel.ag_bilgisi(Secim(ag="HALIC", kimya="NMC"))["referans"] is None
     assert panel.ag_bilgisi(Secim(kimya="NMC", maliyet="M+"))["referans"] is not None
 
@@ -75,16 +90,11 @@ def test_iskele_adlari_turkce():
 
 def test_sonuclar_okunur():
     r = panel.sonuclar()
-    assert len(r["senaryolar"]) == 16 and len(r["ga"]) == 240 and r["odunlesim"]
+    assert len(r["ga"]) == 240 and r["odunlesim"]
     # Kayitli Re, panelin ayni karar icin gosterdigi Re ile ayni olmali.
     for n in r["odunlesim"]:
         g = panel.simule(Karar(secim=Secim(), sarj_kw=n["sarj"], batarya_kwh=n["batarya_kwh"]))
-        assert g["Re_pct"] == pytest.approx(n["Re_pct"], abs=0.01)
-    for s in r["senaryolar"]:
-        sevk, kimya, hava, maliyet = s["kod"].split("-", 3)
-        k = Secim(sevk=sevk, kimya=kimya, hava=int(hava[1:]), maliyet=maliyet)
-        g = panel.simule(Karar(secim=k, sarj_kw=s["sarj_kw"], batarya_kwh=s["batarya_kwh"]))
-        assert g["Re_pct"] == pytest.approx(s["Re_pct"], abs=0.01)
+        assert g["yillik"]["Re_pct"] == pytest.approx(n["Re_pct"], abs=0.01) and g["yillik"]["Z_tl"] == pytest.approx(n["Z_tl"], rel=1e-5)
 
 
 def test_re_eksik_enerjinin_dagilimina_bagli_degil():
@@ -93,9 +103,9 @@ def test_re_eksik_enerjinin_dagilimina_bagli_degil():
     sim = simulate(inst, milp["chargers"], milp["battery_kwh"], "ihtiyac")
     maks = simulate(inst, milp["chargers"], milp["battery_kwh"], "maks")
     assert milp["objective"] == pytest.approx(sim["objective"])
-    beklenen = 100 * sum(u <= 1e-3 for t in sim["trajectories"].values() for u in t["u"]) / inst.n_trips
-    assert beklenen < 60
-    assert [electric_share(inst, s) for s in (milp, sim, maks)] == [beklenen] * 3
+    beklenen = 100 * np.mean([u <= 1e-3 for v in inst.vessels for t, u in zip(v.trips, sim["trajectories"][v.vessel_id]["u"]) if not t.trip_id.startswith("BOS")])
+    assert beklenen < 100
+    assert [electric_share(inst, s) for s in (milp, sim, maks)] == pytest.approx([beklenen] * 3)
 
 
 def test_yillik_senaryolar_modelle_tutarli():

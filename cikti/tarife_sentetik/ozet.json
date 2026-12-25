@@ -1,6 +1,6 @@
 {
   "senaryo": "E-LFP-H10-M0",
-  "gun": "hafta_ici",
+  "gun": "hafta_ici+cumartesi+pazar",
   "ga_calistirma": 30,
   "aglar": {
     "HALIC": {
@@ -14,49 +14,52 @@
       "gemi_sinif": {
         "orta": 6
       },
-      "bacak": 380,
-      "bos_seyir": 0,
+      "bacak": 1099,
+      "bos_seyir": 1,
       "milp": {
         "durum": "Optimal",
-        "Z_tl": 27862105,
-        "sure_s": 0.76,
-        "degisken": 1193,
-        "kisit": 1924,
+        "kanit_farki_pct": 0.0,
+        "Z_tl": 43606611,
+        "sure_s": 13.37,
+        "degisken": 3362,
+        "kisit": 6612,
         "dogrulama": true,
         "sarj": {
+          "BESIKTAS": 500,
           "EYUPSULTAN": 1000,
-          "KADIKOY": 1000
+          "KADIKOY": 500
         },
         "batarya_kwh": {
           "orta": 1000
         },
         "Re_pct": 100.0,
-        "Ri_pct": 16.67,
+        "gemi_hareketi_pct": 100.0,
+        "Ri_pct": 25.0,
         "co2": {
-          "diesel_ref_t": 2965.4,
-          "electric_t": 2398.3,
-          "reduction_t": 567.1,
-          "grid_mwh_per_year": 5059.7
+          "diesel_ref_t": 2257.4,
+          "electric_t": 1815.3,
+          "reduction_t": 442.1,
+          "grid_mwh_per_year": 3929.2
         }
       },
       "ga_maks": {
-        "Z_en_iyi": 29641045,
-        "Z_ort": 30104360,
-        "Z_std": 1183255,
-        "fark_en_iyi_pct": 6.385,
-        "fark_ort_pct": 8.048,
-        "fark_en_kotu_pct": 19.559,
-        "sure_ort_s": 2.05,
+        "Z_en_iyi": 43606611,
+        "Z_ort": 43606611,
+        "Z_std": 0,
+        "fark_en_iyi_pct": -0.0,
+        "fark_ort_pct": -0.0,
+        "fark_en_kotu_pct": -0.0,
+        "sure_ort_s": 48.39,
         "tum_cozumler_dogrulandi": true
       },
       "ga_ihtiyac": {
-        "Z_en_iyi": 27862105,
-        "Z_ort": 27862105,
+        "Z_en_iyi": 43606611,
+        "Z_ort": 43606611,
         "Z_std": 0,
         "fark_en_iyi_pct": 0.0,
         "fark_ort_pct": 0.0,
         "fark_en_kotu_pct": 0.0,
-        "sure_ort_s": 2.04,
+        "sure_ort_s": 45.76,
         "tum_cozumler_dogrulandi": true
       }
     },
@@ -74,54 +77,57 @@
         "buyuk": 13,
         "kucuk": 1
       },
-      "bacak": 312,
-      "bos_seyir": 0,
+      "bacak": 923,
+      "bos_seyir": 1,
       "milp": {
         "durum": "Optimal",
-        "Z_tl": 140092539,
-        "sure_s": 1.82,
-        "degisken": 1005,
-        "kisit": 1597,
+        "kanit_farki_pct": 0.0,
+        "Z_tl": 186634309,
+        "sure_s": 36.55,
+        "degisken": 2865,
+        "kisit": 5561,
         "dogrulama": true,
         "sarj": {
-          "BESIKTAS": 500,
+          "BESIKTAS": 1000,
           "BOSTANCI": 2000,
           "BUYUKADA": 2000,
           "HEYBELIADA": 500,
-          "KABATAS": 1000,
-          "KINALIADA": 1000
+          "KABATAS": 2000,
+          "KINALIADA": 1000,
+          "MALTEPE": 500
         },
         "batarya_kwh": {
-          "buyuk": 2500,
+          "buyuk": 1500,
           "kucuk": 250
         },
-        "Re_pct": 100.0,
-        "Ri_pct": 54.55,
+        "Re_pct": 99.03,
+        "gemi_hareketi_pct": 97.57,
+        "Ri_pct": 63.64,
         "co2": {
-          "diesel_ref_t": 15200.4,
-          "electric_t": 12329.8,
-          "reduction_t": 2870.6,
-          "grid_mwh_per_year": 26012.3
+          "diesel_ref_t": 10600.4,
+          "electric_t": 8429.5,
+          "reduction_t": 2170.9,
+          "grid_mwh_per_year": 18224.7
         }
       },
       "ga_maks": {
-        "Z_en_iyi": 154622224,
-        "Z_ort": 154923532,
-        "Z_std": 440025,
-        "fark_en_iyi_pct": 10.371,
-        "fark_ort_pct": 10.587,
-        "fark_en_kotu_pct": 11.224,
-        "sure_ort_s": 1.36,
+        "Z_en_iyi": 186634309,
+        "Z_ort": 187712884,
+        "Z_std": 200286,
+        "fark_en_iyi_pct": -0.0,
+        "fark_ort_pct": 0.578,
+        "fark_en_kotu_pct": 0.598,
+        "sure_ort_s": 26.76,
         "tum_cozumler_dogrulandi": true
       },
       "ga_ihtiyac": {
-        "Z_en_iyi": 140092539,
-        "Z_ort": 140283311,
-        "Z_std": 715992,
-        "fark_en_iyi_pct": -0.0,
-        "fark_ort_pct": 0.136,
-        "fark_en_kotu_pct": 2.8,
-        "sure_ort_s": 1.46,
+        "Z_en_iyi": 187750077,
+        "Z_ort": 187750077,
+        "Z_std": 0,
+        "fark_en_iyi_pct": 0.598,
+        "fark_ort_pct": 0.598,
+        "fark_en_kotu_pct": 0.598,
+        "sure_ort_s": 26.19,
         "tum_cozumler_dogrulandi": true
       }
     },
@@ -137,50 +143,53 @@
       "gemi_sinif": {
         "buyuk": 13
       },
-      "bacak": 393,
-      "bos_seyir": 4,
+      "bacak": 1130,
+      "bos_seyir": 8,
       "milp": {
         "durum": "Optimal",
-        "Z_tl": 99214154,
-        "sure_s": 3.95,
-        "degisken": 1221,
-        "kisit": 1987,
+        "kanit_farki_pct": -0.0,
+        "Z_tl": 116668206,
+        "sure_s": 22.29,
+        "degisken": 3458,
+        "kisit": 6789,
         "dogrulama": true,
         "sarj": {
+          "BESIKTAS": 500,
           "KABATAS": 500,
-          "KADIKOY": 2000,
+          "KADIKOY": 1000,
           "USKUDAR": 1000
         },
         "batarya_kwh": {
-          "buyuk": 1500
+          "buyuk": 1000
         },
         "Re_pct": 100.0,
-        "Ri_pct": 50.0,
+        "gemi_hareketi_pct": 100.0,
+        "Ri_pct": 66.67,
         "co2": {
-          "diesel_ref_t": 11670.5,
-          "electric_t": 9383.9,
-          "reduction_t": 2286.6,
-          "grid_mwh_per_year": 19797.2
+          "diesel_ref_t": 8658.8,
+          "electric_t": 6779.1,
+          "reduction_t": 1879.7,
+          "grid_mwh_per_year": 14673.4
         }
       },
       "ga_maks": {
-        "Z_en_iyi": 113322903,
-        "Z_ort": 113322903,
+        "Z_en_iyi": 116668206,
+        "Z_ort": 116668206,
         "Z_std": 0,
-        "fark_en_iyi_pct": 14.22,
-        "fark_ort_pct": 14.22,
-        "fark_en_kotu_pct": 14.22,
-        "sure_ort_s": 1.12,
+        "fark_en_iyi_pct": -0.0,
+        "fark_ort_pct": -0.0,
+        "fark_en_kotu_pct": -0.0,
+        "sure_ort_s": 17.36,
         "tum_cozumler_dogrulandi": true
       },
       "ga_ihtiyac": {
-        "Z_en_iyi": 99214154,
-        "Z_ort": 99296786,
-        "Z_std": 184770,
+        "Z_en_iyi": 116668206,
+        "Z_ort": 116668206,
+        "Z_std": 0,
         "fark_en_iyi_pct": -0.0,
-        "fark_ort_pct": 0.083,
-        "fark_en_kotu_pct": 0.5,
-        "sure_ort_s": 1.2,
+        "fark_ort_pct": -0.0,
+        "fark_en_kotu_pct": -0.0,
+        "sure_ort_s": 18.97,
         "tum_cozumler_dogrulandi": true
       }
     },
@@ -193,65 +202,69 @@
         "kucuk": 13,
         "orta": 14
       },
-      "bacak": 1917,
-      "bos_seyir": 18,
+      "bacak": 5364,
+      "bos_seyir": 51,
       "milp": {
         "durum": "Optimal",
-        "Z_tl": 449070741,
-        "sure_s": 26.44,
-        "degisken": 5973,
-        "kisit": 9712,
+        "kanit_farki_pct": 0.006,
+        "Z_tl": 776746227,
+        "sure_s": 68.29,
+        "degisken": 16424,
+        "kisit": 32242,
         "dogrulama": true,
         "sarj": {
-          "ANADOLUKAVAGI": 500,
+          "ANADOLUKAVAGI": 1000,
           "ASIYAN": 500,
           "BESIKTAS": 1000,
-          "BEYKOZ": 1000,
-          "BOSTANCI": 2000,
-          "BUYUKADA": 1000,
-          "EMINONU": 500,
+          "BEYKOZ": 2000,
+          "BOSTANCI": 1000,
+          "BUYUKADA": 2000,
+          "CENGELKOY": 500,
+          "EMINONU": 2000,
           "EYUPSULTAN": 500,
           "HEYBELIADA": 500,
           "ISTINYE": 500,
           "KABATAS": 1000,
-          "KADIKOY": 500,
+          "KADIKOY": 1000,
+          "KINALIADA": 500,
           "MALTEPE": 1000,
-          "RUMELIKAVAGI": 1000,
-          "SARIYER": 500,
-          "USKUDAR": 2000
+          "RUMELIKAVAGI": 2000,
+          "SARIYER": 2000,
+          "USKUDAR": 1000
         },
         "batarya_kwh": {
-          "buyuk": 2500,
+          "buyuk": 2000,
           "kucuk": 750,
-          "orta": 1500
+          "orta": 1250
         },
-        "Re_pct": 100.0,
-        "Ri_pct": 40.0,
+        "Re_pct": 99.87,
+        "gemi_hareketi_pct": 99.9,
+        "Ri_pct": 45.0,
         "co2": {
-          "diesel_ref_t": 46864.3,
-          "electric_t": 37920.1,
-          "reduction_t": 8944.2,
-          "grid_mwh_per_year": 80000.2
+          "diesel_ref_t": 34974.6,
+          "electric_t": 27745.3,
+          "reduction_t": 7229.3,
+          "grid_mwh_per_year": 59976.6
         }
       },
       "ga_maks": {
-        "Z_en_iyi": 521253436,
-        "Z_ort": 539749356,
-        "Z_std": 17877054,
-        "fark_en_iyi_pct": 16.074,
-        "fark_ort_pct": 20.193,
-        "fark_en_kotu_pct": 28.063,
-        "sure_ort_s": 21.85,
+        "Z_en_iyi": 776746227,
+        "Z_ort": 787870389,
+        "Z_std": 18681325,
+        "fark_en_iyi_pct": -0.0,
+        "fark_ort_pct": 1.432,
+        "fark_en_kotu_pct": 11.974,
+        "sure_ort_s": 318.41,
         "tum_cozumler_dogrulandi": true
       },
       "ga_ihtiyac": {
-        "Z_en_iyi": 449070741,
-        "Z_ort": 454971372,
-        "Z_std": 6685536,
+        "Z_en_iyi": 776746227,
+        "Z_ort": 789287149,
+        "Z_std": 22989775,
         "fark_en_iyi_pct": -0.0,
-        "fark_ort_pct": 1.314,
-        "fark_en_kotu_pct": 4.077,
-        "sure_ort_s": 22.29,
+        "fark_ort_pct": 1.615,
+        "fark_en_kotu_pct": 12.221,
+        "sure_ort_s": 315.43,
         "tum_cozumler_dogrulandi": true
       }
     }
@@ -259,21 +272,24 @@
   "hipotez": {
     "aday_iskele": 40,
     "yuzde20_unite": 8,
-    "Re_pct_bu_sinirda": 98.33,
-    "Z_tl_bu_sinirda": 959119352,
-    "Z_tl_kisitsiz": 449070741,
+    "Re_pct_bu_sinirda": 99.3,
+    "gemi_hareketi_pct_bu_sinirda": 98.88,
+    "Z_tl_bu_sinirda": 1018015469,
+    "Z_tl_kisitsiz": 776746227,
     "hedef_Re_pct": 80.0,
     "sonuc": "destekleniyor",
-    "not": "Sentetik enerji ve maliyetlerle; gercek veriyle yeniden sinanacak."
+    "not": "Kestirilen enerji ve maliyetlerle; gercek veriyle yeniden sinanacak."
   },
   "odunlesim": [
     {
       "en_fazla_unite": 0,
       "kurulan": 0,
       "Ri_pct": 0.0,
-      "Re_pct": 59.21,
-      "Z_tl": 31564051020,
+      "Re_pct": 64.71,
+      "gemi_hareketi_pct": 59.76,
+      "Z_tl": 19772631143,
       "durum": "Optimal",
+      "kanit_farki_pct": -0.0,
       "batarya_kwh": {
         "buyuk": 3000,
         "kucuk": 750,
@@ -285,9 +301,11 @@
       "en_fazla_unite": 2,
       "kurulan": 2,
       "Ri_pct": 5.0,
-      "Re_pct": 78.25,
-      "Z_tl": 11204309362,
+      "Re_pct": 81.68,
+      "gemi_hareketi_pct": 78.95,
+      "Z_tl": 7332803007,
       "durum": "Optimal",
+      "kanit_farki_pct": -0.0,
       "batarya_kwh": {
         "buyuk": 3000,
         "kucuk": 750,
@@ -302,18 +320,20 @@
       "en_fazla_unite": 4,
       "kurulan": 4,
       "Ri_pct": 10.0,
-      "Re_pct": 90.92,
-      "Z_tl": 5623437909,
+      "Re_pct": 92.9,
+      "gemi_hareketi_pct": 89.47,
+      "Z_tl": 4010417120,
       "durum": "Optimal",
+      "kanit_farki_pct": 0.0,
       "batarya_kwh": {
         "buyuk": 3000,
         "kucuk": 750,
         "orta": 1500
       },
       "sarj": {
-        "BUYUKADA": 2000,
         "EMINONU": 2000,
         "KABATAS": 2000,
+        "KADIKOY": 2000,
         "USKUDAR": 2000
       }
     },
@@ -321,20 +341,22 @@
       "en_fazla_unite": 6,
       "kurulan": 6,
       "Ri_pct": 15.0,
-      "Re_pct": 94.99,
-      "Z_tl": 2472739487,
+      "Re_pct": 97.13,
+      "gemi_hareketi_pct": 97.28,
+      "Z_tl": 1896038320,
       "durum": "Optimal",
+      "kanit_farki_pct": 0.006,
       "batarya_kwh": {
         "buyuk": 3000,
         "kucuk": 750,
         "orta": 1500
       },
       "sarj": {
-        "BOSTANCI": 2000,
-        "BUYUKADA": 2000,
         "EMINONU": 2000,
         "KABATAS": 2000,
-        "SARIYER": 1000,
+        "KADIKOY": 2000,
+        "MALTEPE": 2000,
+        "SARIYER": 2000,
         "USKUDAR": 2000
       }
     },
@@ -342,22 +364,24 @@
       "en_fazla_unite": 8,
       "kurulan": 8,
       "Ri_pct": 20.0,
-      "Re_pct": 98.33,
-      "Z_tl": 959119352,
+      "Re_pct": 99.3,
+      "gemi_hareketi_pct": 98.88,
+      "Z_tl": 1018015469,
       "durum": "Optimal",
+      "kanit_farki_pct": 0.005,
       "batarya_kwh": {
         "buyuk": 3000,
         "kucuk": 750,
         "orta": 1500
       },
       "sarj": {
-        "BOSTANCI": 1000,
-        "BUYUKADA": 2000,
+        "ANADOLUKAVAGI": 1000,
+        "BOSTANCI": 500,
         "EMINONU": 2000,
-        "EYUPSULTAN": 2000,
-        "HEYBELIADA": 2000,
         "KABATAS": 2000,
-        "SARIYER": 1000,
+        "KADIKOY": 2000,
+        "MALTEPE": 2000,
+        "SARIYER": 2000,
         "USKUDAR": 2000
       }
     },
@@ -365,24 +389,26 @@
       "en_fazla_unite": 10,
       "kurulan": 10,
       "Ri_pct": 25.0,
-      "Re_pct": 99.43,
-      "Z_tl": 592603156,
+      "Re_pct": 99.24,
+      "gemi_hareketi_pct": 98.83,
+      "Z_tl": 893512284,
       "durum": "Optimal",
+      "kanit_farki_pct": 0.0,
       "batarya_kwh": {
-        "buyuk": 3000,
+        "buyuk": 2000,
         "kucuk": 750,
         "orta": 1500
       },
       "sarj": {
         "ANADOLUKAVAGI": 1000,
-        "BEYKOZ": 1000,
         "BOSTANCI": 2000,
-        "BUYUKADA": 1000,
+        "BUYUKADA": 2000,
         "EMINONU": 2000,
-        "EYUPSULTAN": 2000,
-        "ISTINYE": 500,
         "KABATAS": 2000,
+        "KADIKOY": 2000,
         "MALTEPE": 2000,
+        "RUMELIKAVAGI": 2000,
+        "SARIYER": 2000,
         "USKUDAR": 2000
       }
     },
@@ -390,55 +416,59 @@
       "en_fazla_unite": 12,
       "kurulan": 12,
       "Ri_pct": 30.0,
-      "Re_pct": 100.0,
-      "Z_tl": 465581267,
+      "Re_pct": 99.82,
+      "gemi_hareketi_pct": 99.74,
+      "Z_tl": 801012763,
       "durum": "Optimal",
+      "kanit_farki_pct": 0.0,
       "batarya_kwh": {
-        "buyuk": 3000,
+        "buyuk": 2000,
         "kucuk": 750,
         "orta": 1500
       },
       "sarj": {
         "ANADOLUKAVAGI": 1000,
         "ASIYAN": 500,
-        "BEYKOZ": 2000,
         "BOSTANCI": 2000,
-        "BUYUKADA": 500,
+        "BUYUKADA": 2000,
         "EMINONU": 2000,
-        "EYUPSULTAN": 500,
         "ISTINYE": 500,
         "KABATAS": 2000,
-        "KADIKOY": 500,
+        "KADIKOY": 2000,
         "MALTEPE": 2000,
-        "USKUDAR": 1000
+        "RUMELIKAVAGI": 2000,
+        "SARIYER": 2000,
+        "USKUDAR": 2000
       }
     },
     {
       "en_fazla_unite": 14,
       "kurulan": 14,
       "Ri_pct": 35.0,
-      "Re_pct": 100.0,
-      "Z_tl": 449570741,
+      "Re_pct": 99.85,
+      "gemi_hareketi_pct": 99.85,
+      "Z_tl": 789968258,
       "durum": "Optimal",
+      "kanit_farki_pct": 0.01,
       "batarya_kwh": {
-        "buyuk": 2500,
+        "buyuk": 2000,
         "kucuk": 750,
         "orta": 1500
       },
       "sarj": {
         "ANADOLUKAVAGI": 1000,
         "ASIYAN": 500,
-        "BEYKOZ": 1000,
-        "BOSTANCI": 2000,
-        "BUYUKADA": 1000,
-        "EMINONU": 1000,
+        "BOSTANCI": 1000,
+        "BUYUKADA": 2000,
+        "EMINONU": 2000,
         "EYUPSULTAN": 500,
         "HEYBELIADA": 500,
-        "ISTINYE": 1000,
-        "KABATAS": 2000,
-        "KADIKOY": 500,
-        "KINALIADA": 1000,
-        "RUMELIKAVAGI": 1000,
+        "ISTINYE": 500,
+        "KABATAS": 1000,
+        "KADIKOY": 2000,
+        "MALTEPE": 2000,
+        "RUMELIKAVAGI": 2000,
+        "SARIYER": 2000,
         "USKUDAR": 2000
       }
     },
@@ -446,31 +476,68 @@
       "en_fazla_unite": 16,
       "kurulan": 16,
       "Ri_pct": 40.0,
-      "Re_pct": 100.0,
-      "Z_tl": 449070741,
+      "Re_pct": 99.87,
+      "gemi_hareketi_pct": 99.9,
+      "Z_tl": 780129503,
       "durum": "Optimal",
+      "kanit_farki_pct": 0.01,
       "batarya_kwh": {
-        "buyuk": 2500,
+        "buyuk": 2000,
         "kucuk": 750,
-        "orta": 1500
+        "orta": 1250
       },
       "sarj": {
-        "ANADOLUKAVAGI": 500,
+        "ANADOLUKAVAGI": 2000,
         "ASIYAN": 500,
-        "BESIKTAS": 1000,
-        "BEYKOZ": 1000,
-        "BOSTANCI": 2000,
-        "BUYUKADA": 1000,
-        "EMINONU": 500,
+        "BEYKOZ": 2000,
+        "BOSTANCI": 1000,
+        "BUYUKADA": 2000,
+        "CENGELKOY": 500,
+        "EMINONU": 2000,
         "EYUPSULTAN": 500,
         "HEYBELIADA": 500,
         "ISTINYE": 500,
         "KABATAS": 1000,
-        "KADIKOY": 500,
+        "KADIKOY": 2000,
+        "MALTEPE": 2000,
+        "RUMELIKAVAGI": 2000,
+        "SARIYER": 2000,
+        "USKUDAR": 1000
+      }
+    },
+    {
+      "en_fazla_unite": 18,
+      "kurulan": 18,
+      "Ri_pct": 45.0,
+      "Re_pct": 99.87,
+      "gemi_hareketi_pct": 99.9,
+      "Z_tl": 776746227,
+      "durum": "Optimal",
+      "kanit_farki_pct": 0.006,
+      "batarya_kwh": {
+        "buyuk": 2000,
+        "kucuk": 750,
+        "orta": 1250
+      },
+      "sarj": {
+        "ANADOLUKAVAGI": 1000,
+        "ASIYAN": 500,
+        "BESIKTAS": 1000,
+        "BEYKOZ": 2000,
+        "BOSTANCI": 1000,
+        "BUYUKADA": 2000,
+        "CENGELKOY": 500,
+        "EMINONU": 2000,
+        "EYUPSULTAN": 500,
+        "HEYBELIADA": 500,
+        "ISTINYE": 500,
+        "KABATAS": 1000,
+        "KADIKOY": 1000,
+        "KINALIADA": 500,
         "MALTEPE": 1000,
-        "RUMELIKAVAGI": 1000,
-        "SARIYER": 500,
-        "USKUDAR": 2000
+        "RUMELIKAVAGI": 2000,
+        "SARIYER": 2000,
+        "USKUDAR": 1000
       }
     }
   ]

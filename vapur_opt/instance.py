@@ -13,6 +13,7 @@ class Trip:
     wait_h: float         # d_vs: seferden sonraki bekleme suresi (saat)
     wait_pier: str        # i(v,s): bekleme iskelesi
     varis_dk: int | None = None   # varis dakikasi; yalnizca unite paylasiminda gerekir
+    otel_kwh: float = 0.0         # iskelede beklerken cekilen enerji; sarj varsa ayni anda karsilanir (oneri Ek 2'de yok)
 
     @property
     def bekleme(self) -> tuple[int, int]:

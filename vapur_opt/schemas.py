@@ -54,6 +54,12 @@ def is_berthed(lat: float, lon: float, sog_kn: float, pier_lat: float, pier_lon:
     return sog_kn < PIER_MATCH_MAX_SOG_KN and haversine_m(lat, lon, pier_lat, pier_lon) < PIER_MATCH_RADIUS_M
 
 
+def matched_pier(lat: float, lon: float, sog_kn: float, piers: list[dict]) -> str | None:
+    """Yanasilan iskele: esigi saglayan iskelelerin en yakini; yoksa None."""
+    aday = [(haversine_m(lat, lon, p["lat"], p["lon"]), p["pier_id"]) for p in piers if is_berthed(lat, lon, sog_kn, p["lat"], p["lon"])]
+    return min(aday)[1] if aday else None
+
+
 def has_gap(timestamps: pd.Series) -> bool:
     """Bir sefer icinde 5 dakikayi asan AIS boslugu var mi?"""
     ts = pd.to_datetime(timestamps).sort_values()

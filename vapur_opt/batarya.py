@@ -25,7 +25,7 @@ def _tek_gemi(inst: Instance, sarj: dict[str, int], v: Vessel, kwh: float) -> di
 
 def gereken_kwh(inst: Instance, sarj: dict[str, int], v: Vessel) -> float:
     """Geminin butun seferlerini bataryayla yapabildigi en kucuk kapasite (fiziksel ust sinir uygulanmaz)."""
-    alt, ust = 0.0, sum(t.energy_kwh for t in v.trips) / (inst.soc_max - inst.soc_min)   # ust: hic sarj yok
+    alt, ust = 0.0, sum(t.energy_kwh + t.otel_kwh for t in v.trips) / (inst.soc_max - inst.soc_min)   # ust: hic sarj yok
     while ust - alt > HASSASIYET_KWH:
         orta = (alt + ust) / 2
         if sum(_tek_gemi(inst, sarj, v, orta)["u"]) <= 1e-6:
@@ -47,6 +47,7 @@ def _bacak_hesabi(inst: Instance, v: Vessel, s: int) -> dict:
         "seyir_kw": c.p_ref_kw * (e["max_speed_kn"] / c.v_ref_kn) ** inst.notes["us"],
         "mekanik_kwh": float(e["mech_kwh"]), "otel_kw": c.hotel_kw, "otel_kwh": e["hotel_kwh"],
         "verim": DRIVETRAIN_EFF, "hava_payi": inst.notes["hava_payi"], "enerji_kwh": v.trips[s].energy_kwh,
+        "iskele_kwh": v.trips[s].otel_kwh,      # varistan sonra beklerken cekilen otel yuku
     }
 
 
@@ -63,7 +64,7 @@ def sinif_hesabi(inst: Instance, sarj: dict[str, int], k: str) -> dict:
         "gemiler": [{"id": g.vessel_id, "gereken_kwh": round(b, 1)} for b, g in gemiler],
         "gereken_kwh": B, "yeten_duzey": next((d for d in inst.levels_for(k) if d >= B - HASSASIYET_KWH), None),
         "ust_sinir_kwh": max(inst.levels_for(k)), "gemi": v.vessel_id,
-        "harcanan_kwh": sum(t.energy_kwh for t in v.trips[:kritik + 1]), "sarj_kwh": sum(tr["q"][:kritik]),
+        "harcanan_kwh": sum(t.energy_kwh for t in v.trips[:kritik + 1]) + sum(t.otel_kwh for t in v.trips[:kritik]), "sarj_kwh": sum(tr["q"][:kritik]),
         "kritik": _bacak_hesabi(inst, v, kritik), "ornek_bacak": _bacak_hesabi(inst, v, en_agir),
     }
 

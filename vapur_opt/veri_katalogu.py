@@ -93,7 +93,7 @@ def _gemiler() -> pd.DataFrame:
             "hatlar": ", ".join(sorted({x["line_id"] for x in lg} - {"BOS"})),
             "ilk": _saat(lg[0]["dep_min"]), "son": _saat(lg[-1]["arr_min"]), "bacak": len(lg),
             "bos": sum(x["line_id"] == "BOS" for x in lg), "mil": sum(x["distance_nm"] for x in lg),
-            "seyir_saat": sum(x["arr_min"] - x["dep_min"] for x in lg) / 60, "kwh": sum(t.energy_kwh for t in v.trips),
+            "seyir_saat": sum(x["arr_min"] - x["dep_min"] for x in lg) / 60, "kwh": sum(t.energy_kwh + t.otel_kwh for t in v.trips),
             "batarya": batarya[v.vessel_class]})
     return pd.DataFrame(satir).sort_values("gemi", ignore_index=True)
 
@@ -152,25 +152,26 @@ def _bos() -> pd.DataFrame:
 def _parametreler() -> pd.DataFrame:
     def s(x: float) -> str:
         return f"{x:,.3f}".rstrip("0").rstrip(".").replace(",", " ").replace(".", ",").replace(" ", ".")
-    r = [("Şarj", f"{s(p)} kW ünite, yıllık maliyet", s(c), "TL/yıl", "Sentetik", "Yer tutucu: kurulum ve şebeke bağlantısı, yıllıklandırılmış")
+    r = [("Şarj", f"{s(p)} kW ünite, yıllık maliyet", s(c), "TL/yıl", "Sentetik", f"Yatırım {senaryo.CHARGER_USD_KW:g} $/kW, {senaryo.CHARGER_OMUR} yıl ömür; Norled 2025 ihalesi ve şebeke payı varsayımı")
          for p, c in zip(senaryo.CHARGER_KW, senaryo.CHARGER_COST_TL_YR)]
-    r.append(("Şarj", "Şarj verimi", s(_model().eta_c), "oran", "Sentetik", "Varsayım"))
+    r.append(("Şarj", "Şarj verimi", s(_model().eta_c), "oran", "Sentetik", "Ellen feribotunda ölçülen değer (şebekeden 1739, bataryaya 1600 kWh)"))
     for ad, k in senaryo.KIMYA.items():
-        r += [("Batarya, " + ad, "Birim maliyet", s(k["battery_cost"]), "TL/kWh-yıl", "Sentetik", "Yer tutucu, yıllıklandırılmış"),
-              ("Batarya, " + ad, "En yüksek şarj oranı", s(k["c_max"]), "1/saat", "Sentetik", "Varsayım"),
-              ("Batarya, " + ad, "Kullanılabilir doluluk", f"%{100 * k['soc_min']:g}–{100 * k['soc_max']:g}", "", "Sentetik", "Varsayım")]
-    r += [("Enerji fiyatı", "Elektrik", s(senaryo.ELEC_PRICE_TL_KWH), "TL/kWh", "Sentetik", "Yer tutucu; EPİAŞ verisiyle güncellenecek"),
-          ("Enerji fiyatı", "Deniz motorini", s(senaryo.DIESEL_PRICE_TL_L), "TL/L", "Sentetik", "Yer tutucu"),
+        r += [("Batarya, " + ad, "Birim maliyet", s(senaryo.BATTERY_COST_TL_KWH_YR[ad]), "TL/kWh-yıl", "Sentetik", f"Yatırım {k['usd_kwh']:g} $/kWh, {senaryo.BATARYA_OMUR} yıl ömür; Casco Bay Lines fizibilite çalışması, 2025"),
+              ("Batarya, " + ad, "En yüksek şarj oranı", s(k["c_max"]), "1/saat", "Sentetik", "Varsayım; duyarlılığı Doğruluk sayfasında"),
+              ("Batarya, " + ad, "Kullanılabilir doluluk", f"%{100 * k['soc_min']:g}–{100 * k['soc_max']:g}", "", "Sentetik", "Öneri Bölüm 2.4")]
+    r += [("Enerji fiyatı", "Elektrik", s(senaryo.ELEC_PRICE_TL_KWH), "TL/kWh", "Sentetik", "Orta gerilim sanayi tarifesi, Nisan 2026"),
+          ("Enerji fiyatı", "Deniz motorini", s(senaryo.DIESEL_PRICE_TL_L), "TL/L", "Sentetik", "Pompa fiyatından ÖTV ve KDV düşülerek hesaplandı, Aralık 2026"),
           ("Enerji fiyatı", "Hibritte karşılanamayan enerji (dizel)", s(senaryo.diesel_cost_per_battery_kwh()), "TL/kWh", "Sentetik", "Motorin fiyatından hesaplanır"),
           ("Enerji fiyatı", "Tam elektriklide karşılanamayan enerji cezası", s(senaryo.PENALTY_TL_KWH), "TL/kWh", "Sentetik", "Model cezası; duyarlılığı Doğruluk sayfasında"),
-          ("İşletme", "Yıllık işletme günü", s(senaryo.DAYS), "gün", "Sentetik", "Varsayım: her gün hafta içi tarifesi"),
+          ("İşletme", "Yıllık işletme günü", s(senaryo.DAYS), "gün", "Sentetik", "251 hafta içi, 52 cumartesi, 62 pazar ve tatil; bütün yıl kış tarifesi"),
           ("İşletme", "İki sefer arası en kısa bekleme", s(ag.Girdi().donus_dk), "dk", "Sentetik", "Gemi-sefer zinciri varsayımı"),
+          ("İşletme", "Şarja bağlanma ve ayrılma süresi", s(ag.Girdi().baglanti_dk), "dk", "Sentetik", "Varsayım; her beklemeden düşülür"),
           ("İşletme", "En uzun boş seyir", s(ag.Girdi().bos_seyir_nm), "deniz mili", "Sentetik", "Gemi-sefer zinciri varsayımı"),
           ("Enerji modeli", "Hız üssü n", s(ag.Girdi().us), "", "Sentetik", "Öneri Bölüm 2.3 başlangıç değeri"),
           ("Enerji modeli", "Sevk zinciri verimi", s(senaryo.DRIVETRAIN_EFF), "oran", "Sentetik", "Varsayım"),
           ("Enerji modeli", "Dizel motor verimi", s(senaryo.DIESEL_ENGINE_EFF), "oran", "Sentetik", "Varsayım"),
-          ("Emisyon", "Şebeke, dağıtım hattı (2022)", s(energy.GRID_EF_DAGITIM_2022), "kg CO₂/kWh", "Gerçek", "Enerji ve Tabii Kaynaklar Bakanlığı bilgi formu [13]"),
-          ("Emisyon", "Şebeke, iletim hattı (2022)", s(energy.GRID_EF_ILETIM_2022), "kg CO₂/kWh", "Gerçek", "Enerji ve Tabii Kaynaklar Bakanlığı bilgi formu [13]"),
+          ("Emisyon", "Şebeke, dağıtım hattı (2024)", s(energy.GRID_EF_DAGITIM), "kg CO₂/kWh", "Gerçek", "Enerji ve Tabii Kaynaklar Bakanlığı bilgi formu [13]"),
+          ("Emisyon", "Şebeke, iletim hattı (2024)", s(energy.GRID_EF_ILETIM), "kg CO₂/kWh", "Gerçek", "Enerji ve Tabii Kaynaklar Bakanlığı bilgi formu [13]"),
           ("Emisyon", "Dizel", s(energy.DIESEL_CO2_T_PER_T), "t CO₂/t yakıt", "Gerçek", "IMO MEPC.364(79) [16]"),
           ("Emisyon", "Dizel alt ısıl değeri", s(energy.DIESEL_LHV_KJ_PER_KG), "kJ/kg", "Gerçek", "IMO MEPC.364(79) [16]")]
     return pd.DataFrame(r, columns=["grup", "ad", "deger", "birim", "durum", "kaynak"])
@@ -178,7 +179,7 @@ def _parametreler() -> pd.DataFrame:
 
 def _ais_sinama() -> pd.DataFrame:
     d = _oku("ais_dogrulama_sentetik.csv")
-    return d.assign(vessel_class=d.vessel_class.map(SINIF_AD), **{c: _evet(d[c]) for c in ("gap_over_5min", "dep_berth_matched", "duration_suspicious")})
+    return d.assign(vessel_class=d.vessel_class.map(SINIF_AD), **{c: _evet(d[c]) for c in ("gap_over_5min", "dep_berth_matched", "arr_berth_matched", "duration_suspicious")})
 
 
 def _hucreler() -> pd.DataFrame:
@@ -215,13 +216,13 @@ SETLER: dict[str, VeriSeti] = {v.kimlik: v for v in (
               S("bacak", "Bacak", 0), S("bos", "Boş seyir", 0), S("mil", "Yol, deniz mili/gün", 1), S("seyir_saat", "Seyir, saat/gün", 1),
               S("kwh", "Enerji, kWh/gün", 0), S("batarya", "Batarya, kWh", 0)), _gemiler),
     VeriSeti("siniflar", "Gemi sınıfları", SENTETIK,
-             "Üç gemi sınıfının teknik özellikleri. İBB'den gemi verisi gelmediği için literatür mertebesinde yer tutucu değerlerdir.",
+             "Üç gemi sınıfının teknik özellikleri. Büyük ve orta sınıfın gücü, Şehir Hatları'nın yayımladığı makine gücünün %85'ine ayarlandı; küçük sınıf ve otel yükü varsayımdır.",
              "vapur_opt/sentetik.py ve vapur_opt/senaryo.py",
              (S("sinif", "Sınıf"), S("gemi", "Gemi sayısı", 0), S("yolcu", "Yolcu", 0), S("p_ref", "Referans güç, kW", 0), S("v_ref", "Referans hız, kn", 0),
               S("v_max", "En yüksek hız, kn", 0), S("p_max", "En yüksek hızda güç, kW", 0), S("otel", "Otel yükü, kW", 0), S("ivme", "İvme, m/s²", 2),
               S("batarya_ust", "Batarya üst sınırı, kWh", 0), S("duzeyler", "Batarya düzeyleri, kWh")), _siniflar),
     VeriSeti("yayin", "Yayımlanan gemi bilgileri", GERCEK,
-             "Şehir Hatları sitesindeki gemi sayfaları. Modelde kullanılmaz, sentetik sınıfların makul olup olmadığını görmek içindir. "
+             "Şehir Hatları sitesindeki gemi sayfaları. Büyük ve orta sınıfın sevk gücü bu değerlere göre ayarlandı. "
              "Toplam güç, birimi yazılmamış değerler beygir sayılarak hesaplandı.",
              "sehirhatlari.istanbul/en/ships, erişim 23 Aralık 2026; data/ham/gemi_yayin_degerleri.csv",
              (S("gemi", "Gemi"), S("yapim_yili", "Yapım yılı"), S("boy_m", "Boy, m", 1), S("en_m", "En, m", 1), S("yolcu_yaz", "Yolcu, yaz", 0),
@@ -241,24 +242,24 @@ SETLER: dict[str, VeriSeti] = {v.kimlik: v for v in (
              "Şehir Hatları kış tarifesi 2026-2027 (PDF); data/islenmis/seferler.csv",
              (S("trip_id", "Bacak"), S("line_name", "Hat", kaynak=GERCEK), S("day_type", "Gün", kaynak=GERCEK), S("dep_pier_id", "Kalkış iskelesi", kaynak=GERCEK),
               S("arr_pier_id", "Varış iskelesi", kaynak=GERCEK), S("dep_time", "Kalkış", kaynak=GERCEK), S("arr_time", "Varış", kaynak=KARMA),
-              S("distance_nm", "Mesafe, deniz mili", 2, SENTETIK), S("vessel_class", "Gemi sınıfı", kaynak=SENTETIK),
+              S("distance_nm", "Mesafe, deniz mili", 2, KARMA), S("vessel_class", "Gemi sınıfı", kaynak=SENTETIK),
               S("arr_time_source", "Varış saatinin kaynağı")), _seferler),
-    VeriSeti("mesafeler", "İskeleler arası mesafe", SENTETIK, "Gerçek koordinatlar arasındaki kuş uçuşu uzaklık, 1,05–1,15 kıvrım katsayısıyla çarpıldı.",
-             "vapur_opt/iskele.py; data/islenmis/mesafe_matrisi_nm.csv", (S("a", "İskele"), S("b", "İskele"), S("nm", "Mesafe, deniz mili", 2)), _mesafeler),
+    VeriSeti("mesafeler", "İskeleler arası mesafe", KARMA, "İBB'nin yayımladığı deniz ulaşım hattı çizgisi boyunca ölçüldü. Ortak hattı olmayan çiftlerde kuş uçuşu uzaklık 1,05–1,15 kıvrım katsayısıyla çarpıldı.",
+             "İBB Açık Veri Portalı, Deniz Ulaşım Hatları Vektör Verisi; vapur_opt/iskele.py, data/islenmis/hat_mesafeleri.csv", (S("a", "İskele"), S("b", "İskele"), S("nm", "Mesafe, deniz mili", 2)), _mesafeler),
     VeriSeti("enerji", "Sefer enerjisi", SENTETIK, "Trapez hız profili ve P = P_ref (v/v_ref)³ ile hesaplandı. Kötü hava payı bu tabloda yoktur, senaryoda eklenir.",
              "vapur_opt/energy.py; data/islenmis/sefer_enerji.csv",
              (S("trip_id", "Bacak"), S("vessel_class", "Gemi sınıfı"), S("duration_min", "Süre, dk", 0), S("mean_speed_kn", "Ortalama hız, kn", 2),
               S("max_speed_kn", "Seyir hızı, kn", 2), S("mech_kwh", "Sevk, kWh", 1), S("hotel_kwh", "Otel yükü, kWh", 1), S("energy_kwh", "Bataryadan, kWh", 1),
-              S("speed_capped", "Hız sınırında")), _enerji),
+              S("speed_capped", "Hız sınırında"), S("delay_min", "Tarifeye gecikme, dk", 2)), _enerji),
     VeriSeti("zincir", "Gemi-sefer zincirleri", SENTETIK,
-             "Hangi gemi hangi seferi yapar. Bu dosyada hafta içi 70 gemi vardır; model zinciri yeniden kurup boş seyir süresini farklı kestirdiği için 69 gemi kullanır.",
+             "Hangi gemi hangi seferi yapar. Bekleme, tarifedeki süredir; model şarj için bundan bağlanma süresini düşer.",
              "vapur_opt/zincir.py; data/islenmis/sefer_zinciri.csv",
              (S("vessel_id", "Gemi"), S("vessel_class", "Sınıf"), S("day_type", "Gün"), S("seq", "Sıra", 0), S("trip_id", "Bacak"), S("wait_pier_id", "Bekleme iskelesi"),
               S("wait_min", "Bekleme, dk", 0), S("source", "Tür")), _zincir),
     VeriSeti("bos", "Boş seyirler", SENTETIK, "Bir sonraki seferine yetişmek için yolcusuz giden gemiler.", "vapur_opt/zincir.py; data/islenmis/bos_seyirler.csv",
              (S("trip_id", "Bacak"), S("day_type", "Gün"), S("vessel_class", "Sınıf"), S("dep_pier_id", "Kalkış iskelesi"), S("arr_pier_id", "Varış iskelesi"),
               S("dep_time", "Kalkış"), S("arr_time", "Varış"), S("distance_nm", "Mesafe, deniz mili", 2)), _bos),
-    VeriSeti("parametreler", "Maliyet ve katsayılar", KARMA, "Maliyetler ve batarya özellikleri yer tutucudur; yalnızca emisyon katsayıları resmî değerdir.",
+    VeriSeti("parametreler", "Maliyet ve katsayılar", KARMA, "Maliyetler yayımlanmış örneklerden ve varsayımlardan hesaplandı, teklif fiyatı değildir. Kaynakların ayrıntısı docs/SENTETIK_VERI.md dosyasındadır.",
              "vapur_opt/senaryo.py ve vapur_opt/energy.py",
              (S("grup", "Grup"), S("ad", "Parametre"), S("deger", "Değer"), S("birim", "Birim"), S("durum", "Gerçek / sentetik"), S("kaynak", "Kaynak")), _parametreler),
     VeriSeti("ais", "AIS kayıtları", SENTETIK, "AIS alıcısı kurulamadığı için üretilmiş kayıtlar. MMSI numaraları (990000xxx) gerçek gemilere ait değildir.",
@@ -268,12 +269,12 @@ SETLER: dict[str, VeriSeti] = {v.kimlik: v for v in (
     VeriSeti("ais-sinama", "AIS işleme sınaması", SENTETIK, "Üretilen 300 seferin süresi, AIS işleme koduyla geri ölçüldü. Enerji modelinin değil, kodun sınamasıdır.",
              "scripts/veri_hazirla.py; data/islenmis/ais_dogrulama_sentetik.csv",
              (S("trip_id", "Bacak"), S("vessel_class", "Sınıf"), S("planned_min", "Tarife, dk", 0), S("true_min", "Üretilen, dk", 2), S("measured_min", "Ölçülen, dk", 2),
-              S("outliers_removed", "Elenen aykırı mesaj", 0), S("gap_over_5min", "5 dk'yı aşan boşluk"), S("dep_berth_matched", "Kalkış iskelesi eşleşti"),
+              S("outliers_removed", "Elenen aykırı mesaj", 0), S("gap_over_5min", "5 dk'yı aşan boşluk"), S("dep_berth_matched", "Kalkış iskelesi eşleşti"), S("arr_berth_matched", "Varış iskelesi eşleşti"),
               S("duration_suspicious", "Süre şüpheli")), _ais_sinama),
     VeriSeti("sonuclar", "Model sonuçları", HESAP, "Kayıtlı MILP ve genetik algoritma çözümleri. Girdileri sentetik olduğu için İstanbul için öneri değildir.",
              "scripts/model_calistir.py; cikti/tarife_sentetik/sonuc_senaryo.csv",
              (S("network", "Ağ"), S("scenario_id", "Senaryo"), S("method", "Yöntem"), S("run_id", "Çalıştırma", 0), S("cost_tl", "Maliyet, milyon TL/yıl", 1),
-              S("gap_pct", "MILP'e fark, %", 2), S("electric_share_pct", "Elektrikli sefer, %", 2), S("n_chargers", "Ünite", 0), S("battery_kwh_by_class", "Batarya, kWh"),
+              S("gap_pct", "MILP'e fark, %", 2), S("electric_share_pct", "Elektrikli sefer, %", 2), S("sailing_share_pct", "Elektrikli gemi hareketi, %", 2), S("n_chargers", "Ünite", 0), S("battery_kwh_by_class", "Batarya, kWh"),
               S("co2_t", "CO₂ azaltımı, t/yıl", 0), S("runtime_s", "Süre, sn", 1), S("verified", "Kısıt denetimi geçti"), S("charging_piers", "Şarj iskeleleri, kW")), _sonuclar),
     VeriSeti("yanasma", "Yanaşma yerleri (ham)", GERCEK, "Kaynak dosyadaki 56 noktadan 54'ü; Kuruçeşme bağlama alanının iki noktası iskele olmadığı için okunmaz. Arabalı iskeleler modelde kullanılmaz.",
              "data/ham/sehir_hatlari_iskeleleri.kml", (S("name", "Ad"), S("group", "Grup"), S("lat", "Enlem", 6), S("lon", "Boylam", 6)), _kml),

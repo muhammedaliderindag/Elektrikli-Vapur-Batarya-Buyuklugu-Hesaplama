@@ -3,12 +3,19 @@
 Kural: Gemi gune dolu bataryayla (SoC_max) baslar. Her seferden sonra doluluk
 SoC_min altina dusecekse eksik kisim karsilanamayan enerji (u) sayilir. Sarj
 unitesi olan iskelede bekleme suresinin, sarj gucunun, sarj orani sinirinin ve
-SoC_max'in izin verdigi kadar sarj edilir.
+SoC_max'in izin verdigi kadar sarj edilir; iskeledeki otel yuku bu sirada cekilir.
 """
 from __future__ import annotations
 
-from .instance import Instance
+from .instance import Instance, Trip
 from .milp import solve_milp
+
+
+def _bekle(inst: Instance, B: float, sonra: float, t: Trip, q: float) -> tuple[float, float]:
+    """Varistan sonra (doluluk 'sonra') bekleme bitince (doluluk, karsilanamayan otel yuku)."""
+    E = sonra - t.otel_kwh + q
+    u = max(0.0, inst.soc_min * B - E)
+    return E + u, u
 
 
 def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, float],
@@ -28,7 +35,7 @@ def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, fl
         Bk = battery_kwh[v.vessel_class]
         E = inst.soc_max * Bk
         Es, qs, us = [E], [], []
-        remaining = [sum(t.energy_kwh for t in v.trips[s + 1:]) for s in range(len(v.trips))]
+        remaining = [sum(t.energy_kwh + t.otel_kwh for t in v.trips[s + 1:]) for s in range(len(v.trips))]
         for s, t in enumerate(v.trips):
             after = E - t.energy_kwh
             u = max(0.0, inst.soc_min * Bk - after)
@@ -39,11 +46,12 @@ def simulate(inst: Instance, chargers: dict[str, int], battery_kwh: dict[str, fl
                 q = min(
                     inst.eta_c * t.wait_h * inst.charger_kw[j],
                     inst.c_max * t.wait_h * Bk,
-                    max(0.0, inst.soc_max * Bk - after),
+                    max(0.0, inst.soc_max * Bk - after + t.otel_kwh),
                 )
                 if rule == "ihtiyac":
-                    q = min(q, max(0.0, remaining[s] + inst.soc_min * Bk - after))
-            E = after + q
+                    q = min(q, max(0.0, remaining[s] + inst.soc_min * Bk - after + t.otel_kwh))
+            E, ek = _bekle(inst, Bk, after, t, q)
+            u += ek
             Es.append(E); qs.append(q); us.append(u)
             elec_kwh += v.pay * q / inst.eta_c
             unmet_kwh += v.pay * u
@@ -76,8 +84,10 @@ def eksigi_yerlestir(inst: Instance, battery_kwh: dict[str, float], trajectories
         Es, us = [inst.soc_max * B], []
         for t, q in zip(v.trips, qs):
             sonra = Es[-1] - t.energy_kwh
-            us.append(max(0.0, inst.soc_min * B - sonra))
-            Es.append(sonra + us[-1] + q)
+            u = max(0.0, inst.soc_min * B - sonra)
+            son, ek = _bekle(inst, B, sonra + u, t, q)
+            us.append(u + ek)
+            Es.append(son)
         out[v.vessel_id] = {"E": Es, "q": qs, "u": us}
     return out
 

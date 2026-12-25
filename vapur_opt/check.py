@@ -35,11 +35,13 @@ def verify(inst: Instance, sol: dict) -> dict:
             errors.append(f"(7) {v.vessel_id}: gun basi doluluk {E[0]:.2f} != {inst.soc_max * Bk:.2f}")
         for s, t in enumerate(v.trips):
             after = E[s] - t.energy_kwh + u[s]
-            if abs(E[s + 1] - (after + q[s])) > TOL * max(1, Bk):
+            if abs(E[s + 1] - (after - t.otel_kwh + q[s])) > TOL * max(1, Bk):
                 errors.append(f"(1) {v.vessel_id}/{s}: enerji dengesi")
             if after < inst.soc_min * Bk - TOL * max(1, Bk):
                 errors.append(f"(2) {v.vessel_id}/{s}: alt sinir ihlali ({after:.2f})")
-            if after + q[s] > inst.soc_max * Bk + TOL * max(1, Bk):
+            if E[s + 1] < inst.soc_min * Bk - TOL * max(1, Bk):
+                errors.append(f"(2) {v.vessel_id}/{s}: bekleme sonunda alt sinir ihlali ({E[s + 1]:.2f})")
+            if after - t.otel_kwh + q[s] > inst.soc_max * Bk + TOL * max(1, Bk):
                 errors.append(f"(3) {v.vessel_id}/{s}: ust sinir ihlali")
             j = ch.get(t.wait_pier)
             pmax = inst.eta_c * t.wait_h * inst.charger_kw[j] if j is not None else 0.0

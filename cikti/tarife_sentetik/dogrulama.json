@@ -6,10 +6,13 @@
       "gemi": 13,
       "en_fazla_unite": null,
       "secenek": 36864,
-      "Z_milp": 99214153.97894748,
-      "Z_deneme": 99214153.97894737,
+      "Z_milp": 116668205.8141749,
+      "Z_deneme": 116668205.8141749,
+      "Z_cbc": 116668205.67487058,
       "durum": "Optimal",
-      "fark_pct": 1.0513432224505702e-13,
+      "durum_cbc": "Optimal",
+      "fark_cbc_pct": -1.194021318939537e-07,
+      "fark_pct": 0.0,
       "kisit_ok": true
     },
     {
@@ -18,10 +21,28 @@
       "gemi": 6,
       "en_fazla_unite": 3,
       "secenek": 39426,
-      "Z_milp": 27862105.13684209,
-      "Z_deneme": 27862105.13684213,
+      "Z_milp": 43606610.75313852,
+      "Z_deneme": 43606610.7531386,
+      "Z_cbc": 43606610.755432464,
       "durum": "Optimal",
-      "fark_pct": -1.4707500772759445e-13,
+      "durum_cbc": "Optimal",
+      "fark_cbc_pct": 5.260542654442779e-09,
+      "fark_pct": -1.8794486696094186e-13,
+      "kisit_ok": true
+    },
+    {
+      "ag": "ADALAR",
+      "iskele": 11,
+      "gemi": 14,
+      "en_fazla_unite": 3,
+      "secenek": 134568,
+      "Z_milp": 457953441.170868,
+      "Z_deneme": 457953441.17086875,
+      "Z_cbc": 457953441.2072185,
+      "durum": "Optimal",
+      "durum_cbc": "Optimal",
+      "fark_cbc_pct": 7.937607843807352e-09,
+      "fark_pct": -1.692006899432746e-13,
       "kisit_ok": true
     },
     {
@@ -32,7 +53,10 @@
       "secenek": 656100,
       "Z_milp": 19719832.894736838,
       "Z_deneme": 19719832.89473684,
+      "Z_cbc": 19719832.910873692,
       "durum": "Optimal",
+      "durum_cbc": "Optimal",
+      "fark_cbc_pct": 8.183058636016912e-08,
       "fark_pct": -1.8891084515509166e-14,
       "kisit_ok": true
     },
@@ -44,7 +68,10 @@
       "secenek": 656100,
       "Z_milp": 19921667.84210524,
       "Z_deneme": 19921667.842105262,
+      "Z_cbc": 19921667.84902106,
       "durum": "Optimal",
+      "durum_cbc": "Optimal",
+      "fark_cbc_pct": 3.471505977653668e-08,
       "fark_pct": -1.121981450947102e-13,
       "kisit_ok": true
     },
@@ -56,7 +83,10 @@
       "secenek": 656100,
       "Z_milp": 19950794.842105273,
       "Z_deneme": 19950794.842105284,
+      "Z_cbc": 19950794.854784213,
       "durum": "Optimal",
+      "durum_cbc": "Optimal",
+      "fark_cbc_pct": 6.355105122117699e-08,
       "fark_pct": -5.6017171164527003e-14,
       "kisit_ok": true
     },
@@ -68,7 +98,10 @@
       "secenek": 656100,
       "Z_milp": 19757074.421052627,
       "Z_deneme": 19757074.421052635,
+      "Z_cbc": 19757074.438342102,
       "durum": "Optimal",
+      "durum_cbc": "Optimal",
+      "fark_cbc_pct": 8.751029751697833e-08,
       "fark_pct": -3.7710950711329406e-14,
       "kisit_ok": true
     },
@@ -80,7 +113,10 @@
       "secenek": 656100,
       "Z_milp": 19074949.42105263,
       "Z_deneme": 19074949.421052653,
+      "Z_cbc": 19074949.4199,
       "durum": "Optimal",
+      "durum_cbc": "Optimal",
+      "fark_cbc_pct": -6.0426419485237026e-09,
       "fark_pct": -1.1717851144654832e-13,
       "kisit_ok": true
     }
@@ -118,11 +154,13 @@
         "birim": "kg"
       }
     ],
-    "adim_10sn_kwh": 187291.35262457232,
-    "adim_1sn_kwh": 187619.54781777618,
-    "adim_fark_pct": -0.17492590565382946,
-    "bacak": 1899,
-    "hiz_sinirinda": 168
+    "adim_10sn_kwh": 118107.9243135853,
+    "adim_1sn_kwh": 117981.98464294085,
+    "adim_fark_pct": 0.1067448314465936,
+    "bacak": 1893,
+    "hiz_sinirinda": 171,
+    "gecikme_medyan_dk": 0.67,
+    "gecikme_en_cok_dk": 2.17
   },
   "makulluk": [
     {
@@ -135,8 +173,8 @@
       ],
       "hiz_kn": 14.0,
       "yayin_kw": 1103.0,
-      "model_kw": 1746.7592592592596,
-      "fark_pct": 58.36439340519126
+      "model_kw": 936.8981481481483,
+      "fark_pct": -15.05909808267015
     },
     {
       "sinif": "orta",
@@ -148,62 +186,70 @@
       ],
       "hiz_kn": 13.0,
       "yayin_kw": 736.0,
-      "model_kw": 907.8512396694216,
-      "fark_pct": 23.34935321595402
+      "model_kw": 627.2426746806913,
+      "fark_pct": -14.77681050534086
     }
   ],
-  "gece_sarji": {
-    "kayitli": {
+  "ellen": {
+    "model_kwh_nm": 61.2962962962963,
+    "ellen_kwh_nm": 72.72727272727273
+  },
+  "model_farki": [
+    {
+      "ad": "Öneri Ek 2 modeli",
       "durum": "Optimal",
-      "unite": 16,
+      "kanit_farki_pct": 0.00975218139861079,
+      "Z_tl": 546110979.9662561,
+      "unite": 28,
+      "Re_pct": 99.81535786364867,
       "batarya_kwh": {
-        "buyuk": 2500,
-        "kucuk": 750,
-        "orta": 1500
+        "buyuk": 1500,
+        "kucuk": 500,
+        "orta": 1000
       },
-      "gun_ici_tl": 156170741.1368421,
-      "gece_tl": 163830056.35789475,
-      "yatirim_ve_ceza_tl": 292899999.99999976
+      "kisit_ok": true
     },
-    "gece_dahil": {
+    {
+      "ad": "+ gece şarjının elektriği",
       "durum": "Optimal",
-      "unite": 20,
+      "kanit_farki_pct": 0.009829263834497646,
+      "Z_tl": 632766646.8691819,
+      "unite": 28,
+      "Re_pct": 99.81535786364867,
       "batarya_kwh": {
-        "buyuk": 2500,
+        "buyuk": 1500,
+        "kucuk": 500,
+        "orta": 1000
+      },
+      "kisit_ok": true
+    },
+    {
+      "ad": "+ iskelede otel yükü",
+      "durum": "Optimal",
+      "kanit_farki_pct": 0.006860988760280396,
+      "Z_tl": 686424586.7186263,
+      "unite": 26,
+      "Re_pct": 99.8343299925456,
+      "batarya_kwh": {
+        "buyuk": 1500,
+        "kucuk": 500,
+        "orta": 1000
+      },
+      "kisit_ok": true
+    },
+    {
+      "ad": "+ bağlantı süresi (temel model)",
+      "durum": "Optimal",
+      "kisit_ok": true,
+      "unite": 18,
+      "kanit_farki_pct": 0.006,
+      "Z_tl": 776746227,
+      "Re_pct": 99.87,
+      "batarya_kwh": {
+        "buyuk": 2000,
         "kucuk": 750,
         "orta": 1250
-      },
-      "gun_ici_tl": 160246624.6736849,
-      "gece_tl": 159754172.82105264,
-      "yatirim_ve_ceza_tl": 291300000.0
-    }
-  },
-  "oneriden_fark": [
-    {
-      "ad": "soc_20",
-      "durum": "Optimal",
-      "Z_tl": 491468471.76842445,
-      "unite": 17,
-      "Re_pct": 100.0,
-      "batarya_kwh": {
-        "buyuk": 3000,
-        "kucuk": 750,
-        "orta": 1500
-      },
-      "kisit_ok": true
-    },
-    {
-      "ad": "bekleme_oteli",
-      "durum": "Optimal",
-      "Z_tl": 491300377.63163745,
-      "unite": 17,
-      "Re_pct": 99.94783515910277,
-      "batarya_kwh": {
-        "buyuk": 2500,
-        "kucuk": 750,
-        "orta": 1500
-      },
-      "kisit_ok": true
+      }
     }
   ],
   "gun_tipleri": {
@@ -214,32 +260,293 @@
         "gemi": 69,
         "Re_pct": 100.0,
         "yetmeyen_gemi": 0,
-        "eksik_kwh_gun": 1.9895196601282805e-13,
-        "azaltim_t_365_gun": 8944.217203707212
+        "eksik_kwh_gun": 3.410605131648481e-13,
+        "azaltim_t_365_gun": 7634.880519442092
       },
       {
         "gun": "cumartesi",
         "gun_sayisi": 52,
-        "gemi": 57,
-        "Re_pct": 97.03579418344519,
-        "yetmeyen_gemi": 9,
-        "eksik_kwh_gun": 5011.209999999999,
-        "azaltim_t_365_gun": 7957.792127473746
+        "gemi": 56,
+        "Re_pct": 99.8875140607424,
+        "yetmeyen_gemi": 1,
+        "eksik_kwh_gun": 50.845333333334395,
+        "azaltim_t_365_gun": 6673.338862788369
       },
       {
         "gun": "pazar",
         "gun_sayisi": 62,
         "gemi": 54,
-        "Re_pct": 91.40955837870538,
-        "yetmeyen_gemi": 17,
-        "eksik_kwh_gun": 15787.572333333334,
-        "azaltim_t_365_gun": 7116.0924308789445
+        "Re_pct": 99.26918392204628,
+        "yetmeyen_gemi": 2,
+        "eksik_kwh_gun": 915.5626666666683,
+        "azaltim_t_365_gun": 6053.808228693497
       }
     ],
-    "azaltim_t_yil": 8493.154628694901
+    "azaltim_t_yil": 7229.328058695773
   },
+  "hibrit_hipotez": [
+    {
+      "senaryo": "H-LFP-H10-M0",
+      "unite": 8,
+      "Re_pct": 99.29653736239605,
+      "Z_tl": 878768118.6731043,
+      "en_ucuz_Re_pct": 53.38,
+      "en_ucuz_Z_tl": 555058560.0
+    },
+    {
+      "senaryo": "H-LFP-H10-M+",
+      "unite": 8,
+      "Re_pct": 99.29653736239605,
+      "Z_tl": 1005163932.6362766,
+      "en_ucuz_Re_pct": 52.74,
+      "en_ucuz_Z_tl": 585690575.0
+    },
+    {
+      "senaryo": "H-LFP-H20-M0",
+      "unite": 8,
+      "Re_pct": 98.78145153218614,
+      "Z_tl": 904745781.4913,
+      "en_ucuz_Re_pct": 68.82,
+      "en_ucuz_Z_tl": 598223041.0
+    },
+    {
+      "senaryo": "H-LFP-H20-M+",
+      "unite": 8,
+      "Re_pct": 98.78145153218614,
+      "Z_tl": 1032269354.0366666,
+      "en_ucuz_Re_pct": 58.5,
+      "en_ucuz_Z_tl": 635938275.0
+    },
+    {
+      "senaryo": "H-NMC-H10-M0",
+      "unite": 8,
+      "Re_pct": 99.60785954051596,
+      "Z_tl": 1179216590.32075,
+      "en_ucuz_Re_pct": 49.32,
+      "en_ucuz_Z_tl": 604006195.0
+    },
+    {
+      "senaryo": "H-NMC-H10-M+",
+      "unite": 8,
+      "Re_pct": 99.60785954051596,
+      "Z_tl": 1365765363.0935836,
+      "en_ucuz_Re_pct": 49.52,
+      "en_ucuz_Z_tl": 635034172.0
+    },
+    {
+      "senaryo": "H-NMC-H20-M0",
+      "unite": 8,
+      "Re_pct": 99.22199332838365,
+      "Z_tl": 1204494388.1513374,
+      "en_ucuz_Re_pct": 46.18,
+      "en_ucuz_Z_tl": 654353948.0
+    },
+    {
+      "senaryo": "H-NMC-H20-M+",
+      "unite": 8,
+      "Re_pct": 99.22199332838365,
+      "Z_tl": 1392170919.5063653,
+      "en_ucuz_Re_pct": 45.92,
+      "en_ucuz_Z_tl": 687579191.0
+    }
+  ],
+  "gece_sarji": [
+    {
+      "senaryo": "E-LFP-H10-M0",
+      "en_fazla_unite": null,
+      "unite": 18,
+      "Re_pct": 99.87,
+      "Re_yer_degistirerek_pct": 99.68972352977205,
+      "Re_sarjsiz_pct": 99.61353624050088,
+      "unitesiz_geceleyen": 15,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 10.36923120944705,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-LFP-H10-M+",
+      "en_fazla_unite": null,
+      "unite": 18,
+      "Re_pct": 99.87,
+      "Re_yer_degistirerek_pct": 99.68972352977205,
+      "Re_sarjsiz_pct": 99.61353624050088,
+      "unitesiz_geceleyen": 16,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 10.36923120944705,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-LFP-H20-M0",
+      "en_fazla_unite": null,
+      "unite": 17,
+      "Re_pct": 99.78,
+      "Re_yer_degistirerek_pct": 99.54407135910654,
+      "Re_sarjsiz_pct": 99.5031393644785,
+      "unitesiz_geceleyen": 24,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 12.101567926852017,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-LFP-H20-M+",
+      "en_fazla_unite": null,
+      "unite": 17,
+      "Re_pct": 99.78,
+      "Re_yer_degistirerek_pct": 99.54407135910654,
+      "Re_sarjsiz_pct": 99.5031393644785,
+      "unitesiz_geceleyen": 24,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 12.101567926852017,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-NMC-H10-M0",
+      "en_fazla_unite": null,
+      "unite": 20,
+      "Re_pct": 99.87,
+      "Re_yer_degistirerek_pct": 99.42590636731535,
+      "Re_sarjsiz_pct": 99.83582386096268,
+      "unitesiz_geceleyen": 11,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 10.36923120944705,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-NMC-H10-M+",
+      "en_fazla_unite": null,
+      "unite": 20,
+      "Re_pct": 99.84,
+      "Re_yer_degistirerek_pct": 99.42590636731535,
+      "Re_sarjsiz_pct": 99.79832776369392,
+      "unitesiz_geceleyen": 12,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 10.36923120944705,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-NMC-H20-M0",
+      "en_fazla_unite": null,
+      "unite": 18,
+      "Re_pct": 99.74,
+      "Re_yer_degistirerek_pct": 99.49880714606896,
+      "Re_sarjsiz_pct": 99.60636567209887,
+      "unitesiz_geceleyen": 23,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 12.101567926852017,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-NMC-H20-M+",
+      "en_fazla_unite": null,
+      "unite": 18,
+      "Re_pct": 99.74,
+      "Re_yer_degistirerek_pct": 99.49880714606896,
+      "Re_sarjsiz_pct": 99.59710368791296,
+      "unitesiz_geceleyen": 22,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 12.101567926852017,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-LFP-H10-M0",
+      "en_fazla_unite": 8,
+      "unite": 8,
+      "Re_pct": 99.3,
+      "Re_yer_degistirerek_pct": 98.78279601376153,
+      "Re_sarjsiz_pct": 92.78685634811914,
+      "unitesiz_geceleyen": 82,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 29.197321065047174,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-LFP-H10-M+",
+      "en_fazla_unite": 8,
+      "unite": 8,
+      "Re_pct": 99.3,
+      "Re_yer_degistirerek_pct": 98.78279601376153,
+      "Re_sarjsiz_pct": 92.78685634811914,
+      "unitesiz_geceleyen": 82,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 29.197321065047174,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-LFP-H20-M0",
+      "en_fazla_unite": 8,
+      "unite": 8,
+      "Re_pct": 98.78,
+      "Re_yer_degistirerek_pct": 98.12071353131074,
+      "Re_sarjsiz_pct": 91.14001580512786,
+      "unitesiz_geceleyen": 82,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 7.098852135147692,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-LFP-H20-M+",
+      "en_fazla_unite": 8,
+      "unite": 8,
+      "Re_pct": 98.78,
+      "Re_yer_degistirerek_pct": 98.12071353131074,
+      "Re_sarjsiz_pct": 91.14001580512786,
+      "unitesiz_geceleyen": 82,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 7.098852135147692,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-NMC-H10-M0",
+      "en_fazla_unite": 8,
+      "unite": 8,
+      "Re_pct": 99.61,
+      "Re_yer_degistirerek_pct": 99.23289856782834,
+      "Re_sarjsiz_pct": 93.8050770612023,
+      "unitesiz_geceleyen": 82,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 29.197321065047174,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-NMC-H10-M+",
+      "en_fazla_unite": 8,
+      "unite": 8,
+      "Re_pct": 99.61,
+      "Re_yer_degistirerek_pct": 99.23289856782834,
+      "Re_sarjsiz_pct": 93.8050770612023,
+      "unitesiz_geceleyen": 82,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 29.197321065047174,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-NMC-H20-M0",
+      "en_fazla_unite": 8,
+      "unite": 8,
+      "Re_pct": 99.22,
+      "Re_yer_degistirerek_pct": 98.66836569301302,
+      "Re_sarjsiz_pct": 92.6241740774989,
+      "unitesiz_geceleyen": 82,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 7.098852135147692,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    },
+    {
+      "senaryo": "E-NMC-H20-M+",
+      "en_fazla_unite": 8,
+      "unite": 8,
+      "Re_pct": 99.22,
+      "Re_yer_degistirerek_pct": 98.66836569301302,
+      "Re_sarjsiz_pct": 92.6241740774989,
+      "unitesiz_geceleyen": 82,
+      "gemi_gun": 179,
+      "en_uzun_gece_saat": 7.098852135147692,
+      "en_uzun_gece_iskele": "BOSTANCI"
+    }
+  ],
   "kisit_denetimi": {
-    "cozum": 260,
-    "gecen": 260
+    "cozum": 305,
+    "gecen": 305,
+    "hatalar": []
   }
 }

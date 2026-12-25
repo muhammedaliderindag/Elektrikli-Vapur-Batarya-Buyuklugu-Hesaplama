@@ -1,6 +1,6 @@
 """Sarj iskelesi secimi ve batarya kapasitesi icin MILP modeli (oneri Ek 2).
 
-Kisitlar (1)-(7) oneri Ek 2'deki numaralarla ayni sirada kodlanmistir.
+Kisitlar (1)-(7) oneri Ek 2'deki numaralarla ayni sirada kodlanmistir. Trip.otel_kwh > 0 ise bekleme sonunda da (2) aranir.
 Cozucu: PuLP uzerinden acik kaynak HiGHS.
 """
 from __future__ import annotations
@@ -54,9 +54,10 @@ def _paylasim_kisitlari(m: pulp.LpProblem, inst: Instance, x: dict, B: dict, q: 
 
 def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int = 300, msg: bool = False,
                max_chargers: int | None = None, mip_gap: float | None = None,
-               sabit: tuple[dict[str, int], dict[str, float]] | None = None) -> dict:
+               sabit: tuple[dict[str, int], dict[str, float]] | None = None, cbc: bool = False) -> dict:
     """max_chargers: odunlesim egrisi icin kurulabilecek en fazla sarj unitesi sayisi (ek kisit).
     sabit: (unite secimi, batarya) verilirse yalnizca sarjin en iyi dagitimi aranir (LP).
+    cbc: HiGHS yerine PuLP ile gelen CBC cozer (scripts/dogrulama.py'deki ikinci cozucu karsilastirmasi).
     """
     m = pulp.LpProblem("sarj_batarya", pulp.LpMinimize)
     I, J, K = inst.piers, range(len(inst.charger_kw)), inst.classes
@@ -103,9 +104,11 @@ def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int 
         vid, Bk = v.vessel_id, B[v.vessel_class]
         for s, t in enumerate(v.trips):
             after = E[vid, s] - t.energy_kwh + u[vid, s]
-            m += E[vid, s + 1] == after + q[vid, s], f"c1_{vid}_{s}"                     # (1)
+            m += E[vid, s + 1] == after - t.otel_kwh + q[vid, s], f"c1_{vid}_{s}"                     # (1)
             m += after >= inst.soc_min * Bk, f"c2_{vid}_{s}"                             # (2)
-            m += after + q[vid, s] <= inst.soc_max * Bk, f"c3_{vid}_{s}"                 # (3)
+            if t.otel_kwh:
+                m += E[vid, s + 1] >= inst.soc_min * Bk, f"c2b_{vid}_{s}"
+            m += after - t.otel_kwh + q[vid, s] <= inst.soc_max * Bk, f"c3_{vid}_{s}"    # (3)
             power = pulp.lpSum(inst.charger_kw[j] * x[t.wait_pier, j] for j in J) if t.wait_pier in I else 0
             m += q[vid, s] <= inst.eta_c * t.wait_h * power, f"c4_{vid}_{s}"           # (4)
             m += q[vid, s] <= inst.c_max * t.wait_h * Bk, f"c5_{vid}_{s}"              # (5)
@@ -119,7 +122,7 @@ def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int 
     opts = {"msg": msg, "timeLimit": time_limit_s}
     if mip_gap is not None:
         opts["gapRel"] = mip_gap
-    solver = pulp.HiGHS(**opts)
+    solver = pulp.PULP_CBC_CMD(**opts) if cbc else pulp.HiGHS(**opts)
     t0 = time.perf_counter()
     m.solve(solver)
     runtime = time.perf_counter() - t0
@@ -147,7 +150,7 @@ def solve_milp(inst: Instance, discrete_battery: bool = True, time_limit_s: int 
         "method": "MILP",
         # Sure sinirinda PuLP durumu yine "Optimal" yazar; kanitlanmamis cozum "Feasible" doner.
         "status": "Feasible" if m.sol_status == pulp.LpSolutionIntegerFeasible else pulp.LpStatus[m.status],
-        "alt_sinir": m.solverModel.getInfo().mip_dual_bound if sabit is None else pulp.value(m.objective),
+        "alt_sinir": None if cbc else m.solverModel.getInfo().mip_dual_bound if sabit is None else pulp.value(m.objective),
         "objective": pulp.value(m.objective),
         "chargers": chargers,
         "battery_kwh": battery,

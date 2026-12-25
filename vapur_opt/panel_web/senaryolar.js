@@ -3,7 +3,7 @@ import { el, modul, sayi, yuzde, milyon, SINIF } from "./grafik.js";
 import { bas, hucre, aciklama } from "./dayaniklilik.js";
 
 const GUN = { hafta_ici: "Hafta içi", cumartesi: "Cumartesi", pazar: "Pazar" };
-const KALEM = { batarya: "Batarya", sarj: "Şarj üniteleri", elektrik: "Gün içi elektrik", karsilanamayan: "Karşılanamayan enerji" };
+const KALEM = { batarya: "Batarya", sarj: "Şarj üniteleri", elektrik: "Elektrik", karsilanamayan: "Karşılanamayan enerji" };
 const ort = (d) => d.reduce((a, b) => a + b, 0) / d.length;
 const isaretli = (x, n) => (Math.abs(x) < 0.5 * 10 ** -n ? "0" : (x > 0 ? "+" : "−") + sayi(Math.abs(x), n));
 const aralik = (g) => `%${sayi(100 * g.soc_min)}–${sayi(100 * g.soc_max)}`;
@@ -11,7 +11,7 @@ const aralik = (g) => `%${sayi(100 * g.soc_min)}–${sayi(100 * g.soc_max)}`;
 /** Oneri Ek 3'teki dort etken; girdi() degisen model girdilerini iki duzeyde yazar. */
 const ETKENLER = [
   { ad: "Tam elektrikli yerine hibrit", yeni: ["sevk", "H"], eski: "E", girdi: (a, b) => `Yetmeyen enerjinin maliyeti: ${sayi(a.karsilanamayan_tl_kwh)} yerine ${sayi(b.karsilanamayan_tl_kwh)} TL/kWh (dizel)` },
-  { ad: "LFP yerine NMC batarya", yeni: ["kimya", "NMC"], eski: "LFP", girdi: (a, b) => `Batarya: ${sayi(a.batarya_tl_kwh)} yerine ${sayi(b.batarya_tl_kwh)} TL/kWh-yıl. Kullanılabilir aralık: ${aralik(a)} yerine ${aralik(b)}. En yüksek şarj oranı: ${sayi(a.c_max, 1)}C yerine ${sayi(b.c_max, 1)}C` },
+  { ad: "LFP yerine NMC batarya", yeni: ["kimya", "NMC"], eski: "LFP", girdi: (a, b) => `Batarya: ${sayi(a.batarya_tl_kwh)} yerine ${sayi(b.batarya_tl_kwh)} TL/kWh-yıl. Kullanılabilir aralık: ${aralik(a) === aralik(b) ? "aynı" : `${aralik(a)} yerine ${aralik(b)}`}. En yüksek şarj oranı: ${sayi(a.c_max, 1)}C yerine ${sayi(b.c_max, 1)}C` },
   { ad: "Kötü hava payı %10 yerine %20", yeni: ["hava", 20], eski: 10, girdi: (a, b) => `Sefer enerjisine eklenen pay: ${yuzde(100 * a.hava_payi)} yerine ${yuzde(100 * b.hava_payi)}` },
   { ad: "Birim maliyet %20 yüksek", yeni: ["maliyet", "M+"], eski: "M0", girdi: (a, b) => `Batarya: ${sayi(a.batarya_tl_kwh)} yerine ${sayi(b.batarya_tl_kwh)} TL/kWh-yıl. En güçlü ünite: ${sayi(a.unite_tl.at(-1) / 1e6, 1)} yerine ${sayi(b.unite_tl.at(-1) / 1e6, 1)} milyon TL/yıl` },
 ];

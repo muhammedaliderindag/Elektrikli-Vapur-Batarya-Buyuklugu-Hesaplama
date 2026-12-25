@@ -109,7 +109,9 @@ TABLOLAR = [
      "sutunlar": [(48, "KADIKOY", "BESIKTAS"), (76, "KADIKOY", "BESIKTAS"), (104, "KADIKOY", "BESIKTAS"),
                   (132, "BESIKTAS", "KADIKOY"), (160, "BESIKTAS", "KADIKOY"), (184, "BESIKTAS", "KADIKOY")]},
     # Gece seferleri: Cuma->Cumartesi ve Cumartesi->Pazar geceleri; onceki gunun hizmet gunune yazilir.
-    {"hat": "H04", "kip": "satir", "sayfa": 6, "y": (255, 315), "gunler": (CTS, PZR),
+    # Cumayi cumartesiye ve cumartesiyi pazara baglayan geceler. Cuma gecesi, 251 hafta ici gununun hepsine
+    # yazilmasin diye pazar tipinde tutulur (yilda 104 yerine 114 gece). Besiktas sutunu kalkistir; gemi Kadikoy'e doner.
+    {"hat": "H04", "kip": "satir", "sayfa": 6, "y": (255, 315), "gunler": (CTS, PZR), "gece": True, "donus": "KADIKOY",
      "gruplar": [[_c(64, "KADIKOY"), _c(116, "KARAKOY"), _c(172, "BESIKTAS")]]},
     {"hat": "H05", "kip": "cift", "sayfa": 7, "y": (120, 270),
      "sutunlar": [(52, "KADIKOY", "KABATAS", (HI,)), (76, "KABATAS", "KADIKOY", (HI,)),

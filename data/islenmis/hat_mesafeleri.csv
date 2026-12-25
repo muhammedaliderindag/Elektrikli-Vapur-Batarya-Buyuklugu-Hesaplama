@@ -1,0 +1,380 @@
+a,b,nm,kus_ucusu_nm,baska_iskeleye_ugrar,hat
+ANADOLUHISARI,ANADOLUKAVAGI,6.331,5.505,True,Anadolu Kavağı-Üsküdar
+ANADOLUHISARI,ARNAVUTKOY,1.619,1.443,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUHISARI,ASIYAN,0.564,0.559,False,Aşiyan-Anadolu Hisarı-Küçüksu
+ANADOLUHISARI,BEBEK,1.171,1.093,True,Bebek-Emirgan
+ANADOLUHISARI,BESIKTAS,4.187,3.741,True,Küçüksu-Beşiktaş-Kabataş
+ANADOLUHISARI,BEYKOZ,3.757,3.267,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUHISARI,BEYLERBEYI,2.705,2.506,True,Anadolu Kavağı-Üsküdar
+ANADOLUHISARI,CENGELKOY,2.224,2.047,False,Anadolu Kavağı-Üsküdar
+ANADOLUHISARI,CUBUKLU,2.245,1.579,False,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUHISARI,EMINONU,6.549,5.735,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUHISARI,EMIRGAN,1.426,1.28,True,Bebek-Emirgan
+ANADOLUHISARI,ISTINYE,1.962,1.822,False,Küçüksu-İstinye
+ANADOLUHISARI,KABATAS,4.92,4.459,True,Küçüksu-Beşiktaş-Kabataş
+ANADOLUHISARI,KANDILLI,0.665,0.649,False,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUHISARI,KANLICA,1.074,1.022,False,Anadolu Kavağı-Üsküdar
+ANADOLUHISARI,KUCUKSU,0.253,0.226,False,Aşiyan-Anadolu Hisarı-Küçüksu
+ANADOLUHISARI,KUZGUNCUK,3.449,3.243,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUHISARI,ORTAKOY,3.272,2.845,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUHISARI,PASABAHCE,2.69,2.339,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUHISARI,USKUDAR,4.304,4.072,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,ASIYAN,6.614,5.751,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,BESIKTAS,10.115,8.796,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,BEYKOZ,3.752,2.334,False,Anadolu Kavağı-Üsküdar
+ANADOLUKAVAGI,BEYLERBEYI,9.159,7.964,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,CENGELKOY,8.662,7.533,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,CUBUKLU,4.581,3.983,True,Anadolu Kavağı-Üsküdar
+ANADOLUKAVAGI,EMINONU,12.276,10.675,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,EMIRGAN,5.142,4.471,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,ISTINYE,4.389,3.817,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,KABATAS,10.869,9.452,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,KANDILLI,7.01,6.095,True,Anadolu Kavağı-Üsküdar
+ANADOLUKAVAGI,KANLICA,5.196,4.518,True,Uzun Boğaz Turu
+ANADOLUKAVAGI,KUCUKSU,6.586,5.727,True,Anadolu Kavağı-Üsküdar
+ANADOLUKAVAGI,KUZGUNCUK,9.903,8.612,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,ORTAKOY,9.295,8.083,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,PASABAHCE,3.931,3.418,True,Anadolu Kavağı-Üsküdar
+ANADOLUKAVAGI,RUMELIKAVAGI,0.791,0.772,False,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,SARIYER,1.641,1.461,True,Boğazdan Geliş-Boğaza Gidiş
+ANADOLUKAVAGI,USKUDAR,10.763,9.359,True,Uzun Boğaz Turu
+ANADOLUKAVAGI,YENIKOY,3.687,3.206,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,BEBEK,0.857,0.572,False,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,BESIKTAS,2.643,2.298,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,BEYKOZ,5.282,4.593,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,BEYLERBEYI,1.467,1.315,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,BUYUKDERE,6.489,5.642,True,Rumeli Kavağı-Eminönü
+ARNAVUTKOY,CENGELKOY,1.027,1.018,False,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,CUBUKLU,3.4,2.957,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,EMINONU,4.811,4.292,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,EMIRGAN,2.586,2.248,True,Rumeli Kavağı-Eminönü
+ARNAVUTKOY,ISTINYE,3.336,2.901,True,Rumeli Kavağı-Eminönü
+ARNAVUTKOY,KANDILLI,0.888,0.814,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,KANLICA,2.573,2.238,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,KUCUKSU,1.385,1.245,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,KUZGUNCUK,2.171,1.896,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,ORTAKOY,1.718,1.419,False,Rumeli Kavağı-Eminönü
+ARNAVUTKOY,PASABAHCE,4.309,3.747,True,Boğazdan Geliş-Boğaza Gidiş
+ARNAVUTKOY,RUMELIKAVAGI,8.1,7.044,True,Rumeli Kavağı-Eminönü
+ARNAVUTKOY,SARIYER,6.911,6.01,True,Rumeli Kavağı-Eminönü
+ARNAVUTKOY,YENIKOY,4.051,3.522,True,Rumeli Kavağı-Eminönü
+ASIYAN,BESIKTAS,3.805,3.269,False,Kadıköy-Sarıyer
+ASIYAN,BEYKOZ,4.138,3.598,True,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,BEYLERBEYI,2.34,2.216,False,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,CENGELKOY,1.992,1.807,False,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,EMINONU,5.864,5.258,True,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,EMIRGAN,1.497,1.319,False,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,HAYDARPASA,6.166,5.362,True,Kadıköy-Sarıyer
+ASIYAN,ISTINYE,2.11,1.955,False,Kadıköy-Sarıyer
+ASIYAN,KABATAS,4.579,3.982,True,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,KADIKOY,6.36,5.53,True,Kadıköy-Sarıyer
+ASIYAN,KUCUKSU,0.489,0.472,False,Aşiyan-Anadolu Hisarı-Küçüksu
+ASIYAN,KUZGUNCUK,3.021,2.879,False,Üsküdar-Aşiyan
+ASIYAN,ORTAKOY,2.854,2.414,False,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,PASABAHCE,3.172,2.758,True,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,RUMELIKAVAGI,7.028,6.111,True,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,SARIYER,5.891,5.123,True,Boğazdan Geliş-Boğaza Gidiş
+ASIYAN,USKUDAR,3.784,3.674,False,Üsküdar-Aşiyan
+ASIYAN,YENIKOY,2.929,2.547,True,Boğazdan Geliş-Boğaza Gidiş
+AYVANSARAY,BALAT,0.54,0.406,False,Beşiktaş-Eyüpsultan
+AYVANSARAY,BESIKTAS,3.21,2.792,True,Beşiktaş-Eyüpsultan
+AYVANSARAY,EMINONUHALIC,1.913,1.686,True,Beşiktaş-Eyüpsultan
+AYVANSARAY,EYUPSULTAN,0.539,0.502,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+AYVANSARAY,FENER,0.747,0.689,True,Kadıköy-Eyüpsultan
+AYVANSARAY,HASKOY,0.205,0.194,False,Üsküdar-Eyüpsultan (Haliç Hattı)
+AYVANSARAY,KABATAS,2.637,2.293,True,Beşiktaş-Eyüpsultan
+AYVANSARAY,KADIKOY,5.249,4.565,True,Kadıköy-Eyüpsultan
+AYVANSARAY,KARAKOY,2.083,1.825,True,Beşiktaş-Eyüpsultan
+AYVANSARAY,KASIMPASA,1.258,1.155,False,Beşiktaş-Eyüpsultan
+AYVANSARAY,SUTLUCE,0.408,0.397,False,Üsküdar-Eyüpsultan (Haliç Hattı)
+AYVANSARAY,USKUDAR,3.777,3.284,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+BALAT,BESIKTAS,3.009,2.616,True,Beşiktaş-Eyüpsultan
+BALAT,EMINONUHALIC,1.439,1.291,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+BALAT,EYUPSULTAN,0.99,0.904,True,Beşiktaş-Eyüpsultan
+BALAT,FENER,0.31,0.284,False,Üsküdar-Eyüpsultan (Haliç Hattı)
+BALAT,HASKOY,0.358,0.347,False,Üsküdar-Eyüpsultan (Haliç Hattı)
+BALAT,KABATAS,2.356,2.049,True,Beşiktaş-Eyüpsultan
+BALAT,KADIKOY,4.818,4.189,True,Kadıköy-Eyüpsultan
+BALAT,KARAKOY,1.634,1.455,True,Beşiktaş-Eyüpsultan
+BALAT,KASIMPASA,0.916,0.82,False,Beşiktaş-Eyüpsultan
+BALAT,SUTLUCE,0.874,0.802,True,Beşiktaş-Eyüpsultan
+BALAT,USKUDAR,3.475,3.022,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+BEBEK,BESIKTAS,3.161,2.749,True,Boğazdan Geliş-Boğaza Gidiş
+BEBEK,BEYKOZ,4.684,4.073,True,Boğazdan Geliş-Boğaza Gidiş
+BEBEK,BUYUKDERE,5.832,5.071,True,Rumeli Kavağı-Eminönü
+BEBEK,CENGELKOY,1.75,1.552,True,Çengelköy-İstinye
+BEBEK,CUBUKLU,2.851,2.479,True,Boğazdan Geliş-Boğaza Gidiş
+BEBEK,EMINONU,5.441,4.731,True,Boğazdan Geliş-Boğaza Gidiş
+BEBEK,EMIRGAN,2.133,1.689,False,Rumeli Kavağı-Eminönü
+BEBEK,ISTINYE,2.695,2.344,True,Rumeli Kavağı-Eminönü
+BEBEK,KANDILLI,0.643,0.638,False,Boğazdan Geliş-Boğaza Gidiş
+BEBEK,KANLICA,1.955,1.721,True,Bebek-Emirgan
+BEBEK,KUCUKSU,1.025,0.954,False,Bebek-Emirgan
+BEBEK,ORTAKOY,2.218,1.934,True,Boğazdan Geliş-Boğaza Gidiş
+BEBEK,PASABAHCE,3.772,3.28,True,Boğazdan Geliş-Boğaza Gidiş
+BEBEK,RUMELIKAVAGI,7.449,6.477,True,Rumeli Kavağı-Eminönü
+BEBEK,SARIYER,6.254,5.438,True,Rumeli Kavağı-Eminönü
+BEBEK,YENIKOY,3.425,2.978,True,Rumeli Kavağı-Eminönü
+BESIKTAS,BEYKOZ,7.827,6.806,True,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,BEYLERBEYI,1.833,1.747,False,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,BURGAZADA,11.112,10.0,True,Beşiktaş-Adalar
+BESIKTAS,BUYUKADA,13.08,11.374,True,Beşiktaş-Adalar
+BESIKTAS,BUYUKDERE,8.556,7.44,True,Rumeli Kavağı-Eminönü
+BESIKTAS,CENGELKOY,2.242,2.141,False,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,CUBUKLU,6.011,5.227,True,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,EMINONU,2.025,1.993,False,Ortaköy-Beşiktaş-Eminönü
+BESIKTAS,EMINONUHALIC,2.415,2.118,True,Beşiktaş-Eyüpsultan
+BESIKTAS,EMIRGAN,5.03,4.374,True,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,EYUPSULTAN,3.605,3.135,True,Beşiktaş-Eyüpsultan
+BESIKTAS,HASKOY,2.987,2.597,True,Beşiktaş-Eyüpsultan
+BESIKTAS,HAYDARPASA,3.062,2.714,False,Beşiktaş-Adalar
+BESIKTAS,HEYBELIADA,12.345,10.734,True,Beşiktaş-Adalar
+BESIKTAS,ISTINYE,5.683,5.018,False,Kadıköy-Sarıyer
+BESIKTAS,KABATAS,0.751,0.719,False,Küçüksu-Beşiktaş-Kabataş
+BESIKTAS,KADIKOY,3.379,2.987,False,Kadıköy-Sarıyer
+BESIKTAS,KANDILLI,3.571,3.105,True,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,KANLICA,4.968,4.466,False,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,KARAKOY,1.809,1.792,True,Kadıköy-Karaköy-Beşiktaş
+BESIKTAS,KASIMPASA,2.199,1.919,True,Beşiktaş-Eyüpsultan
+BESIKTAS,KINALIADA,9.142,8.113,True,Beşiktaş-Adalar
+BESIKTAS,KUCUKSU,3.863,3.541,False,Küçüksu-Beşiktaş-Kabataş
+BESIKTAS,KUZGUNCUK,1.129,1.071,False,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,ORTAKOY,1.044,0.957,False,Ortaköy-Beşiktaş-Eminönü
+BESIKTAS,PASABAHCE,6.929,6.025,True,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,RUMELIKAVAGI,10.379,9.025,True,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,SARIYER,9.081,7.897,True,Boğazdan Geliş-Boğaza Gidiş
+BESIKTAS,SUTLUCE,3.447,2.997,True,Beşiktaş-Eyüpsultan
+BESIKTAS,USKUDAR,0.962,0.871,False,Erguvan Turu
+BESIKTAS,YENIKOY,6.532,5.68,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,BEYLERBEYI,6.634,5.769,True,Anadolu Kavağı-Üsküdar
+BEYKOZ,CENGELKOY,6.076,5.314,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,CUBUKLU,1.925,1.697,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,EMINONU,10.062,8.763,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,EMIRGAN,2.816,2.449,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,ISTINYE,2.105,1.843,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,KABATAS,8.625,7.5,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,KANDILLI,4.477,3.893,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,KANLICA,2.709,2.356,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,KUCUKSU,4.017,3.493,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,KUZGUNCUK,7.446,6.474,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,ORTAKOY,6.904,6.003,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,PASABAHCE,1.091,1.087,False,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,SARIYER,2.896,2.423,False,Beykoz-Sarıyer
+BEYKOZ,USKUDAR,8.33,7.27,True,Boğazdan Geliş-Boğaza Gidiş
+BEYKOZ,YENIKOY,1.205,1.17,False,Beykoz-Yeniköy
+BEYLERBEYI,CENGELKOY,0.501,0.486,False,Anadolu Kavağı-Üsküdar
+BEYLERBEYI,CUBUKLU,4.697,4.084,True,Anadolu Kavağı-Üsküdar
+BEYLERBEYI,EMINONU,3.596,3.569,False,Boğazdan Geliş-Boğaza Gidiş
+BEYLERBEYI,EMIRGAN,3.616,3.525,False,Boğazdan Geliş-Boğaza Gidiş
+BEYLERBEYI,ISTINYE,4.316,4.169,True,Boğazdan Geliş-Boğaza Gidiş
+BEYLERBEYI,KABATAS,2.638,2.39,True,Boğazdan Geliş-Boğaza Gidiş
+BEYLERBEYI,KANDILLI,2.148,1.878,True,Anadolu Kavağı-Üsküdar
+BEYLERBEYI,KANLICA,3.765,3.448,True,Anadolu Kavağı-Üsküdar
+BEYLERBEYI,KUCUKSU,2.618,2.28,True,Anadolu Kavağı-Üsküdar
+BEYLERBEYI,KUZGUNCUK,0.922,0.829,False,Boğazdan Geliş-Boğaza Gidiş
+BEYLERBEYI,ORTAKOY,0.974,0.876,False,Boğazdan Geliş-Boğaza Gidiş
+BEYLERBEYI,PASABAHCE,5.56,4.835,True,Anadolu Kavağı-Üsküdar
+BEYLERBEYI,RUMELIKAVAGI,9.503,8.325,True,Boğazdan Geliş-Boğaza Gidiş
+BEYLERBEYI,SARIYER,8.133,7.313,True,Boğazdan Geliş-Boğaza Gidiş
+BEYLERBEYI,USKUDAR,1.797,1.691,False,Anadolu Kavağı-Üsküdar
+BEYLERBEYI,YENIKOY,5.472,4.758,True,Boğazdan Geliş-Boğaza Gidiş
+BOSTANCI,BURGAZADA,5.019,4.365,True,Bostancı-Adalar Ring
+BOSTANCI,BUYUKADA,4.871,4.858,False,Kabataş-Adalar
+BOSTANCI,EMINONU,7.715,6.708,True,Kabataş-Adalar
+BOSTANCI,HEYBELIADA,4.659,4.503,False,Bostancı-Heybeliada-Büyükada
+BOSTANCI,KABATAS,7.645,6.648,True,Bostancı-Karaköy-Kabataş
+BOSTANCI,KADIKOY,4.674,4.064,True,Kabataş-Adalar
+BOSTANCI,KARAKOY,7.723,6.801,False,Bostancı-Karaköy-Kabataş
+BOSTANCI,KINALIADA,3.227,3.018,False,Bostancı-Adalar Ring
+BOSTANCI,MODA,4.175,3.529,False,Bostancı-Moda-Karaköy-Kabataş
+BOSTANCI,SEDEFADASI,6.702,6.295,True,Bostancı-Büyükada-Sedef Adası
+BURGAZADA,BUYUKADA,3.053,2.655,True,Beşiktaş-Adalar
+BURGAZADA,EMINONU,10.666,9.275,True,Kabataş-Adalar
+BURGAZADA,HAYDARPASA,8.165,7.306,True,Beşiktaş-Adalar
+BURGAZADA,HEYBELIADA,2.029,1.438,False,Maltepe-Adalar
+BURGAZADA,KABATAS,11.2,9.739,True,Kabataş-Adalar
+BURGAZADA,KADIKOY,7.837,7.019,True,Beşiktaş-Adalar
+BURGAZADA,KINALIADA,1.971,1.893,False,Beşiktaş-Adalar
+BURGAZADA,MALTEPE,3.969,3.451,True,Maltepe-Adalar
+BUYUKADA,EMINONU,12.7,11.044,True,Kabataş-Adalar
+BUYUKADA,HAYDARPASA,10.159,8.834,True,Beşiktaş-Adalar
+BUYUKADA,HEYBELIADA,1.276,1.219,False,Bostancı-Adalar Ring
+BUYUKADA,KABATAS,12.948,11.259,True,Kabataş-Adalar
+BUYUKADA,KADIKOY,9.806,8.527,True,Beşiktaş-Adalar
+BUYUKADA,KINALIADA,4.526,3.935,True,Beşiktaş-Adalar
+BUYUKADA,MALTEPE,2.678,2.547,False,Maltepe-Adalar
+BUYUKADA,SEDEFADASI,1.919,1.445,False,Bostancı-Büyükada-Sedef Adası
+BUYUKDERE,EMINONU,10.563,9.186,True,Rumeli Kavağı-Eminönü
+BUYUKDERE,EMIRGAN,4.021,3.497,True,Rumeli Kavağı-Eminönü
+BUYUKDERE,ISTINYE,3.829,2.93,False,Rumeli Kavağı-Eminönü
+BUYUKDERE,ORTAKOY,7.903,6.872,True,Rumeli Kavağı-Eminönü
+BUYUKDERE,RUMELIKAVAGI,2.062,1.809,True,Rumeli Kavağı-Eminönü
+BUYUKDERE,SARIYER,0.686,0.6,False,Rumeli Kavağı-Eminönü
+BUYUKDERE,YENIKOY,3.007,2.603,False,Rumeli Kavağı-Eminönü
+CENGELKOY,CUBUKLU,4.167,3.624,True,Anadolu Kavağı-Üsküdar
+CENGELKOY,EMINONU,4.052,4.025,False,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,EMIRGAN,3.227,3.126,False,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,ISTINYE,3.907,3.759,True,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,KABATAS,2.847,2.817,False,Çengelköy-Kabataş
+CENGELKOY,KANDILLI,1.657,1.437,False,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,KANLICA,3.284,3.015,True,Anadolu Kavağı-Üsküdar
+CENGELKOY,KUCUKSU,2.137,1.821,False,Anadolu Kavağı-Üsküdar
+CENGELKOY,KUZGUNCUK,1.435,1.307,True,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,ORTAKOY,1.285,1.203,False,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,PASABAHCE,4.996,4.365,False,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,RUMELIKAVAGI,9.037,7.914,True,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,SARIYER,7.668,6.928,True,Boğazdan Geliş-Boğaza Gidiş
+CENGELKOY,USKUDAR,2.286,2.17,True,Anadolu Kavağı-Üsküdar
+CENGELKOY,YENIKOY,4.97,4.328,True,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,EMINONU,8.292,7.21,True,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,ISTINYE,0.956,0.944,False,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,KABATAS,6.826,5.936,True,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,KANDILLI,2.549,2.216,True,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,KANLICA,0.995,0.807,False,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,KUCUKSU,2.057,1.804,True,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,KUZGUNCUK,5.533,4.811,True,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,ORTAKOY,5.032,4.376,True,Boğazdan Geliş-Boğaza Gidiş
+CUBUKLU,PASABAHCE,0.936,0.803,False,Anadolu Kavağı-Üsküdar
+CUBUKLU,USKUDAR,6.471,5.627,True,Anadolu Kavağı-Üsküdar
+EMINONU,EMIRGAN,7.157,6.317,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,HEYBELIADA,11.763,10.229,True,Kabataş-Adalar
+EMINONU,ISTINYE,7.992,6.949,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,KABATAS,1.343,1.277,False,Kabataş-Adalar
+EMINONU,KADIKOY,3.004,2.645,False,Kabataş-Adalar
+EMINONU,KANDILLI,5.862,5.098,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,KANLICA,6.996,6.439,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,KARAKOY,0.279,0.243,False,Üsküdar-Karaköy-Eminönü
+EMINONU,KINALIADA,8.51,7.4,True,Kabataş-Adalar
+EMINONU,KUCUKSU,6.363,5.533,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,KUZGUNCUK,3.147,2.75,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,ORTAKOY,3.038,2.918,True,Ortaköy-Beşiktaş-Eminönü
+EMINONU,PASABAHCE,8.983,8.011,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,RUMELIKAVAGI,12.475,10.848,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,SARIYER,11.134,9.682,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONU,USKUDAR,1.972,1.933,False,Kısa Boğaz Turu
+EMINONU,YENIKOY,8.763,7.62,True,Boğazdan Geliş-Boğaza Gidiş
+EMINONUHALIC,EYUPSULTAN,2.516,2.188,True,Beşiktaş-Eyüpsultan
+EMINONUHALIC,FENER,1.115,1.013,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+EMINONUHALIC,HASKOY,1.761,1.561,True,Beşiktaş-Eyüpsultan
+EMINONUHALIC,HAYDARPASA,3.016,2.622,True,Kadıköy-Karaköy-Eminönü
+EMINONUHALIC,KABATAS,1.569,1.401,True,Beşiktaş-Eyüpsultan
+EMINONUHALIC,KADIKOY,3.313,2.918,True,Kadıköy-Eyüpsultan
+EMINONUHALIC,KARAKOY,0.43,0.34,False,Üsküdar-Eyüpsultan (Haliç Hattı)
+EMINONUHALIC,KASIMPASA,0.75,0.67,False,Üsküdar-Eyüpsultan (Haliç Hattı)
+EMINONUHALIC,SUTLUCE,2.386,2.074,True,Beşiktaş-Eyüpsultan
+EMINONUHALIC,USKUDAR,2.285,2.15,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+EMIRGAN,ISTINYE,0.681,0.655,False,Boğazdan Geliş-Boğaza Gidiş
+EMIRGAN,KABATAS,5.817,5.059,True,Boğazdan Geliş-Boğaza Gidiş
+EMIRGAN,KANDILLI,1.948,1.715,True,Çengelköy-İstinye
+EMIRGAN,KANLICA,0.458,0.449,False,Bebek-Emirgan
+EMIRGAN,KUCUKSU,1.634,1.455,True,Bebek-Emirgan
+EMIRGAN,KUZGUNCUK,4.532,4.142,True,Boğazdan Geliş-Boğaza Gidiş
+EMIRGAN,ORTAKOY,4.147,3.616,False,Boğazdan Geliş-Boğaza Gidiş
+EMIRGAN,PASABAHCE,1.977,1.867,False,Boğazdan Geliş-Boğaza Gidiş
+EMIRGAN,RUMELIKAVAGI,5.521,4.801,True,Boğazdan Geliş-Boğaza Gidiş
+EMIRGAN,SARIYER,4.375,3.804,True,Boğazdan Geliş-Boğaza Gidiş
+EMIRGAN,YENIKOY,1.457,1.307,True,Boğazdan Geliş-Boğaza Gidiş
+EYUPSULTAN,FENER,1.318,1.188,True,Kadıköy-Eyüpsultan
+EYUPSULTAN,HASKOY,0.7,0.647,True,Kadıköy-Eyüpsultan
+EYUPSULTAN,KABATAS,3.108,2.702,True,Beşiktaş-Eyüpsultan
+EYUPSULTAN,KADIKOY,5.817,5.058,True,Kadıköy-Eyüpsultan
+EYUPSULTAN,KARAKOY,2.667,2.319,True,Beşiktaş-Eyüpsultan
+EYUPSULTAN,KASIMPASA,1.764,1.639,True,Beşiktaş-Eyüpsultan
+EYUPSULTAN,SUTLUCE,0.142,0.139,False,Kadıköy-Eyüpsultan
+EYUPSULTAN,USKUDAR,4.252,3.698,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+FENER,HASKOY,0.617,0.606,True,Kadıköy-Eyüpsultan
+FENER,KADIKOY,4.51,3.922,True,Kadıköy-Eyüpsultan
+FENER,KARAKOY,1.331,1.199,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+FENER,KASIMPASA,0.622,0.619,False,Kadıköy-Eyüpsultan
+FENER,SUTLUCE,1.193,1.085,True,Kadıköy-Eyüpsultan
+FENER,USKUDAR,3.267,2.841,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+HASKOY,KABATAS,2.417,2.102,True,Beşiktaş-Eyüpsultan
+HASKOY,KADIKOY,5.074,4.412,True,Kadıköy-Eyüpsultan
+HASKOY,KARAKOY,1.899,1.675,True,Beşiktaş-Eyüpsultan
+HASKOY,KASIMPASA,1.203,0.993,False,Beşiktaş-Eyüpsultan
+HASKOY,SUTLUCE,0.56,0.521,True,Kadıköy-Eyüpsultan
+HASKOY,USKUDAR,3.558,3.094,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+HAYDARPASA,HEYBELIADA,9.325,8.109,True,Beşiktaş-Adalar
+HAYDARPASA,ISTINYE,8.391,7.296,True,Kadıköy-Sarıyer
+HAYDARPASA,KADIKOY,0.415,0.309,False,Beşiktaş-Adalar
+HAYDARPASA,KARAKOY,2.725,2.436,False,Kadıköy-Karaköy-Eminönü
+HAYDARPASA,KINALIADA,6.194,5.414,True,Beşiktaş-Adalar
+HAYDARPASA,ORTAKOY,3.558,3.094,True,Ortaköy-Üsküdar-Kadıköy
+HAYDARPASA,SARIYER,11.928,10.372,True,Kadıköy-Sarıyer
+HAYDARPASA,USKUDAR,2.712,1.892,False,Ortaköy-Üsküdar-Kadıköy
+HEYBELIADA,KABATAS,12.137,10.554,True,Kabataş-Adalar
+HEYBELIADA,KADIKOY,8.978,7.807,True,Beşiktaş-Adalar
+HEYBELIADA,KINALIADA,3.348,2.912,True,Beşiktaş-Adalar
+HEYBELIADA,MALTEPE,3.155,2.744,True,Maltepe-Adalar
+ISTINYE,KABATAS,6.551,5.697,True,Boğazdan Geliş-Boğaza Gidiş
+ISTINYE,KADIKOY,8.596,7.475,True,Kadıköy-Sarıyer
+ISTINYE,KANDILLI,2.681,2.332,True,Boğazdan Geliş-Boğaza Gidiş
+ISTINYE,KANLICA,0.837,0.807,False,Boğazdan Geliş-Boğaza Gidiş
+ISTINYE,KUCUKSU,2.055,2.023,False,Küçüksu-İstinye
+ISTINYE,KUZGUNCUK,5.233,4.796,True,Boğazdan Geliş-Boğaza Gidiş
+ISTINYE,ORTAKOY,4.91,4.27,True,Boğazdan Geliş-Boğaza Gidiş
+ISTINYE,PASABAHCE,1.649,1.468,True,Boğazdan Geliş-Boğaza Gidiş
+ISTINYE,RUMELIKAVAGI,4.78,4.157,True,Boğazdan Geliş-Boğaza Gidiş
+ISTINYE,SARIYER,3.784,3.193,False,Boğazdan Geliş-Boğaza Gidiş
+ISTINYE,YENIKOY,1.085,0.676,False,Boğazdan Geliş-Boğaza Gidiş
+KABATAS,KADIKOY,3.055,2.747,False,Kadıköy-Kabataş
+KABATAS,KANLICA,5.855,5.168,True,Küçüksu-Beşiktaş-Kabataş
+KABATAS,KARAKOY,1.123,1.073,False,Bostancı-Moda-Karaköy-Kabataş
+KABATAS,KASIMPASA,1.424,1.278,True,Beşiktaş-Eyüpsultan
+KABATAS,KINALIADA,9.023,7.846,True,Kabataş-Adalar
+KABATAS,KUCUKSU,4.595,4.259,True,Küçüksu-Beşiktaş-Kabataş
+KABATAS,KUZGUNCUK,1.831,1.619,True,Boğazdan Geliş-Boğaza Gidiş
+KABATAS,MODA,4.052,3.524,True,Bostancı-Moda-Karaköy-Kabataş
+KABATAS,ORTAKOY,1.866,1.662,True,Ortaköy-Beşiktaş-Eminönü
+KABATAS,PASABAHCE,7.746,6.736,True,Boğazdan Geliş-Boğaza Gidiş
+KABATAS,RUMELIKAVAGI,11.103,9.655,True,Boğazdan Geliş-Boğaza Gidiş
+KABATAS,SARIYER,9.785,8.509,True,Boğazdan Geliş-Boğaza Gidiş
+KABATAS,SUTLUCE,2.948,2.564,True,Beşiktaş-Eyüpsultan
+KABATAS,USKUDAR,1.052,0.995,False,Boğazdan Geliş-Boğaza Gidiş
+KABATAS,YENIKOY,7.319,6.364,True,Boğazdan Geliş-Boğaza Gidiş
+KADIKOY,KARAKOY,2.871,2.74,False,Kadıköy-Karaköy-Beşiktaş
+KADIKOY,KASIMPASA,3.934,3.421,True,Kadıköy-Eyüpsultan
+KADIKOY,KINALIADA,5.867,5.129,False,Beşiktaş-Adalar
+KADIKOY,ORTAKOY,3.811,3.314,True,Ortaköy-Üsküdar-Kadıköy
+KADIKOY,SARIYER,12.159,10.573,True,Kadıköy-Sarıyer
+KADIKOY,SUTLUCE,5.673,4.933,True,Kadıköy-Eyüpsultan
+KADIKOY,USKUDAR,2.96,2.148,False,Ortaköy-Üsküdar-Kadıköy
+KANDILLI,KANLICA,1.738,1.578,True,Boğazdan Geliş-Boğaza Gidiş
+KANDILLI,KUCUKSU,0.512,0.436,False,Boğazdan Geliş-Boğaza Gidiş
+KANDILLI,ORTAKOY,2.529,2.199,True,Boğazdan Geliş-Boğaza Gidiş
+KANDILLI,PASABAHCE,3.435,2.987,True,Boğazdan Geliş-Boğaza Gidiş
+KANDILLI,USKUDAR,3.936,3.423,True,Anadolu Kavağı-Üsküdar
+KANLICA,KUCUKSU,1.266,1.232,False,Küçüksu-Beşiktaş-Kabataş
+KANLICA,KUZGUNCUK,4.617,4.126,True,Boğazdan Geliş-Boğaza Gidiş
+KANLICA,ORTAKOY,4.195,3.648,True,Boğazdan Geliş-Boğaza Gidiş
+KANLICA,PASABAHCE,1.844,1.601,False,Boğazdan Geliş-Boğaza Gidiş
+KANLICA,RUMELIKAVAGI,5.647,4.912,True,Uzun Boğaz Turu
+KANLICA,SARIYER,4.276,3.989,False,Uzun Boğaz Turu
+KANLICA,USKUDAR,5.086,4.915,False,Uzun Boğaz Turu
+KARAKOY,KASIMPASA,0.951,0.691,False,Beşiktaş-Eyüpsultan
+KARAKOY,MODA,3.87,3.391,False,Bostancı-Moda-Karaköy-Kabataş
+KARAKOY,SUTLUCE,2.525,2.195,True,Beşiktaş-Eyüpsultan
+KARAKOY,USKUDAR,1.883,1.814,False,Üsküdar-Karaköy-Eminönü
+KASIMPASA,SUTLUCE,1.631,1.512,True,Beşiktaş-Eyüpsultan
+KASIMPASA,USKUDAR,2.555,2.222,True,Üsküdar-Eyüpsultan (Haliç Hattı)
+KINALIADA,MALTEPE,3.884,3.377,True,Maltepe-Adalar
+KUCUKSU,KUZGUNCUK,3.156,3.021,False,Boğazdan Geliş-Boğaza Gidiş
+KUCUKSU,ORTAKOY,3.03,2.635,True,Boğazdan Geliş-Boğaza Gidiş
+KUCUKSU,PASABAHCE,2.946,2.562,True,Boğazdan Geliş-Boğaza Gidiş
+KUCUKSU,USKUDAR,4.051,3.854,False,Boğazdan Geliş-Boğaza Gidiş
+KUZGUNCUK,PASABAHCE,6.42,5.582,True,Boğazdan Geliş-Boğaza Gidiş
+KUZGUNCUK,RUMELIKAVAGI,10.267,8.928,True,Boğazdan Geliş-Boğaza Gidiş
+KUZGUNCUK,SARIYER,9.048,7.868,True,Boğazdan Geliş-Boğaza Gidiş
+KUZGUNCUK,USKUDAR,0.93,0.863,False,Boğazdan Geliş-Boğaza Gidiş
+ORTAKOY,PASABAHCE,5.857,5.165,False,Boğazdan Geliş-Boğaza Gidiş
+ORTAKOY,RUMELIKAVAGI,9.624,8.369,True,Boğazdan Geliş-Boğaza Gidiş
+ORTAKOY,SARIYER,8.379,7.286,True,Boğazdan Geliş-Boğaza Gidiş
+ORTAKOY,USKUDAR,1.292,1.277,False,Ortaköy-Üsküdar-Kadıköy
+ORTAKOY,YENIKOY,5.648,4.912,True,Boğazdan Geliş-Boğaza Gidiş
+PASABAHCE,USKUDAR,7.251,6.408,True,Boğazdan Geliş-Boğaza Gidiş
+RUMELIKAVAGI,SARIYER,1.403,1.222,False,Boğazdan Geliş-Boğaza Gidiş
+RUMELIKAVAGI,USKUDAR,10.719,9.639,True,Uzun Boğaz Turu
+RUMELIKAVAGI,YENIKOY,4.151,3.609,True,Boğazdan Geliş-Boğaza Gidiş
+SARIYER,USKUDAR,9.349,8.546,True,Uzun Boğaz Turu
+SARIYER,YENIKOY,2.963,2.756,False,Boğazdan Geliş-Boğaza Gidiş
+SUTLUCE,USKUDAR,4.093,3.559,True,Üsküdar-Eyüpsultan (Haliç Hattı)

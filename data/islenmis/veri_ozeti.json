@@ -29,34 +29,31 @@
     "pazar": 582
   },
   "bacak_sayisi": {
-    "hafta_ici": 1899,
-    "cumartesi": 1773,
-    "pazar": 1634
+    "hafta_ici": 1893,
+    "cumartesi": 1778,
+    "pazar": 1642
   },
-  "iskele_kalkis_sayisi_hafta_ici": 1899,
+  "iskele_kalkis_sayisi_hafta_ici": 1893,
   "aktif_iskele_kml": 46,
   "kis_tarifesinde_kullanilan_iskele": 40,
   "varis_saati_kaynagi": {
-    "tarife_kalkis_eksi_1dk": 3372,
-    "tarife": 1046,
-    "sentetik_od_medyan": 664,
+    "tarife_kalkis_eksi_1dk": 3380,
+    "tarife": 1029,
+    "sentetik_od_medyan": 680,
     "sentetik_mesafe_modeli": 224
   },
   "sure_modeli_dk": {
     "buyuk": {
       "sabit_dk": 5.79,
-      "dk_per_nm": 5.0,
-      "esdeger_hiz_kn": 12.0
+      "dk_per_nm": 5.12
     },
     "kucuk": {
-      "sabit_dk": 5.08,
-      "dk_per_nm": 4.03,
-      "esdeger_hiz_kn": 14.9
+      "sabit_dk": 5.19,
+      "dk_per_nm": 3.94
     },
     "orta": {
-      "sabit_dk": 2.49,
-      "dk_per_nm": 6.04,
-      "esdeger_hiz_kn": 9.9
+      "sabit_dk": 2.25,
+      "dk_per_nm": 6.35
     }
   },
   "filo_buyuklugu_turetilen": {
@@ -66,7 +63,7 @@
       "orta": 14
     },
     "cumartesi": {
-      "buyuk": 33,
+      "buyuk": 32,
       "kucuk": 10,
       "orta": 14
     },
@@ -78,21 +75,28 @@
   },
   "bos_seyir_sayisi": {
     "hafta_ici": 18,
-    "cumartesi": 15,
-    "pazar": 19
+    "cumartesi": 13,
+    "pazar": 20
   },
-  "hiz_siniri_asilan_bacak": 462,
+  "hiz_siniri_asilan_bacak": 466,
+  "gecikme_dk": {
+    "medyan": 0.67,
+    "en_cok": 2.17
+  },
+  "hat_verisi_olan_iskele_cifti": 102,
+  "iskele_cifti": 102,
   "sentetik_ais": {
     "bacak": 300,
-    "mesaj": 30704,
-    "aykiri_elenen": 117,
+    "mesaj": 29774,
+    "aykiri_elenen": 97,
     "bosluklu_bacak": 11,
     "kalkis_iskele_eslesme_pct": 100.0,
-    "sure_MAPE_pct": 8.51,
+    "varis_iskele_eslesme_pct": 100.0,
+    "sure_MAPE_pct": 8.45,
     "sure_MAPE_sinif_pct": {
-      "buyuk": 8.38,
-      "kucuk": 6.15,
-      "orta": 10.98
+      "buyuk": 8.89,
+      "kucuk": 5.34,
+      "orta": 11.1
     }
   }
 }
