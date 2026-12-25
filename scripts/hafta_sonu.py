@@ -1,6 +1,6 @@
-"""Unite ve batarya kararinin hafta ici, cumartesi ve pazar icin birlikte secilmesi (tum ag, temel senaryo, MILP).
+"""Yalnizca hafta icine gore secilen karar ile uc gun tipine birlikte gore secilen karar (tum ag, temel senaryo, MILP).
 
-Kullanim: python scripts/hafta_sonu.py [--sure 900]     (iki cozum yan yana; sure siniri cozum basina)
+Kullanim: python scripts/hafta_sonu.py [--sure 900]     (birlikte secilen kararlar ozet.json'dan okunur; once model_calistir.py)
           python scripts/hafta_sonu.py --senaryolar [--surec 6]     (Ek 3'teki 16 senaryo, unite siniri olmadan ve %20 siniriyla)
 Cikti: cikti/tarife_sentetik/hafta_sonu.json; --senaryolar ile senaryolar_yillik.csv
 """
@@ -46,14 +46,12 @@ def ozet(sarj_kw: dict[str, int], batarya: dict[str, float]) -> dict:
             "gunler": {g: sonuc(ag.build_instance(d, day=g))[1] for g in GUN_SAYISI}}
 
 
-def coz(is_: tuple[int | None, int]) -> dict:
-    en_fazla, sure = is_
-    inst = ag.yillik_ornek(ag.load())
-    s = solve_milp(inst, time_limit_s=sure, max_chargers=en_fazla)
+def hafta_ici_karari(sure: int) -> dict:
+    inst = ag.build_instance(ag.load())
+    s = solve_milp(inst, time_limit_s=sure)
     assert verify(inst, s)["ok"]
     bat = {k: min(inst.levels_for(k), key=lambda b: abs(b - x)) for k, x in s["battery_kwh"].items()}
-    return {"en_fazla_unite": en_fazla, "durum": s["status"], "alt_sinir_tl": s["alt_sinir"], "sure_s": round(s["runtime_s"])} | ozet(
-        {i: int(inst.charger_kw[j]) for i, j in sorted(s["chargers"].items())}, bat)
+    return {"durum": s["status"]} | ozet({i: int(inst.charger_kw[j]) for i, j in sorted(s["chargers"].items())}, bat)
 
 
 def senaryo_coz(is_: tuple[Scenario, int | None, int]) -> dict:
@@ -88,14 +86,14 @@ def main() -> None:
     ap.add_argument("--surec", type=int, default=6)
     args = ap.parse_args()
     sure = args.sure
-    k = json.loads((OUT / "ozet.json").read_text(encoding="utf-8"))["aglar"]["TUM_AG"]["milp"]
     yil = ag.yillik_ornek(ag.load())
     sinir = math.floor(0.20 * len(yil.piers))
     if args.senaryolar:
         return senaryolar(sure, args.surec, sinir)
-    with ProcessPoolExecutor(2) as h:
-        ortak, sinirli = h.map(coz, [(None, sure), (sinir, sure)])
-    d = {"gun_sayisi": GUN_SAYISI, "filo": yil.filo, "hafta_ici_karari": ozet(k["sarj"], k["batarya_kwh"]), "ortak_karar": ortak, "yuzde20_unite": sinirli}
+    egri = json.loads((OUT / "ozet.json").read_text(encoding="utf-8"))["odunlesim"]
+    sinirli = next(c for c in egri if c["en_fazla_unite"] == sinir)
+    d = {"gun_sayisi": GUN_SAYISI, "filo": yil.filo, "hafta_ici_karari": hafta_ici_karari(sure),
+         "ortak_karar": ozet(egri[-1]["sarj"], egri[-1]["batarya_kwh"]), "yuzde20_unite": ozet(sinirli["sarj"], sinirli["batarya_kwh"])}
     (OUT / "hafta_sonu.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(d, ensure_ascii=False, indent=1))
 

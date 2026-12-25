@@ -160,6 +160,8 @@ function durumCiz() {
   if (!D.ref && !D.not) c.push(el("span", {}, "Kendi denemeniz gösteriliyor. Bu koşullar için kayıtlı MILP çözümü yok."));
   const yetmeyen = D.sonuc.karsilanamayan_kwh_gun;
   if (yetmeyen > .5) c.push(el("span", { class: D.secim.sevk === "E" && "eksik" }, `Batarya günde ${sayi(yetmeyen)} kWh yetmiyor${D.secim.sevk === "H" ? ", dizel tamamlıyor" : ""}.`));
+  const y = D.sonuc.yillik;
+  if (y) c.push(el("span", {}, `Üç gün tipi birlikte: ${milyon(y.Z_tl)} milyon TL/yıl, elektrikli sefer ${yuzde(y.Re_pct)}, CO₂ azaltımı ${sayi(y.co2_t)} t/yıl. Aşağıdaki göstergeler yalnızca seçili güne göredir.`));
   if (!D.sonuc.dogrulama.ok) c.push(el("span", { class: "eksik" }, "Kısıt denetimi başarısız: " + D.sonuc.dogrulama.hatalar.join("; ")));
   $("durum").replaceChildren(...c.filter(Boolean));
 }
@@ -206,7 +208,7 @@ function yerlesimSayfasi(kap) {
 
   const kalem = D.sonuc.kalemler_tl, enb = Math.max(...Object.values(kalem));
   const maliyet = modul("Yıllık maliyet, milyon TL",
-    [["batarya", "Batarya"], ["sarj", "Şarj üniteleri"], ["elektrik", "Gün içi elektrik"], ...("gece" in kalem ? [["gece", "Gece elektriği"]] : []), ["karsilanamayan", D.secim.sevk === "E" ? "Karşılanamayan enerji cezası" : "Dizel yardımcı güç"]].map(([k, ad]) =>
+    [["batarya", "Batarya"], ["sarj", "Şarj üniteleri"], ["elektrik", "Gün içi şarjın elektriği"], ...("gece" in kalem ? [["gece", "Gece şarjının elektriği"]] : []), ["karsilanamayan", D.secim.sevk === "E" ? "Karşılanamayan enerji cezası" : "Dizel yardımcı güç"]].map(([k, ad]) =>
       el("div", { class: "kalem" }, el("div", {}, el("span", {}, ad), el("span", {}, milyon(kalem[k]))), el("div", { class: "cubuk" }, el("i", { style: `width:${(100 * kalem[k]) / enb}%` })))));
 
   const sinir = el("input", { type: "number", id: "sinir", min: 0, max: D.bilgi.iskeleler.length, placeholder: "yok", value: D.unite, oninput: (e) => { D.unite = e.target.value; } });
@@ -272,7 +274,6 @@ function gemiSec(id) {
 
 const TEMEL = { ag: "TUM_AG", gun: "hafta_ici", sevk: "E", kimya: "LFP", hava: 10, maliyet: "M0" };
 const AG_AD = { TUM_AG: "Tüm ağ", MERKEZ: "Merkez", ADALAR: "Adalar", HALIC: "Haliç" };
-const senaryoSecimi = (kod) => { const m = kod.match(/^(\w)-(\w+)-H(\d+)-(.+)$/); return { ag: "TUM_AG", gun: "hafta_ici", sevk: m[1], kimya: m[2], hava: +m[3], maliyet: m[4] }; };
 const senaryoAdi = (x) => `${x.sevk === "E" ? "Elektrikli" : "Hibrit"}, ${x.kimya}, hava payı %${x.hava}, ${x.maliyet === "M0" ? "temel" : "%20 yüksek"} maliyet`;
 const SENARYO_SAYFASI = {
   ad: (s) => senaryoAdi(s.secim),
@@ -282,27 +283,22 @@ const SENARYO_SAYFASI = {
 };
 
 function karsilastirmaSayfasi(kap) {
-  const { odunlesim: od, hipotez: hp, senaryolar, ga } = D.sonuclar;
+  const { odunlesim: od, hipotez: hp, ga } = D.sonuclar;
   const temelde = anahtar(D.secim) === anahtar(TEMEL);
   const seciliNokta = temelde ? od.find((n) => ayniKarar(kararYap({ sarj_kw: n.sarj, batarya_kwh: n.batarya_kwh }), D.karar))?.en_fazla_unite : null;
   const sec = (n) => { ipucuGizle(); cozumYukle(TEMEL, { sarj_kw: n.sarj, batarya_kwh: n.batarya_kwh }, `En fazla ${n.en_fazla_unite} ünite için kayıtlı MILP çözümü gösteriliyor.`); };
   const g1 = el("div", { class: "grafik" }), g2 = el("div", { class: "grafik" }), g3 = el("div", { class: "grafik" });
   const kat = hp.Z_tl_bu_sinirda / hp.Z_tl_kisitsiz;
-  const tablo = el("table", {}, el("thead", {}, el("tr", {}, el("th", {}, "Senaryo"), ...["Maliyet, milyon TL", "Elektrikli sefer", "Üniteli iskele", "CO₂ azaltımı, t/yıl"].map((x) => el("th", { class: "sayi" }, x)))),
-    el("tbody", {}, senaryolar.map((s) => {
-      const x = senaryoSecimi(s.kod), yukle = () => cozumYukle(x, s, "");
-      return el("tr", { class: "tikla" + (anahtar(x) === anahtar(D.secim) ? " secili" : ""), onclick: yukle },
-        el("td", {}, el("button", { type: "button", class: "baglanti", title: s.kod }, senaryoAdi(x))),
-        el("td", { class: "sayi" }, milyon(s.Z_tl)), el("td", { class: "sayi" }, yuzde(s.Re_pct, 2)), el("td", { class: "sayi" }, yuzde(s.Ri_pct)), el("td", { class: "sayi" }, sayi(s.co2_t)));
-    })));
+  const enAzRe = Math.floor(Math.min(...od.map((n) => n.Re_pct)) / 10) * 10, zler = od.map((n) => n.Z_tl);
+  const onluk = (x, yon) => { const u = 10 ** Math.floor(Math.log10(x)); return yon(x / u) * u; };
   kap.append(
-    modul("Kaç ünite yeter?", el("p", { class: "aciklama" }, `${hp.yuzde20_unite} üniteyle (iskelelerin beşte biri) seferlerin ${yuzde(hp.Re_pct_bu_sinirda)} kadarı tam elektrikli; hedef ${yuzde(hp.hedef_Re_pct)}. Maliyet ise sınırsız çözümün ${sayi(kat, 1)} katı. Bir noktaya tıklayınca o yerleşim haritada açılır.`),
+    modul("Kaç ünite yeter?", el("p", { class: "aciklama" }, `${hp.yuzde20_unite} üniteyle (iskelelerin beşte biri) seferlerin ${yuzde(hp.Re_pct_bu_sinirda)} kadarı tam elektrikli; hedef ${yuzde(hp.hedef_Re_pct)}. Maliyet ise sınırsız çözümün ${sayi(kat, 1)} katı. Üç gün tipi birlikte çözüldü. Bir noktaya tıklayınca o yerleşim haritada açılır.`),
     el("div", { class: "iki" }, el("div", {}, el("h3", {}, "Elektrikli sefer oranı"), g1), el("div", {}, el("h3", {}, "Yıllık maliyet, milyon TL (logaritmik)"), g2))),
-    modul("16 senaryo, yalnızca hafta içi", el("p", { class: "aciklama" }, "Yalnızca hafta içi gününe göre çözülmüş kayıtlı MILP kararları. Üç gün tipini birlikte kapsayanlar ", el("a", { href: "#/senaryolar" }, "Senaryolar"), " sayfasında. Satıra tıklayınca senaryo haritada açılır."), tablo),
     modul("Genetik algoritma ne kadar yaklaşıyor?", el("p", { class: "aciklama" }, "Her nokta bir çalıştırma, macenta çizgi ortalama."), g3));
   const ortak = { secili: seciliNokta, sec, esik: hp.yuzde20_unite };
-  uniteEgrisi(g1, od, { ...ortak, deger: (n) => n.Re_pct, yaz: (v) => yuzde(v), isaretler: [50, 60, 70, 80, 90, 100], aralik: [50, 100], etiket: "Ünite sayısına göre elektrikli sefer oranı" });
-  uniteEgrisi(g2, od, { ...ortak, deger: (n) => n.Z_tl, yaz: (v) => milyon(v) + " milyon TL", eksenYaz: (v) => sayi(v / 1e6), isaretler: [3e8, 1e9, 3e9, 1e10, 3e10], aralik: [3e8, 4e10], log: true, etiket: "Ünite sayısına göre yıllık maliyet" });
+  uniteEgrisi(g1, od, { ...ortak, deger: (n) => n.Re_pct, yaz: (v) => yuzde(v), isaretler: Array.from({ length: 11 }, (_, i) => 10 * i).filter((x) => x >= enAzRe), aralik: [enAzRe, 100], etiket: "Ünite sayısına göre elektrikli sefer oranı" });
+  const zAralik = [onluk(Math.min(...zler), Math.floor), onluk(Math.max(...zler), Math.ceil)];
+  uniteEgrisi(g2, od, { ...ortak, deger: (n) => n.Z_tl, yaz: (v) => milyon(v) + " milyon TL", eksenYaz: (v) => sayi(v / 1e6), isaretler: [3e8, 1e9, 3e9, 1e10, 3e10].filter((z) => z >= zAralik[0] && z <= zAralik[1]), aralik: zAralik, log: true, etiket: "Ünite sayısına göre yıllık maliyet" });
   gaSeridi(g3, ["TUM_AG", "MERKEZ", "ADALAR", "HALIC"].flatMap((a) => [["GA-ihtiyac", "ihtiyaç"], ["GA-maks", "en fazla"]].map(([m, ad]) => ({ ad: `${AG_AD[a]}, ${ad}`, fark: ga.filter((x) => x.ag === a && x.yontem === m).map((x) => x.fark_pct) }))));
 }
 

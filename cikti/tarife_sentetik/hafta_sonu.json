@@ -10,130 +10,119 @@
     "orta": 14
   },
   "hafta_ici_karari": {
-    "Z_tl": 1683978464.5628033,
-    "Re_pct": 98.29153051376757,
+    "durum": "Optimal",
+    "Z_tl": 1222754434.8856282,
+    "Re_pct": 99.0301806236303,
     "unite": 16,
     "Ri_pct": 40.0,
-    "ceza_tl": 1239412404.6666663,
-    "azaltim_t_yil": 8493.154628694947,
+    "ceza_tl": 522135032.00000054,
+    "azaltim_t_yil": 7180.283699994496,
     "batarya_kwh": {
-      "buyuk": 2500,
+      "buyuk": 2000,
       "kucuk": 750,
-      "orta": 1500
+      "orta": 1250
     },
     "sarj_kw": {
-      "ANADOLUKAVAGI": 500,
+      "ANADOLUKAVAGI": 1000,
       "ASIYAN": 500,
-      "BESIKTAS": 1000,
-      "BEYKOZ": 1000,
-      "BOSTANCI": 2000,
+      "BESIKTAS": 500,
+      "BEYKOZ": 2000,
+      "BOSTANCI": 1000,
       "BUYUKADA": 1000,
-      "EMINONU": 500,
+      "CENGELKOY": 500,
+      "EMINONU": 1000,
       "EYUPSULTAN": 500,
       "HEYBELIADA": 500,
-      "ISTINYE": 500,
       "KABATAS": 1000,
       "KADIKOY": 500,
-      "MALTEPE": 1000,
-      "RUMELIKAVAGI": 1000,
-      "SARIYER": 500,
-      "USKUDAR": 2000
-    },
-    "gunler": {
-      "hafta_ici": {
-        "Re_pct": 100.0,
-        "yetmeyen_gemi": 0,
-        "eksik_kwh_gun": 1.9895196601282805e-13
-      },
-      "cumartesi": {
-        "Re_pct": 97.03579418344519,
-        "yetmeyen_gemi": 9,
-        "eksik_kwh_gun": 5011.209999999999
-      },
-      "pazar": {
-        "Re_pct": 91.40955837870538,
-        "yetmeyen_gemi": 17,
-        "eksik_kwh_gun": 15787.572333333334
-      }
-    }
-  },
-  "ortak_karar": {
-    "en_fazla_unite": null,
-    "durum": "Optimal",
-    "alt_sinir_tl": 500752506.5044876,
-    "sure_s": 114,
-    "Z_tl": 500782410.51789546,
-    "Re_pct": 99.95418464180523,
-    "unite": 22,
-    "Ri_pct": 55.0,
-    "ceza_tl": 13084232.000000067,
-    "azaltim_t_yil": 8627.08998050898,
-    "batarya_kwh": {
-      "buyuk": 3000,
-      "kucuk": 750,
-      "orta": 1500
-    },
-    "sarj_kw": {
-      "ANADOLUHISARI": 1000,
-      "ANADOLUKAVAGI": 500,
-      "ASIYAN": 1000,
-      "BESIKTAS": 2000,
-      "BEYKOZ": 1000,
-      "BOSTANCI": 1000,
-      "BUYUKADA": 2000,
-      "BUYUKDERE": 2000,
-      "CENGELKOY": 500,
-      "EMINONU": 2000,
-      "EMIRGAN": 2000,
-      "EYUPSULTAN": 1000,
-      "HEYBELIADA": 500,
-      "ISTINYE": 2000,
-      "KABATAS": 2000,
-      "KADIKOY": 1000,
-      "KINALIADA": 2000,
       "KUCUKSU": 500,
       "MALTEPE": 1000,
-      "RUMELIKAVAGI": 2000,
-      "SARIYER": 500,
+      "RUMELIKAVAGI": 1000,
       "USKUDAR": 1000
     },
     "gunler": {
       "hafta_ici": {
         "Re_pct": 100.0,
         "yetmeyen_gemi": 0,
-        "eksik_kwh_gun": 2.842170943040401e-14
+        "eksik_kwh_gun": 4.547473508864641e-13
       },
       "cumartesi": {
-        "Re_pct": 100.0,
-        "yetmeyen_gemi": 0,
-        "eksik_kwh_gun": 2.842170943040401e-14
+        "Re_pct": 99.55005624296963,
+        "yetmeyen_gemi": 4,
+        "eksik_kwh_gun": 583.0060000000022
       },
       "pazar": {
-        "Re_pct": 99.69751966122202,
+        "Re_pct": 94.03166869671132,
+        "yetmeyen_gemi": 11,
+        "eksik_kwh_gun": 7932.560000000004
+      }
+    }
+  },
+  "ortak_karar": {
+    "Z_tl": 776746226.8103576,
+    "Re_pct": 99.87331995823145,
+    "unite": 18,
+    "Ri_pct": 45.0,
+    "ceza_tl": 59408842.66666691,
+    "azaltim_t_yil": 7229.32805869629,
+    "batarya_kwh": {
+      "buyuk": 2000,
+      "kucuk": 750,
+      "orta": 1250
+    },
+    "sarj_kw": {
+      "ANADOLUKAVAGI": 1000,
+      "ASIYAN": 500,
+      "BESIKTAS": 1000,
+      "BEYKOZ": 2000,
+      "BOSTANCI": 1000,
+      "BUYUKADA": 2000,
+      "CENGELKOY": 500,
+      "EMINONU": 2000,
+      "EYUPSULTAN": 500,
+      "HEYBELIADA": 500,
+      "ISTINYE": 500,
+      "KABATAS": 1000,
+      "KADIKOY": 1000,
+      "KINALIADA": 500,
+      "MALTEPE": 1000,
+      "RUMELIKAVAGI": 2000,
+      "SARIYER": 2000,
+      "USKUDAR": 1000
+    },
+    "gunler": {
+      "hafta_ici": {
+        "Re_pct": 100.0,
+        "yetmeyen_gemi": 0,
+        "eksik_kwh_gun": 3.410605131648481e-13
+      },
+      "cumartesi": {
+        "Re_pct": 99.8875140607424,
+        "yetmeyen_gemi": 1,
+        "eksik_kwh_gun": 50.845333333334395
+      },
+      "pazar": {
+        "Re_pct": 99.26918392204628,
         "yetmeyen_gemi": 2,
-        "eksik_kwh_gun": 211.0360000000009
+        "eksik_kwh_gun": 915.5626666666683
       }
     }
   },
   "yuzde20_unite": {
-    "en_fazla_unite": 8,
-    "durum": "Optimal",
-    "alt_sinir_tl": 1377856393.8253691,
-    "sure_s": 285,
-    "Z_tl": 1377944174.5171933,
-    "Re_pct": 97.40951097277835,
+    "Z_tl": 1018015469.4827346,
+    "Re_pct": 99.29653736239605,
     "unite": 8,
     "Ri_pct": 20.0,
-    "ceza_tl": 913135686.3333329,
-    "azaltim_t_yil": 8528.789451438717,
+    "ceza_tl": 141095422.3333339,
+    "azaltim_t_yil": 7220.670096370663,
     "batarya_kwh": {
       "buyuk": 3000,
       "kucuk": 750,
       "orta": 1500
     },
     "sarj_kw": {
-      "BOSTANCI": 2000,
-      "BUYUKADA": 2000,
+      "ANADOLUKAVAGI": 1000,
+      "BOSTANCI": 500,
       "EMINONU": 2000,
       "KABATAS": 2000,
       "KADIKOY": 2000,
@@ -143,19 +132,19 @@
     },
     "gunler": {
       "hafta_ici": {
-        "Re_pct": 98.33072509128847,
-        "yetmeyen_gemi": 9,
-        "eksik_kwh_gun": 1509.6069999999993
+        "Re_pct": 99.73586899101954,
+        "yetmeyen_gemi": 3,
+        "eksik_kwh_gun": 155.76500000000155
       },
       "cumartesi": {
-        "Re_pct": 96.58836689038031,
-        "yetmeyen_gemi": 10,
-        "eksik_kwh_gun": 2802.233999999998
+        "Re_pct": 99.55005624296963,
+        "yetmeyen_gemi": 2,
+        "eksik_kwh_gun": 157.9020000000014
       },
       "pazar": {
-        "Re_pct": 93.82940108892922,
-        "yetmeyen_gemi": 16,
-        "eksik_kwh_gun": 6266.260666666666
+        "Re_pct": 97.01583434835567,
+        "yetmeyen_gemi": 7,
+        "eksik_kwh_gun": 1512.7016666666686
       }
     }
   }

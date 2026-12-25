@@ -29,9 +29,9 @@ class VesselClass:
 
 # SENTETIK sinif parametreleri (bkz. docs/SENTETIK_VERI.md, Bolum 4).
 SINIFLAR = {
-    "buyuk": VesselClass("buyuk", p_ref_kw=1100.0, v_ref_kn=12.0, v_max_kn=14.0, hotel_kw=60.0, accel_ms2=0.06, pax=1500),
-    "orta": VesselClass("orta", p_ref_kw=550.0, v_ref_kn=11.0, v_max_kn=13.0, hotel_kw=35.0, accel_ms2=0.08, pax=700),
-    "kucuk": VesselClass("kucuk", p_ref_kw=260.0, v_ref_kn=10.0, v_max_kn=12.0, hotel_kw=15.0, accel_ms2=0.10, pax=300),
+    "buyuk": VesselClass("buyuk", p_ref_kw=590.0, v_ref_kn=12.0, v_max_kn=14.0, hotel_kw=80.0, accel_ms2=0.06, pax=1500),
+    "orta": VesselClass("orta", p_ref_kw=380.0, v_ref_kn=11.0, v_max_kn=13.0, hotel_kw=30.0, accel_ms2=0.08, pax=700),
+    "kucuk": VesselClass("kucuk", p_ref_kw=210.0, v_ref_kn=10.0, v_max_kn=12.0, hotel_kw=15.0, accel_ms2=0.10, pax=300),
 }
 
 DT_S = 10.0              # hiz profili ornekleme araligi (AIS sinif A yayin araligina yakin)
@@ -59,12 +59,17 @@ def _profile(v_c: float, n_steps: int, cls: VesselClass) -> np.ndarray:
 
 
 def speed_profile(distance_nm: float, duration_min: float, cls: VesselClass) -> tuple[np.ndarray, bool]:
-    """Tarifedeki sure icinde verilen mesafeyi alan hiz profili. (profil, hiz_siniri_asildi)"""
+    """Tarifedeki sure icinde verilen mesafeyi alan hiz profili. (profil, hiz_siniri_asildi)
+
+    Tarifeye yetisilemiyorsa gemi en yuksek hiziyla, gecikerek varir; profil tarifedeki sureden uzundur.
+    """
     n = max(2, int(round(duration_min * 60 / DT_S)))
     def dist(vc):
         return _profile(vc, n, cls).sum() * DT_S / 3600.0
     lo, hi = 0.5, cls.v_max_kn
     if dist(hi) < distance_nm:
+        while dist(hi) < distance_nm:
+            n += 1
         return _profile(hi, n, cls), True
     for _ in range(40):
         mid = (lo + hi) / 2
@@ -82,7 +87,8 @@ def leg_energy(distance_nm: float, duration_min: float, cls: VesselClass, n_exp:
     e = trip_energy_kwh(v, DT_S, cls.p_ref_kw, cls.v_ref_kn, cls.hotel_kw, n=n_exp, drivetrain_eff=drivetrain_eff)
     mech = sum(cls.p_ref_kw * (x / cls.v_ref_kn) ** n_exp for x in v if x > 0) * DT_S / 3600.0
     return {"energy_kwh": e, "mech_kwh": mech, "hotel_kwh": cls.hotel_kw * len(v) * DT_S / 3600.0,
-            "mean_speed_kn": float(v.mean()), "max_speed_kn": float(v.max()), "speed_capped": capped}
+            "mean_speed_kn": float(v.mean()), "max_speed_kn": float(v.max()), "speed_capped": capped,
+            "delay_min": max(0.0, len(v) * DT_S / 60 - duration_min) if capped else 0.0}
 
 
 # --------------------------------------------------------------------------------------
@@ -105,11 +111,12 @@ def synthetic_ais(leg: dict, piers: dict, cls: VesselClass, mmsi: int, rng: rand
     planned = leg["arr_min"] - leg["dep_min"]
     true_dur = max(1.0, planned + rng.gauss(0.0, max(0.5, 0.08 * planned)))
     v, _ = speed_profile(leg["distance_nm"], true_dur, cls)
+    true_dur = max(true_dur, len(v) * DT_S / 60)            # hiz sinirinda gecikerek varir
     base = dt.datetime.fromisoformat(t0_utc) + dt.timedelta(minutes=leg["dep_min"] - 60 * tz_offset_h)
     cum = np.concatenate([[0.0], np.cumsum(v) * DT_S / 3600.0])
     total = cum[-1] if cum[-1] > 0 else 1.0
     gap_start = rng.randint(2, max(3, len(v) - 40)) if rng.random() < 0.05 else None
-    brg = math.degrees(math.atan2(b["lon"] - a["lon"], b["lat"] - a["lat"])) % 360
+    brg = math.degrees(math.atan2((b["lon"] - a["lon"]) * math.cos(math.radians(a["lat"])), b["lat"] - a["lat"])) % 360
     recs = []
 
     def add(t_s, frac, sog):

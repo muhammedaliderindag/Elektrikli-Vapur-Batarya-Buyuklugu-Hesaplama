@@ -19,7 +19,7 @@ KAPASITELER = [1.0, 0.98, 0.96, 0.94, 0.92, 0.90, 0.85, 0.80]
 # Baditz (2026), Aalborg Universitesi yuksek lisans tezi, Bolum 3.3; olcum degil, genel lityum iyon varsayimi.
 OMUR_KAYBI, CEVRIM_OMRU, TAKVIM_KAYBI = 20.0, 6000.0, 1.2
 # Birlikte degisen girdiler, duyarlilik.py'deki tekil araliklarla ayni. Dagilim bilinmedigi icin duzgun alinir.
-RASTGELE = {"guc": (0.8, 1.2), "otel": (0.8, 1.2), "us": (2.5, 3.5)}
+RASTGELE = {"guc": (0.8, 1.2), "otel": (0.7, 1.3), "us": (2.5, 3.5)}
 
 
 def _ozet(inst: Instance, sarj: dict[str, int], batarya: dict[str, float]) -> dict:
@@ -39,7 +39,7 @@ def yaslanma(inst: Instance, sarj: dict[str, int], batarya: dict[str, float]) ->
     for k in inst.classes:
         B, gemiler = batarya[k], [v for v in inst.vessels if v.vessel_class == k]
         b = max(gereken_kwh(inst, sarj, v) for v in gemiler)
-        cevrim = max(sum(t.energy_kwh for t in v.trips) for v in gemiler) / B      # en cok calisan gemi
+        cevrim = max(sum(t.energy_kwh + (0 if t.wait_pier in sarj else t.otel_kwh) for t in v.trips) for v in gemiler) / B      # en cok calisan gemi; uniteli iskelede otel yukunu unite karsilar
         siniflar[k] = {"gereken_kwh": b, "secili_kwh": B, "pay_pct": 100 * (B - b) / B, "cevrim_gun": cevrim, "yil_80": yaslanma_yili(20.0, cevrim, inst.days),
                        # omur sonunda (%80) yetecek yeni batarya; sinifin en buyuk duzeyi yetmiyorsa None
                        "omur_sonu_duzey": next((d for d in inst.levels_for(k) if 0.8 * d >= b - HASSASIYET_KWH), None)}

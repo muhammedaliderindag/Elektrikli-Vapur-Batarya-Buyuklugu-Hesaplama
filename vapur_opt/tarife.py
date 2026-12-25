@@ -46,8 +46,12 @@ def pdf_hucreleri(pdf_path: str | Path) -> dict[int, list[dict]]:
         for n, page in enumerate(pdf.pages, 1):
             seen = set()
             cells = []
-            for w in page.extract_words(extra_attrs=["fontname", "size"]):
+            words = page.extract_words(extra_attrs=["fontname", "size"])
+            ayrac = [(w["x1"], w["top"]) for w in words if w["text"] == "("]      # s.17: parantez saatten ayri bir sozcuk
+            for w in words:
                 t = _dedup(w["text"])
+                if TIME_RE.match(t) and any(0 <= w["x0"] - x < 3 and abs(w["top"] - y) < 2 for x, y in ayrac):
+                    t = f"({t})"
                 if not (TIME_RE.match(t) or DASH_RE.match(t)):
                     continue
                 x, y = round((w["x0"] + w["x1"]) / 2, 1), round((w["top"] + w["bottom"]) / 2, 1)
@@ -229,9 +233,13 @@ def tablolari_coz(cells: dict[int, list[dict]]) -> tuple[list[Run], ParseReport]
                     if pt is None:
                         continue
                     used_keys.add((page, c["x"], c["y"]))
+                    if spec.get("gece") and pt[0] < 12 * 60:      # 04:55 de bir onceki gecenin seferidir
+                        pt = (pt[0] + 24 * 60, *pt[1:])
                     if pt[1]:
                         markers.add(pt[1])
                     stops.append(Stop(pier, pt[0], "V" if "(V)" in c["t"] else kind, pt[1], pt[2]))
+                # Ilk sutundan once kalkan parantezli saat karsi yondeki seferin bilgisidir (s.33 Emirgan)
+                stops = [s for s in stops if not (s.paren and s.minute < stops[0].minute)]
                 if len(stops) == 1 and spec.get("donus"):
                     stops_list = [stops]
                 elif len(stops) == 2 and stops[0].minute == stops[1].minute:
@@ -240,7 +248,7 @@ def tablolari_coz(cells: dict[int, list[dict]]) -> tuple[list[Run], ParseReport]
                     stops_list = [[a, Stop(b.pier, None, "V")], [b, Stop(a.pier, None, "V")]]
                 else:
                     stops_list = _split_runs(stops)
-                    if len(stops) >= 2 and sum(len(p) for p in stops_list) < len(stops):
+                    if len(stops) >= 2 and sum(len(p) for p in stops_list) < len(_trim_parens(sorted(stops, key=lambda s: s.minute))):
                         rep.warnings.append(f"s.{pages} {spec['hat']} satir {r}: tek duraklik parca atildi")
                 days = _days_for(markers, spec["gunler"], notes)
                 if not days:

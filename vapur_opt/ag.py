@@ -29,6 +29,7 @@ ALT_AGLAR = {
 GIRDI_SINIR = {
     "guc": (0.5, 1.5), "otel": (0.0, 2.0), "us": (2.5, 3.5), "batarya_maliyet": (0.2, 3.0), "sarj_maliyet": (0.2, 3.0),
     "elektrik_tl": (0.5, 20.0), "ceza_tl": (50.0, 10_000.0), "donus_dk": (1, 10), "bos_seyir_nm": (0.0, 10.0),
+    "baglanti_dk": (0, 5),
 }
 
 
@@ -44,13 +45,18 @@ class Girdi:
     ceza_tl: float = senaryo.PENALTY_TL_KWH           # yalnizca tam elektrikli senaryoda
     donus_dk: int = zincir.MIN_TURN_MIN               # iki sefer arasi en kisa bekleme
     bos_seyir_nm: float = zincir.BOS_SEYIR_MAX_NM     # en uzun bos seyir
-    gece_sarji: bool = False                          # gece sarjinin elektrigi de maliyete girsin
+    baglanti_dk: int = 1                              # her beklemede kabloya baglanma ve ayrilmanin sarj suresinden goturdugu
+    bekleme_oteli: bool = True                        # iskelede beklerken otel yuku bataryadan karsilansin
+    gece_sarji: bool = True                           # gece sarjinin elektrigi de maliyete girsin
     paylasim: bool = False                            # gemiler unitelerin toplam gucunu paylasir, iskelede birden cok unite olabilir
 
     def __post_init__(self):
         for ad, (alt, ust) in GIRDI_SINIR.items():
             if not alt <= getattr(self, ad) <= ust:
                 raise ValueError(f"{ad} {alt:g} ile {ust:g} arasinda olmali")
+
+
+ONERI = Girdi(baglanti_dk=0, bekleme_oteli=False, gece_sarji=False)      # oneri Ek 2'deki model, karsilastirma icin
 
 
 def load(data_dir: Path = DATA) -> dict:
@@ -109,9 +115,11 @@ def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ic
                 hesap[key] = sentetik.leg_energy(key[1], key[2], siniflar[key[0]], n_exp=girdi.us)
             e = hesap[key]
             e_kwh, m_kwh = e["energy_kwh"], e["mech_kwh"] + e["hotel_kwh"]
-        mech[tid] = m_kwh * (1 + margin)
+        bekleme = siniflar[r["vessel_class"]].hotel_kw * r["wait_min"] / 60 if girdi.bekleme_oteli else 0.0      # hava payi uygulanmaz
+        mech[tid] = m_kwh * (1 + margin) + bekleme
         vessels.setdefault(r["vessel_id"], []).append(
-            Trip(tid, round(e_kwh * (1 + margin), 3), r["wait_min"] / 60.0, r["wait_pier_id"], int(trip_info[tid]["arr_min"])))
+            Trip(tid, round(e_kwh * (1 + margin), 3), max(0, r["wait_min"] - girdi.baglanti_dk) / 60.0, r["wait_pier_id"],
+                 int(trip_info[tid]["arr_min"]) + girdi.baglanti_dk, round(bekleme, 3)))
         vcls[r["vessel_id"]] = r["vessel_class"]
     piers = sorted(set(sef.dep_pier_id) | set(sef.arr_pier_id))
     classes = sorted(set(vcls.values()))

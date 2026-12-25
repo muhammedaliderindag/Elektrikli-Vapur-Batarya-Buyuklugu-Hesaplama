@@ -19,7 +19,7 @@ function yaslanma({ yaslanma: y }, kayit) {
     el("table", { class: "alt-tablo" }, bas(["Kalan kapasite"], ["Yetmeyen enerji, kWh/gün", 0, 2], ["Yetmeyen gemi", 1], ["Elektrikli sefer", 1]),
       el("tbody", {}, y.kapasite.map((r) => el("tr", {}, el("td", {}, yuzde(r.kapasite_pct)), pay(r.eksik_kwh_gun, enb), hucre(sayi(r.eksik_kwh_gun)), hucre(r.yetmeyen_gemi || "–"), hucre(yuzde(r.Re_pct, 2)))))),
     kayit && [el("h2", {}, "Yaşlanma baştan hesaba katılsaydı"),
-      aciklama("Kayıtlı temel koşullar, tüm ağ. MILP, kapasite bu orana inmişken en ucuz olan kararı seçti. Bataryalar yeni alındıkları kapasiteyle yazılı."),
+      aciklama("Kayıtlı temel koşullar, tüm ağ, üç gün tipi birlikte. MILP, kapasite bu orana inmişken en ucuz olan kararı seçti. Bataryalar yeni alındıkları kapasiteyle yazılı."),
       el("div", { class: "kaydir" }, el("table", {}, bas(["Tasarım kapasitesi"], ...siniflar(kayit.tasarim[0].batarya_kwh).map((k) => [`${SINIF[k]}, kWh`, 1]), ["Üniteli iskele", 1], ["Maliyet, milyon TL/yıl", 1], ["Elektrikli sefer", 1]),
         el("tbody", {}, kayit.tasarim.map((t) => el("tr", {}, el("td", {}, yuzde(t.kapasite_pct), t.cozum !== "en iyi" && el("small", { class: "ek" }, "en iyi olduğu kanıtlanmadı")),
           siniflar(t.batarya_kwh).map((k) => hucre(sayi(t.batarya_kwh[k]))), hucre(t.unite), hucre(milyon(t.Z_tl)), hucre(yuzde(t.Re_pct, 2)))))))]);
@@ -37,7 +37,7 @@ function ariza({ ariza: a }, ad) {
 function birlikte(d, grafik) {
   const s = d.siniflar;
   return modul("Girdiler birlikte değişirse",
-    aciklama(`Kayıtlı temel karar, tüm ağ. ${sayi(d.sayi)} denemede gemi gücü ve otel yükü ±%20, hız üssü 2,5–3,5 aralığında birlikte ve rastgele seçildi. `
+    aciklama(`Kayıtlı temel karar, tüm ağ, hafta içi. ${sayi(d.sayi)} denemede gemi gücü ±%20, otel yükü ±%30, hız üssü 2,5–3,5 aralığında birlikte ve rastgele seçildi. `
       + `Denemelerin ${yuzde((100 * d.tam_elektrikli) / d.sayi)} kadarında bütün seferler elektrikli. Denemelerin %90'ında oran ${yuzde(d.Re.p5)} ile ${yuzde(d.Re.p95)} arasında, en kötüsünde ${yuzde(d.Re.en_dusuk, 2)}.`),
     grafik,
     el("div", { class: "kaydir" }, el("table", {}, bas(["Sınıf"], ["Seçili, kWh", 1], ["Gereken, %5", 1], ["Gereken, orta", 1], ["Gereken, %95", 1], ["Seçili batarya yetti", 1], ["Sınıfın üst sınırı yetti", 1]),
@@ -50,10 +50,9 @@ function paylasimTasarimi(t, temel, ad) {
   const cok = Object.entries(t.adet), degisen = [...new Set([...Object.keys(t.sarj_kw), ...Object.keys(temel.sarj_kw)])].filter((i) => t.sarj_kw[i] !== temel.sarj_kw[i]).sort((a, b) => ad[a].localeCompare(ad[b], "tr"));
   const kw = (o, i) => (o[i] ? sayi(o[i]) : "–");
   return el("div", {}, el("h2", { class: "ara-baslik" }, "MILP paylaşımı baştan bilseydi"),
-    aciklama(`Kayıtlı temel koşullar, tüm ağ. ${t.unite} ünite, ${milyon(t.Z_tl)} milyon TL/yıl; paylaşımsız çözümden ${milyon(t.Z_tl - temel.Z_tl)} milyon TL pahalı. Elektrikli sefer ${yuzde(t.Re_pct, 2)}, bataryalar ${siniflar(t.batarya_kwh).map((k) => sayi(t.batarya_kwh[k])).join(" / ")} kWh. `
+    aciklama(`Tüm ağ, yalnızca hafta içi gününe göre. ${t.unite} ünite, ${milyon(t.Z_tl)} milyon TL/yıl; paylaşımsız çözümden ${milyon(t.Z_tl - temel.Z_tl)} milyon TL pahalı. Elektrikli sefer ${yuzde(t.Re_pct, 2)}, bataryalar ${siniflar(t.batarya_kwh).map((k) => sayi(t.batarya_kwh[k])).join(" / ")} kWh. `
       + (cok.length ? `Birden çok ünite: ${cok.map(([i, n]) => `${ad[i]} ${n}`).join(", ")}. ` : "Hiçbir iskelede birden çok ünite gerekmiyor, güçler yeniden dağıtılıyor. ")
       + (t.cozum === "en iyi" ? "En iyi olduğu kanıtlandı." : `En iyi olduğu kanıtlanmadı; en iyi çözümden en çok ${yuzde((100 * (t.Z_tl - t.alt_sinir_tl)) / t.Z_tl, 2)} pahalı.`)),
-    ["KINALIADA", "MALTEPE"].every((i) => degisen.includes(i)) && aciklama("Kınalıada ile Maltepe birbirinin yerine geçebilir, maliyet aynı kalır."),
     el("table", { class: "oncelik" }, bas(["Gücü değişen iskele"], ["Paylaşımsız, kW", 1], ["Paylaşımla, kW", 1]),
       el("tbody", {}, degisen.map((i) => el("tr", {}, el("td", {}, ad[i]), hucre(kw(temel.sarj_kw, i)), hucre(kw(t.sarj_kw, i)))))));
 }
@@ -80,6 +79,6 @@ function yuk({ yuk: y }, ad, kayit, temel) {
 
 export function dayaniklilikSayfasi(kap, D) {
   const k = D.sonuclar.dayaniklilik, ad = D.sonuclar.iskele_ad, grafik = el("div", { class: "grafik" });
-  kap.append(yaslanma(D.dayaniklilik, k), ariza(D.dayaniklilik, ad), ...(k ? [birlikte(k.deneme, grafik)] : []), yuk(D.dayaniklilik, ad, k?.paylasim, D.sonuclar.senaryolar.find((s) => s.kod === D.sonuclar.temel_senaryo)));
+  kap.append(yaslanma(D.dayaniklilik, k), ariza(D.dayaniklilik, ad), ...(k ? [birlikte(k.deneme, grafik)] : []), yuk(D.dayaniklilik, ad, k?.paylasim, k?.paylasim.paylasimsiz));
   if (k) dagilim(grafik, k.deneme.Re_pct, { adim: 0.5, baslik: "elektrikli sefer oranı", yaz: (v) => yuzde(v) });
 }

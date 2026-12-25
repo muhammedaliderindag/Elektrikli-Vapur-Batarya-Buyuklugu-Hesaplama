@@ -21,7 +21,7 @@ def test_ornek_hesap_ek5():
     assert energy.diesel_co2_kg(mech) == pytest.approx(90.1, abs=0.2)
     grid = mech / 0.90
     assert grid == pytest.approx(148.1, abs=0.1)
-    assert energy.grid_co2_kg(grid) == pytest.approx(70.2, abs=0.1)
+    assert energy.grid_co2_kg(grid, energy.GRID_EF_DAGITIM_2022) == pytest.approx(70.2, abs=0.1)
 
 
 def test_kubik_guc_iliskisi():

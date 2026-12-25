@@ -14,6 +14,7 @@ from vapur_opt.instance import Instance, Trip, Vessel, paylasimli_ornek, toy_ins
 from vapur_opt.metrics import electric_share
 from vapur_opt.milp import solve_milp
 from vapur_opt.panel import Karar, Secim
+from vapur_opt.senaryo import CHARGER_COST_TL_YR
 from vapur_opt.simulate import simulate
 
 
@@ -25,11 +26,12 @@ def temel():
 
 
 def test_yaslanma_yeni_bataryada_kayitli_sonuc_ve_pay_kadar_dayanir(temel):
-    inst, sarj, bat = temel
+    inst, sarj, _ = temel
+    bat = {k: 1.1 * max(d.gereken_kwh(inst, sarj, v) for v in inst.vessels if v.vessel_class == k) for k in inst.classes}      # %10 payli batarya
     y = d.yaslanma(inst, sarj, bat)
     assert y["kapasite"][0]["Re_pct"] == 100
     eksik = [r["eksik_kwh_gun"] for r in y["kapasite"]]
-    assert eksik == sorted(eksik) and eksik[-1] > 0
+    assert all(a <= b + 1e-6 for a, b in zip(eksik, eksik[1:])) and eksik[-1] > 0
     pay = min(s["pay_pct"] for s in y["siniflar"].values()) / 100
     for f, yeter in ((1 - pay + 1e-4, True), (1 - pay - 1e-3, False)):
         assert (d._ozet(inst, sarj, {k: f * b for k, b in bat.items()})["yetmeyen_gemi"] == 0) == yeter
@@ -56,10 +58,12 @@ def test_bol_uniteyle_paylasim_simulasyonla_ayni(temel, olcek):
     assert electric_share(bol, p) == pytest.approx(electric_share(inst, s), abs=0.11)      # LP eksigi baska sefere kaydirabilir
 
 
-def test_tek_unite_paylasilinca_kayitli_karar_yetmez(temel):
+def test_tek_unite_paylasilinca_kayitli_sonuc(temel):
     inst, sarj, bat = temel
     tek = d.paylasimli(inst, sarj, bat)
-    assert tek["yetmeyen_gemi"] > 0 and tek == pytest.approx(panel.sonuclar()["dayaniklilik"]["paylasim"]["tek_unite"])
+    assert tek == pytest.approx(panel.sonuclar()["dayaniklilik"]["paylasim"]["tek_unite"], abs=1e-6)
+    zayif = {i: 0 for i in sarj}      # butun uniteler 500 kW: paylasim sonucu kotulestirir
+    assert d.paylasimli(inst, zayif, bat)["eksik_kwh_gun"] > d._ozet(inst, zayif, bat)["eksik_kwh_gun"] + 1
 
 
 def es_zamanli(adet: int, gemi: int = 3) -> Instance:
@@ -91,7 +95,7 @@ def test_unite_adedi_yalnizca_paylasim_acikken():
     with pytest.raises(HTTPException):
         panel.simule(Karar(secim=Secim(ag="HALIC"), **k))
     g = panel.simule(Karar(secim=Secim(ag="HALIC", girdi={"paylasim": True}), **k))
-    assert g["adet"] == {"USKUDAR": 2} and g["kalemler_tl"]["sarj"] == pytest.approx(1_800_000) and g["dogrulama"]["ok"]
+    assert g["adet"] == {"USKUDAR": 2} and g["kalemler_tl"]["sarj"] == pytest.approx(2 * CHARGER_COST_TL_YR[0]) and g["dogrulama"]["ok"]
 
 
 def test_kayitli_paylasimli_cozum_panelde_ayni():
@@ -99,7 +103,7 @@ def test_kayitli_paylasimli_cozum_panelde_ayni():
     r = panel._referans(s)
     g = panel.simule(Karar(secim=s, sarj_kw=r["sarj_kw"], adet=r["adet"], batarya_kwh=r["batarya_kwh"]))
     assert g["Z_tl"] == pytest.approx(r["Z_tl"], rel=1e-6) and g["dogrulama"]["ok"]
-    assert g["Z_tl"] >= 449_070_741 - 1        # paylasim kisiti maliyeti dusuremez
+    assert g["Z_tl"] >= panel.sonuclar()["dayaniklilik"]["paylasim"]["paylasimsiz"]["alt_sinir_tl"] - 1        # paylasim kisiti maliyeti dusuremez
 
 
 def test_iskele_yuku_sarj_enerjisiyle_tutarli(temel):
@@ -108,7 +112,7 @@ def test_iskele_yuku_sarj_enerjisiyle_tutarli(temel):
     assert y["toplam"]["tepe_kw"] >= y["iskeleler"][0]["tepe_kw"] == max(i["tepe_kw"] for i in y["iskeleler"])
     for i in y["iskeleler"]:       # tek gemi baglıyken unite gucu asilamaz
         assert i["tepe_kw"] <= i["kw"] * i["ayni_anda"] + 1e-6 and (i["ayni_anda"] > 1 or i["asim_dk"] == 0)
-    s = simulate(replace(inst, gece_sarji=True), sarj, bat, "ihtiyac")["objective"] - simulate(inst, sarj, bat, "ihtiyac")["objective"]
+    s = simulate(inst, sarj, bat, "ihtiyac")["objective"] - simulate(replace(inst, gece_sarji=False), sarj, bat, "ihtiyac")["objective"]
     assert s == pytest.approx(inst.days * inst.elec_price * y["gece"]["toplam_kwh"])
 
 
@@ -121,7 +125,7 @@ def test_gece_sarjli_milp_butun_seceneklerin_en_iyisi():
 def test_gece_sarji_panelde_ayri_kalem_ve_toplama_dahil():
     def g(**girdi):
         return panel.simule(Karar(secim=Secim(ag="HALIC", girdi=girdi), sarj_kw={"USKUDAR": 500}, batarya_kwh={"orta": 1000}))
-    a, b = g(), g(gece_sarji=True)
+    a, b = g(gece_sarji=False), g()
     assert "gece" not in a["kalemler_tl"] and b["kalemler_tl"]["gece"] > 0 and b["dogrulama"]["ok"]
     assert sum(b["kalemler_tl"].values()) == pytest.approx(b["Z_tl"]) == pytest.approx(a["Z_tl"] + b["kalemler_tl"]["gece"])
 

@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
-from vapur_opt import ag, iskele, metrics, senaryo, sentetik, tarife, zincir
+from vapur_opt import ag, energy, iskele, metrics, senaryo, sentetik, tarife, zincir
 from vapur_opt import tarife_tanim as TT
 from vapur_opt.check import tum_secenekler, verify
 from vapur_opt.ga import run_ga
@@ -92,7 +92,47 @@ def test_hiz_profili_mesafeyi_karsilar():
     assert not capped
     assert v.sum() * sentetik.DT_S / 3600 == pytest.approx(3.0, rel=0.02)
     e = sentetik.leg_energy(3.0, 20, cls)
-    assert 150 < e["energy_kwh"] < 400
+    assert e["delay_min"] == 0
+    # 9 knotta sabit hizla seyrin enerjisinden biraz fazla: hizlanma ve manevra payi
+    sabit = (energy.propulsion_power_kw(9, cls.p_ref_kw, cls.v_ref_kn) / senaryo.DRIVETRAIN_EFF + cls.hotel_kw) / 3
+    assert sabit < e["energy_kwh"] < 1.8 * sabit
+
+
+def test_yetisemeyen_bacak_mesafeyi_en_yuksek_hizla_tamamlar():
+    """1 deniz mili 3 dakikada alinamaz: enerji eksik sayilmaz, gecikme yazilir."""
+    cls = sentetik.SINIFLAR["buyuk"]
+    v, capped = sentetik.speed_profile(1.0, 3, cls)
+    e = sentetik.leg_energy(1.0, 3, cls)
+    assert capped and v.max() == pytest.approx(cls.v_max_kn) and v.sum() * sentetik.DT_S / 3600 == pytest.approx(1.0, abs=cls.v_max_kn * sentetik.DT_S / 3600)      # en cok bir adim
+    assert e["delay_min"] == pytest.approx(len(v) * sentetik.DT_S / 60 - 3, abs=0.2) and e["delay_min"] > 1
+
+
+def test_sinif_gucu_yayimlanan_makine_gucunun_yuzde_85i():
+    for k, kn, kw in (("buyuk", 14, 1103), ("orta", 13, 736)):
+        c = sentetik.SINIFLAR[k]
+        assert energy.propulsion_power_kw(kn, c.p_ref_kw, c.v_ref_kn) == pytest.approx(0.85 * kw, rel=0.01)
+
+
+def test_mesafe_ibb_hat_cizgisinden_ve_kus_ucusundan_kisa_degil():
+    piers = {p["pier_id"]: p for p in iskele.piers_from_kml(KML)}
+    d = pd.read_csv(ag.DATA / "hat_mesafeleri.csv")
+    sef = ag.load()["seferler"]
+    cift = {tuple(sorted(c)) for c in zip(sef.dep_pier_id, sef.arr_pier_id)}
+    assert cift <= {tuple(sorted(c)) for c in zip(d.a, d.b)}                     # tarifedeki her cift hatta bulundu
+    for r in d.itertuples():
+        assert r.nm >= 0.999 * iskele.haversine_m(piers[r.a]["lat"], piers[r.a]["lon"], piers[r.b]["lat"], piers[r.b]["lon"]) / 1852
+
+
+def test_ayri_basilmis_parantez_ve_gece_seferi(parsed):
+    """Rapor 2'deki uc okuma hatasi: H04 gece yarisindan sonra ve donusleri var, H13/H28'de ayri basilmis parantezler."""
+    runs, _ = parsed
+    h04 = [r for r in runs if r.line_id == "H04"]
+    assert any(r.stops[-1].minute > 28 * 60 for r in h04)                        # 04:55 ertesi gune yazilir
+    s = ag.load()["seferler"].query("line_id == 'H04' and day_type == 'pazar'")
+    assert (s.dep_pier_id == "BESIKTAS").sum() == (s.arr_pier_id == "BESIKTAS").sum() == len(h04)      # her gidisin donusu var
+    for r in runs:
+        dk = [s.minute for s in r.stops if s.minute is not None]
+        assert dk == sorted(dk), r.run_id
 
 
 def test_zincir_her_seferi_bir_kez_kapsar():
@@ -125,7 +165,7 @@ def test_batarya_ust_siniri_uygulanir():
 def test_kayitli_zincir_modelin_zinciriyle_ayni(gun):
     z = pd.read_csv(ag.DATA / "sefer_zinciri.csv").query("day_type == @gun")
     kayitli = {v: [(t.split("-", 1)[1] if "BOS" in t else t, w) for t, w in zip(g.trip_id, g.wait_min)] for v, g in z.groupby("vessel_id")}
-    model = {v.vessel_id: [(t.trip_id, round(60 * t.wait_h)) for t in v.trips] for v in ag.build_instance(ag.load(), day=gun).vessels}
+    model = {v.vessel_id: [(t.trip_id, round(60 * t.wait_h)) for t in v.trips] for v in ag.build_instance(ag.load(), day=gun, girdi=ag.Girdi(baglanti_dk=0)).vessels}
     assert kayitli == model
 
 

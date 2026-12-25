@@ -8,10 +8,10 @@ from .simulate import eksigi_yerlestir, simulate
 EPS = 1e-3
 
 
-def electric_share(inst: Instance, sol: dict) -> float:
-    """Re: bataryadan karsilanamayan enerji olmadan (u = 0) tamamlanan seferlerin orani (%).
+def _tamamlanan(inst: Instance, sol: dict) -> list[tuple[float, str, bool]]:
+    """Her yolculu bacak icin (gun payi, gemi hareketi, bataryayla tamamlandi mi). Bos seyir sayilmaz.
 
-    Cozumun kendi u dagilimi kullanilmaz: maliyet yalnizca toplam u'ya bagli oldugundan MILP eksik
+    Bataryadan karsilanamayan enerji yoksa (u = 0) bacak tamamlanmistir. Cozumun kendi u dagilimi kullanilmaz: maliyet yalnizca toplam u'ya bagli oldugundan MILP eksik
     enerjinin tamamini tek sefere yigabilir ve Re oldugundan yuksek cikar. Ayni sarj/batarya karari
     simule edilir; eksik enerji, bataryanin yetmedigi seferde sayilir.
     """
@@ -19,8 +19,23 @@ def electric_share(inst: Instance, sol: dict) -> float:
         tr = eksigi_yerlestir(inst, sol["battery_kwh"], sol["trajectories"])
     else:
         tr = simulate(inst, sol["chargers"], sol["battery_kwh"], "ihtiyac")["trajectories"]
-    ok = sum(v.pay * sum(u <= EPS for u in tr[v.vessel_id]["u"]) for v in inst.vessels)
-    return 100.0 * ok / sum(v.pay * len(v.trips) for v in inst.vessels)
+    legs = inst.notes.get("legs", {})
+    return [(v.pay, (v.vessel_id, legs.get(t.trip_id, {}).get("run_id", t.trip_id)), u <= EPS) for v in inst.vessels for t, u in zip(v.trips, tr[v.vessel_id]["u"])
+            if legs.get(t.trip_id, {}).get("line_id") != "BOS"]
+
+
+def electric_share(inst: Instance, sol: dict) -> float:
+    """Re: bataryadan karsilanamayan enerji olmadan tamamlanan yolculu bacaklarin orani (%)."""
+    b = _tamamlanan(inst, sol)
+    return 100.0 * sum(p for p, _, ok in b if ok) / sum(p for p, *_ in b)
+
+
+def sailing_share(inst: Instance, sol: dict) -> float:
+    """Butun bacaklari bataryayla tamamlanan gemi hareketlerinin (tarifedeki bir kalkistan son varisa) orani (%)."""
+    h: dict = {}
+    for p, ad, ok in _tamamlanan(inst, sol):
+        h[ad] = (p, ok and h.get(ad, (p, True))[1])
+    return 100.0 * sum(p for p, ok in h.values() if ok) / sum(p for p, _ in h.values())
 
 
 def charger_share(inst: Instance, sol: dict) -> float:
@@ -32,7 +47,7 @@ def optimality_gap(z_ga: float, z_milp: float) -> float:
     return 100.0 * (z_ga - z_milp) / z_milp
 
 
-def co2_t_per_year(inst: Instance, sol: dict, ef_kg_per_kwh: float = energy.GRID_EF_DAGITIM_2022,
+def co2_t_per_year(inst: Instance, sol: dict, ef_kg_per_kwh: float = energy.GRID_EF_DAGITIM,
                    drivetrain_eff: float = 0.90) -> dict:
     """Ek 5: dizel referans emisyonu, elektrikli isletme emisyonu ve yillik CO2 azaltimi (t/yil).
 

@@ -65,6 +65,7 @@ def main() -> None:
     # ---- 1. Iskeleler ve mesafeler -------------------------------------------------
     piers = iskele.piers_from_kml(ROOT / "data" / "ham" / "sehir_hatlari_iskeleleri.kml")
     P = {p["pier_id"]: p for p in piers}
+    pd.DataFrame(iskele.hat_mesafeleri(piers, ROOT / "data" / "ham" / "deniz_ulasim_hatlari.geojson")).to_csv(iskele.HAT_MESAFE, index=False)
 
     def dist(a, b):
         return iskele.distance_nm(P[a], P[b])
@@ -162,6 +163,7 @@ def main() -> None:
                         "weather_margin_pct": 0, "mech_kwh": round(e["mech_kwh"], 2),
                         "hotel_kwh": round(e["hotel_kwh"], 2),
                         "max_speed_kn": round(e["max_speed_kn"], 2), "speed_capped": e["speed_capped"],
+                        "delay_min": round(e["delay_min"], 2),
                         "source": "sentetik_trapez_profil"})
     en = pd.DataFrame(en_rows)
     assert not schemas.check_columns(en, "sefer_enerji.csv")
@@ -182,14 +184,14 @@ def main() -> None:
             gap = schemas.has_gap(df.timestamp_utc)
             ts = pd.to_datetime(df.timestamp_utc)
             moving = df[df.sog_kn >= schemas.PIER_MATCH_MAX_SOG_KN]
-            berthed_dep = schemas.is_berthed(df.lat.iloc[0], df.lon.iloc[0], df.sog_kn.iloc[0],
-                                             P[lg["dep_pier_id"]]["lat"], P[lg["dep_pier_id"]]["lon"])
+            # Yanasilan iskele, tarifeye bakmadan butun iskeleler arasindan bulunur
+            bulunan = [schemas.matched_pier(df.lat.iloc[i], df.lon.iloc[i], df.sog_kn.iloc[i], piers) for i in (0, -1)]
             measured = (pd.to_datetime(moving.timestamp_utc).max() - pd.to_datetime(moving.timestamp_utc).min()
                         ).total_seconds() / 60 + sentetik.DT_S / 60 if len(moving) > 1 else float("nan")
             planned = lg["arr_min"] - lg["dep_min"]
             val.append({"trip_id": lg["trip_id"], "vessel_class": cls, "mmsi": mmsi, "planned_min": planned,
                         "true_min": round(true_dur, 2), "measured_min": round(measured, 2),
-                        "outliers_removed": n0 - len(df), "gap_over_5min": gap, "dep_berth_matched": berthed_dep,
+                        "outliers_removed": n0 - len(df), "gap_over_5min": gap, "dep_berth_matched": bulunan[0] == lg["dep_pier_id"], "arr_berth_matched": bulunan[1] == lg["arr_pier_id"],
                         "duration_suspicious": schemas.duration_suspicious(measured, planned)})
             ais_rows += recs
     ais = pd.DataFrame(ais_rows)
@@ -219,14 +221,18 @@ def main() -> None:
         "aktif_iskele_kml": len(piers),
         "kis_tarifesinde_kullanilan_iskele": len(visited),
         "varis_saati_kaynagi": sef.arr_time_source.value_counts().to_dict(),
-        "sure_modeli_dk": {c: {"sabit_dk": round(a, 2), "dk_per_nm": round(b, 2), "esdeger_hiz_kn": round(60 / b, 1)}
+        "sure_modeli_dk": {c: {"sabit_dk": round(a, 2), "dk_per_nm": round(b, 2)}
                            for c, (a, b) in reg.items()},
         "filo_buyuklugu_turetilen": fleet,
         "bos_seyir_sayisi": dict(Counter(dh_df.day_type)) if len(dh_df) else {},
         "hiz_siniri_asilan_bacak": int(en.speed_capped.sum()),
+        "gecikme_dk": {"medyan": round(float(en.delay_min[en.speed_capped].median()), 2), "en_cok": round(float(en.delay_min.max()), 2)},
+        "hat_verisi_olan_iskele_cifti": sum(tuple(sorted(c)) in iskele._hat_nm() for c in {frozenset(x) for x in zip(sef.dep_pier_id, sef.arr_pier_id)}),
+        "iskele_cifti": len({frozenset(x) for x in zip(sef.dep_pier_id, sef.arr_pier_id)}),
         "sentetik_ais": {"bacak": len(v), "mesaj": len(ais), "aykiri_elenen": int(v.outliers_removed.sum()),
                          "bosluklu_bacak": int(v.gap_over_5min.sum()),
                          "kalkis_iskele_eslesme_pct": round(100 * v.dep_berth_matched.mean(), 1),
+                         "varis_iskele_eslesme_pct": round(100 * v.arr_berth_matched.mean(), 1),
                          "sure_MAPE_pct": round(mape, 2), "sure_MAPE_sinif_pct": mape_cls},
     }
     (out / "veri_ozeti.json").write_text(json.dumps(summary, ensure_ascii=False, indent=2, default=str), encoding="utf-8")
