@@ -70,6 +70,16 @@ Maliyetler milyon TL/yıl; üç çözüm de en iyi olarak kanıtlandı. Pazar g�
 hafta içine göre seçilen karar pazar günü 11 gemiye yetmiyor. Ana kararda da pazar günü 2 gemide günde 916 kWh açık kalıyor; model bunu kapatmak
 yerine cezasını ödüyor.
 
+### Bataryayla yapılamayan seferler
+
+Liste: `cikti/tarife_sentetik/yapilamayan_seferler.csv` (hat, saat, gemi, eksik kWh, neden). Panelde seçili karar için Hesap sayfasındadır. Neden, tek başına değişse o bacağı
+elektrikli yapacak şeydir; birden çok olabilir. Batarya bir kez alt sınıra inince geminin sonraki bacakları da genellikle listeye girer.
+
+| Karar | Hafta içi / cumartesi / pazar bacak | Nerede | Neden |
+| --- | --- | --- | --- |
+| 18 ünite (ana sonuç) | 0 / 2 / 12 | 3 gemi-gün, hepsi H16 | 14'ünde hem batarya küçük hem bekleme kısa: 3.000 kWh batarya ya da daha uzun bekleme yeter, daha çok ünite yetmez |
+| En fazla 8 ünite | 5 / 8 / 49 | 12 gemi-gün, 9 hat; en çok H21 (26) ve H20 (12) | 62'sinde ünite yok ya da zayıf, 56'sında ayrıca bekleme kısa; bataryalar zaten sınıfın üst sınırında |
+
 ### Temel hipotez (ödünleşim eğrisi, tüm ağ)
 
 | En fazla ünite | İskele oranı | Elektrikli sefer | Elektrikli gemi hareketi | Z, milyon TL/yıl |

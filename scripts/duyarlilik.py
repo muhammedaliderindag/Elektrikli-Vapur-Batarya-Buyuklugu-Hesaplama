@@ -46,6 +46,7 @@ DURUMLAR = [
     ("Batarya maliyeti", "−%20", {"batarya_maliyet": 0.8}), ("Batarya maliyeti", "+%20", {"batarya_maliyet": 1.2}),
     ("Batarya maliyeti", "−%35 (325 $/kWh)", {"batarya_maliyet": 0.65}), ("Batarya maliyeti", "+%60 (800 $/kWh)", {"batarya_maliyet": 1.6}),
     ("Şarj ünitesi maliyeti", "−%40", {"sarj_maliyet": 0.6}), ("Şarj ünitesi maliyeti", "iki katı", {"sarj_maliyet": 2.0}),
+    ("Bütün yatırım maliyetleri", "−%20 (M−)", {"batarya_maliyet": 0.8, "sarj_maliyet": 0.8}),      # oneri Ek 3; +%20 olan M+ senaryolar_yillik.csv'de
     ("Reel faiz", "%5", _faiz(0.05)), ("Reel faiz", "%10", _faiz(0.10)),
     ("Elektrik fiyatı", "−%20", {"elektrik_tl": 3.27}), ("Elektrik fiyatı", "+%20", {"elektrik_tl": 4.91}),
     ("Ceza", "100 TL/kWh", {"ceza_tl": 100.0}), ("Ceza", "10.000 TL/kWh", {"ceza_tl": 10_000.0}),

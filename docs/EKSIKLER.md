@@ -1,7 +1,7 @@
 # Eksik yazılım işleri
 
 Bu liste, öneri ve İlerleme Raporu 2 ile kodun karşılaştırılmasından çıktı. Yalnızca yazılımla yapılabilecek işleri içerir. AIS alıcısının
-kurulması ve İBB'nin işletme verisi (gerçek filo, gemi-sefer eşleşmesi, yakıt kaydı) listede yoktur. Buradaki hiçbir madde kodlanmadı.
+kurulması ve İBB'nin işletme verisi (gerçek filo, gemi-sefer eşleşmesi, yakıt kaydı) listede yoktur. Tablolardaki maddeler henüz kodlanmadı; yapılanlar en sondadır.
 
 Öncelik: **1** öneride söz verildi ya da sonucu doğrudan etkiliyor; **2** raporu güçlendirir; **3** bekleyebilir.
 
@@ -10,8 +10,6 @@ kurulması ve İBB'nin işletme verisi (gerçek filo, gemi-sefer eşleşmesi, ya
 | # | İş | Öneri | Öncelik | Nerede | Ne zaman biter? |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Her senaryo için batarya–ünite Pareto eğrisi. Bugün eğri yalnızca temel senaryoda var, diğer 15 senaryoda iki nokta var (sınırsız ve 8 ünite). | 2.6 | 1 | `scripts/hafta_sonu.py`, Senaryolar sayfası | 16 senaryonun her birinde en az 6 noktalı eğri CSV'de ve panelde |
-| 2 | Elektrikle yapılamayan seferlerin listesi ve nedenleri (batarya sınırı, kısa bekleme, ünitesiz iskele). Bugün yalnızca oran ve toplam kWh veriliyor. | 5 | 1 | `vapur_opt/metrics.py`, yeni CSV | Seçili karar için her yetmeyen sefer hat, saat, eksik kWh ve nedeniyle listeleniyor |
-| 3 | Bütün maliyetlerin birlikte %20 düştüğü durum (`M-`). Kod destekliyor, çalıştırılmadı. Duyarlılık tablosu maliyetleri tek tek değiştiriyor. | 2.6, Ek 3 | 1 | `scripts/duyarlilik.py` | Temel senaryonun `M-` satırı duyarlılık tablosunda |
 | 4 | Yaz tarifesi. Bütün yıl kış tarifesi sayılıyor. | 3.2, Ek 3 | 1 | `vapur_opt/tarife_tanim.py`; yaz tarifesi PDF'i gerekir | Yaz seferleri tabloda, yıllık model kış ve yaz günlerini ayrı ağırlıklandırıyor |
 | 5 | Tarife kapsamı bütün tablolarda %93,1, hedef %95. Eksik olan: Tuzla–Pendik–Büyükada (s. 18), Boğaz turları (s. 35), arabalı İstinye–Çubuklu (s. 37). | 1.2, Ek 4 | 2 | `vapur_opt/tarife_tanim.py`, `iskele.py` (Tuzla ve Pendik konumu) | Tuzla hattı eklenince oran %95'i geçiyor ya da kapsam tanımı raporda gerekçeleniyor |
 | 6 | Saatlik şebeke emisyon faktörü. Yıllık ortalama (0,462 kg/kWh) kullanılıyor. | 2.5, Ek 5 (ulusal faktör ya da saatlik faktör) | 3 | `vapur_opt/energy.py`, `metrics.co2_t_per_year` | CO₂ gün içi ve gece şarjı için saatlik faktörle ayrı hesaplanıyor |
@@ -43,3 +41,10 @@ kurulması ve İBB'nin işletme verisi (gerçek filo, gemi-sefer eşleşmesi, ya
 | 22 | İki hatta aynı dakikada yazılı bacaklar (ör. H13/H25 Kabataş–Karaköy 17:30). Tarife tek gemi olup olmadığını söylemiyor. | 3 | Etkisi ölçülmedi: çoğu çok bacaklı seferin parçası, silinince gemi zinciri kopuyor. Şehir Hatları'na sorulabilir |
 | 23 | H01'deki `***` dipnotu (Karaköy'den yolcu alınmaz) veri setinde işaretli değil. | 3 | Enerjiyi etkilemez, veri seti yayımlanırsa gerekir |
 | 24 | Batarya ömrü maliyette 10 yıl; yaşlanma varsayımı ise yoğun çalışan gemilerde 5–6 yılda %80 kapasite veriyor. Ömür, kullanıma göre hesaplanıp maliyete bağlanmalı. | 1 | Batarya en büyük maliyet kalemi; erken değişim yıllık maliyeti artırır |
+
+## Yapılanlar
+
+| # | İş | Nerede |
+| --- | --- | --- |
+| 2 | Elektrikle yapılamayan seferlerin listesi ve nedenleri | `metrics.yapilamayan_seferler`, `cikti/tarife_sentetik/yapilamayan_seferler.csv`, panelin Hesap sayfası |
+| 3 | Maliyetlerin birlikte %20 düştüğü durum (`M-`) | `scripts/duyarlilik.py`, `duyarlilik.csv`: "Bütün yatırım maliyetleri" satırı |

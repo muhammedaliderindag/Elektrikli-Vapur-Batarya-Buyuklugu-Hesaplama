@@ -95,7 +95,12 @@ export function hesapSayfasi(kap, D, { sinifSec, kararDegis, gemiSec, uygula }) 
     el("p", { class: "aciklama alt" }, D.secim.sevk === "E" ? "Küçük bataryada toplam maliyet, yetmeyen enerjiye uygulanan ceza yüzünden büyür. Büyük bataryada ise yatırım artar. MILP bu dengeyi bütün sınıflar ve iskeleler için birlikte kurar."
       : "Hibritte yetmeyen enerjiyi dizel tamamlar. Bu yüzden en ucuz batarya, bütün gemilere yeten batarya olmayabilir."));
   if (D.girdi?.paylasim) ozet.append(el("p", { class: "aciklama alt" }, "Gereken kapasite, gemi üniteyi tek başına kullanıyormuş gibi bulunur. Paylaşımın etkisi “Diğer kapasiteler” tablosundadır."));
-  kap.append(ozet, el("div", { class: "yerlesim" }, el("div", { class: "yerlesim-yan tek" }, modul("Adım adım hesap", adimlar(D, k, h)), tablo), girdiFormu(D, uygula)));
+  const y = [...D.sonuc.yapilamayan].sort((a, b) => a.t0 - b.t0);
+  const seferler = modul("Bataryayla yapılamayan seferler", !y.length ? aciklama("Seçili günde bütün yolculu seferler bataryayla yapılabiliyor.") : [
+    aciklama(`${sayi(y.length)} bacakta batarya ${D.secim.sevk === "H" ? "yetmiyor, eksik enerjiyi dizel tamamlıyor" : "yetmiyor"}. Neden sütunu, tek başına değişse o bacağı elektrikli yapacak şeyleri yazar: sınıfın en büyük bataryası, her iskelede en güçlü ünite ya da üniteli iskelelerde bataryayı dolduracak kadar uzun bekleme.`),
+    el("div", { class: "kaydir uzun" }, el("table", {}, bas(["Saat"], ["Hat"], ["Kalkış"], ["Varış"], ["Gemi"], ["Eksik, kWh", 1], ["Neden"]),
+      el("tbody", {}, y.map((r) => el("tr", {}, el("td", {}, saat(r.t0)), el("td", {}, r.hat), el("td", {}, D.ad[r.kalkis]), el("td", {}, D.ad[r.varis]), el("td", {}, r.gemi), hucre(sayi(r.eksik_kwh, r.eksik_kwh < 10 ? 1 : 0)), el("td", {}, r.nedenler.join(", ") || "Birden çok neden birlikte"))))))]);
+  kap.append(ozet, el("div", { class: "yerlesim" }, el("div", { class: "yerlesim-yan tek" }, modul("Adım adım hesap", adimlar(D, k, h)), tablo), girdiFormu(D, uygula)), seferler);
   ihtiyacSeridi(grafik, h.gemiler, { sinif: k, duzeyler: h.duzeyler.map((d) => d.kwh), secili, sec: gemiSec });
 }
 

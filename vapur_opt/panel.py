@@ -139,6 +139,7 @@ def _gosterge(inst: Instance, sol: dict) -> dict:
         "Re_pct": metrics.electric_share(inst, sol), "Ri_pct": metrics.charger_share(inst, sol),
         "karsilanamayan_kwh_gun": sum(sum(t["u"]) for t in tr),
         "co2": metrics.co2_t_per_year(inst, sol),
+        "yapilamayan": metrics.yapilamayan_seferler(inst, sol),
         "dogrulama": {"ok": kontrol["ok"], "hatalar": kontrol["errors"][:5]},
         "sarj_kw": {i: int(inst.charger_kw[j]) for i, j in sol["chargers"].items()},
         "adet": {i: inst.charger_adet[j] for i, j in sol["chargers"].items() if inst.charger_adet[j] > 1} if inst.charger_adet else {},

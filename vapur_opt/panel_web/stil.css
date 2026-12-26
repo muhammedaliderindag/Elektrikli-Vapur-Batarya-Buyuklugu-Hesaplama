@@ -206,6 +206,7 @@ g[role=button]:hover .nokta, g[role=button]:focus-visible .nokta { stroke: var(-
 .girdiler .onay { grid-template-columns: 24px minmax(0, 1fr); min-height: 44px; } .girdiler .onay input { width: 22px; height: 22px; margin: 0; accent-color: var(--macenta); }
 .dugmeler { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .kaydir { overflow-x: auto; scrollbar-width: thin; }
+.kaydir.uzun { max-height: 420px; overflow-y: auto; }
 .formul sup { font-size: .7em; line-height: 0; }
 .sinama td:first-child { min-width: 170px; } .sinama td { vertical-align: top; } .sinama td:last-child { max-width: 80ch; }
 .gecti, .fark-var { white-space: nowrap; font-weight: 600; } .gecti { color: var(--iyi); } .fark-var { color: #8a5300; }

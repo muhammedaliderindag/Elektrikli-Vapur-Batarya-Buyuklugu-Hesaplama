@@ -40,7 +40,7 @@ Panel şarj ünitesi ve batarya seçimini haritada denemeyi, sonucu anında gör
 Sayfaları:
 
 * **Harita:** gün akışı. **Yerleşim:** ünite, batarya ve MILP. **Gemiler:** doluluk.
-* **Hesap:** batarya kapasitesinin adım adım hesabı; gemi gücü, hız üssü, maliyet gibi girdiler buradan değiştirilir.
+* **Hesap:** batarya kapasitesinin adım adım hesabı; gemi gücü, hız üssü, maliyet gibi girdiler buradan değiştirilir. Bataryayla yapılamayan seferler nedenleriyle listelenir.
 * **Dayanıklılık:** batarya yaşlanınca, bir ünite bozulunca ya da girdiler birlikte değişince ne olur; iskelelerin saatlik elektrik yükü.
 * **Senaryolar:** hafta içi, cumartesi ve pazar birlikte çözülen 16 senaryoda maliyet, elektrikli sefer, ünite, batarya ve CO₂ nasıl değişiyor.
 * **Karşılaştırma:** ünite sayısı eğrisi ve genetik algoritma. **Doğruluk:** doğrulama sınamaları, öneri modelinden fark, duyarlılık analizi, iskele öncelik listesi.
@@ -60,9 +60,9 @@ python -m pytest -q tests
 python scripts/demo_sentetik.py --runs 30           # 8 iskeleli oyuncak ağ (v0.1.0)
 python scripts/veri_hazirla.py                      # tarife + KML -> data/islenmis/*.csv
 python scripts/model_calistir.py --runs 30          # alt ağlar, tüm ağ, ünite sayısı eğrisi, genetik algoritma
-python scripts/hafta_sonu.py                        # yalnızca hafta içine göre seçilen kararla fark
+python scripts/hafta_sonu.py                        # yalnızca hafta içine göre seçilen kararla fark, yapılamayan seferlerin listesi
 python scripts/hafta_sonu.py --senaryolar --sure 900   # 16 senaryo, sınırsız ve en fazla 8 ünite
-python scripts/duyarlilik.py                        # 29 durumlu duyarlılık analizi
+python scripts/duyarlilik.py                        # 30 durumlu duyarlılık analizi
 python scripts/dogrulama.py                         # kayıtlı çözümlerin yeniden hesabı, en iyilik (iki çözücü ve tam deneme), enerji
 python scripts/dayaniklilik.py                      # yaşlanma, 1.000 rastgele deneme, paylaşılan ünite
 ```
