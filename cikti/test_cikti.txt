@@ -1,5 +1,5 @@
-tests/test_panel.py: 17 passed in 15.84s
-tests/test_hesap_ve_veriler.py: 28 passed in 47.29s
-tests/test_dayaniklilik.py: 14 passed in 13.24s
-tests/test_temel.py tests/test_model_duzeltmeleri.py: 14 passed in 53.60s
-tests/test_veri.py: 21 passed in 15.22s
+tests/test_panel.py: 17 passed in 17.77s
+tests/test_hesap_ve_veriler.py: 28 passed in 53.74s
+tests/test_dayaniklilik.py: 14 passed in 13.06s
+tests/test_temel.py tests/test_model_duzeltmeleri.py: 15 passed in 59.09s
+tests/test_veri.py: 21 passed in 14.75s

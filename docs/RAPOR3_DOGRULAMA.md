@@ -13,7 +13,7 @@ gerektiğini açıklar. Tarih: 26 Aralık 2026.
 * **İki hipotez de temel senaryoda destekleniyor.** 8 üniteyle (iskelelerin %20'si) seferlerin %99,3'ü elektrikli. GA'nın alt ağlardaki ortalama farkı en çok %0,60.
 * **Hipotez, öneri gereği gece şarjını her iskelede mümkün sayıyor.** Bu varsayım kaldırılınca 8 üniteyle oran %92,8'e iniyor ama %80'in üstünde kalıyor. Raporda yazılmalı.
 * **Hibrit senaryolarda sonuç değişti.** Hipotezi sağlayan çözüm var, ama en ucuz çözüm değil.
-* **Kalan yazılım işleri** [EKSIKLER.md](EKSIKLER.md) belgesinde; hiçbiri kodlanmadı.
+* **Kalan yazılım işleri** [EKSIKLER.md](EKSIKLER.md) belgesinde.
 
 ## 1. Ne sınandı?
 
@@ -34,9 +34,9 @@ gerektiğini açıklar. Tarih: 26 Aralık 2026.
 | --- | --- |
 | Bütün seçenekleri deneme (3 gerçek alt ağ, 5 test ağı) | 8 ağda MILP ile aynı maliyet |
 | İkinci çözücü (CBC) | 8 ağda aynı maliyet |
-| Kayıtlı 305 çözümün baştan hesabı ve kısıt denetimi | 305'i geçti |
+| Kayıtlı 306 çözümün baştan hesabı ve kısıt denetimi | 306'sı geçti |
 | Yeni kod, eski ayarlarla | Rapor 2'nin tüm ağ sonucunu aynen veriyor: 449.070.741 TL |
-| Birim ve bütünlük testleri | 94 testin 94'ü geçti |
+| Birim ve bütünlük testleri | 95 testin 95'i geçti |
 | Önerideki elle hesap (Ek 5) | 5 değerin 5'i tutuyor |
 | Tarife PDF'i | Hücreler yeniden okundu; üç okuma hatası bulundu ve düzeltildi |
 
@@ -125,7 +125,7 @@ Hipotez üç durumda da sağlanıyor. Hibritte denenen kararlar aynı fizikle ç
 | "8 iskele ile seferlerin %99,2'si" | Rapor 2 verisiyle %98,3, yeni veriyle %99,3 |
 | "Hiç şarj ünitesi olmadan da oran %91,8" | Rapor 2 verisiyle %59,2, yeni veriyle %64,7. "Seçenekleri asıl ayıran maliyettir" yorumu geçersiz; ünite gerekiyor |
 | "%100 elektrikli sefer" | Yalnızca hafta içi içindi. Aynı karar pazar günü %91,4 veriyordu |
-| "Bütün çözümler bağımsız kontrol koduyla doğrulandı" | Yeni sonuçlarda her çözüm kararından baştan hesaplandı (305/305) |
+| "Bütün çözümler bağımsız kontrol koduyla doğrulandı" | Yeni sonuçlarda her çözüm kararından baştan hesaplandı (306/306) |
 | Tablo 1'deki mesafeler | İBB hat uzunluklarıyla değişti; `seferler.csv` dosyasından alınmalı |
 | Tablo 2'de Haliç için GA farkı %0,08 | Kayıtlı çıktıda %0,00 |
 | Tarifenin %100'ü aktarıldı (kullanıldıysa) | Kapsam içi tabloların %100'ü, bütün tarifenin %93,1'i. Önerideki %95 hedefi bütün tarifeye göre tutmuyor |

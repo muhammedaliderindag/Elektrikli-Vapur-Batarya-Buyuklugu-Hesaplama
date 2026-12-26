@@ -2,7 +2,7 @@
 
 Kullanim: python scripts/hafta_sonu.py [--sure 900]     (birlikte secilen kararlar ozet.json'dan okunur; once model_calistir.py)
           python scripts/hafta_sonu.py --senaryolar [--surec 6]     (Ek 3'teki 16 senaryo, unite siniri olmadan ve %20 siniriyla)
-Cikti: cikti/tarife_sentetik/hafta_sonu.json; --senaryolar ile senaryolar_yillik.csv
+Cikti: cikti/tarife_sentetik/hafta_sonu.json ve yapilamayan_seferler.csv; --senaryolar ile senaryolar_yillik.csv
 """
 from __future__ import annotations
 
@@ -54,6 +54,22 @@ def hafta_ici_karari(sure: int) -> dict:
     return {"durum": s["status"]} | ozet({i: int(inst.charger_kw[j]) for i, j in sorted(s["chargers"].items())}, bat)
 
 
+def yapilamayan_seferler(kararlar: dict[str, dict]) -> pd.DataFrame:
+    """Her karar icin bataryayla tamamlanamayan seferler, uc gun tipinde; sutunlar metrics.yapilamayan_seferler'den."""
+    d = ag.load()
+    ad, inst = dict(zip(d["iskeleler"].pier_id, d["iskeleler"].name)), ag.yillik_ornek(d)
+    saat = lambda dk: f"{int(dk) // 60 % 24:02d}:{int(dk) % 60:02d}"
+    satirlar = []
+    for karar, k in kararlar.items():
+        s = simulate(inst, {i: inst.secenek(kw) for i, kw in k["sarj_kw"].items()}, k["batarya_kwh"], "ihtiyac")
+        for r in metrics.yapilamayan_seferler(inst, s):
+            gun, gemi = r["gemi"].split(":")
+            satirlar.append({"karar": karar, "gun": gun, "gemi": gemi, "sinif": r["sinif"], "hat": r["hat"], "kalkis": ad[r["kalkis"]], "varis": ad[r["varis"]],
+                             "kalkis_saati": saat(r["t0"]), "varis_saati": saat(r["t1"]), "eksik_kwh": round(r["eksik_kwh"], 1),
+                             "neden": " + ".join(r["nedenler"]) or "Birden çok neden birlikte"})
+    return pd.DataFrame(satirlar)
+
+
 def senaryo_coz(is_: tuple[Scenario, int | None, int]) -> dict:
     """Bir senaryonun yillik cozumu: Ek 4 sutunlari, ardindan sinir, kanit ve gun tipi sutunlari."""
     sc, en_fazla, sure = is_
@@ -94,6 +110,7 @@ def main() -> None:
     sinirli = next(c for c in egri if c["en_fazla_unite"] == sinir)
     d = {"gun_sayisi": GUN_SAYISI, "filo": yil.filo, "hafta_ici_karari": hafta_ici_karari(sure),
          "ortak_karar": ozet(egri[-1]["sarj"], egri[-1]["batarya_kwh"]), "yuzde20_unite": ozet(sinirli["sarj"], sinirli["batarya_kwh"])}
+    yapilamayan_seferler({a: d[a] for a in ("ortak_karar", "yuzde20_unite")}).to_csv(OUT / "yapilamayan_seferler.csv", index=False)
     (OUT / "hafta_sonu.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(d, ensure_ascii=False, indent=1))
 

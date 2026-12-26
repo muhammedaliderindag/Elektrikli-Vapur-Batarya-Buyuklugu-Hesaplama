@@ -92,6 +92,26 @@ def test_temel_hipotez_gece_sarji_varsayimina_dayanmiyor():
     assert min(x["Re_sarjsiz_pct"] for x in g if x["en_fazla_unite"] == 8) >= 80
 
 
+def test_yapilamayan_seferler_re_ile_tutar_ve_nedeni_giderince_yapilir(d):
+    import csv
+    out = ag.ROOT / "cikti" / "tarife_sentetik"
+    kararlar = json.loads((out / "hafta_sonu.json").read_text(encoding="utf-8"))
+    kayit = list(csv.DictReader((out / "yapilamayan_seferler.csv").open(encoding="utf-8")))
+    inst = ag.yillik_ornek(d)
+    for ad in ("ortak_karar", "yuzde20_unite"):
+        k = kararlar[ad]
+        sarj = {i: inst.secenek(kw) for i, kw in k["sarj_kw"].items()}
+        s = simulate(inst, sarj, k["batarya_kwh"], "ihtiyac")
+        r = metrics.yapilamayan_seferler(inst, s)
+        assert len(r) == sum(not ok for *_, ok in metrics._tamamlanan(inst, s)) > 0
+        assert [(x["hat"], round(x["eksik_kwh"], 1)) for x in r] == [(x["hat"], float(x["eksik_kwh"])) for x in kayit if x["karar"] == ad]
+        en_buyuk = simulate(inst, sarj, {c: max(inst.levels_for(c)) for c in inst.classes}, "ihtiyac")
+        hala = {x["sefer"] for x in metrics.yapilamayan_seferler(inst, en_buyuk)}
+        assert all(("Batarya küçük" in x["nedenler"]) == (x["sefer"] not in hala) for x in r)
+    bos = simulate(inst, {}, {c: 0.0 for c in inst.classes}, "ihtiyac")      # bataryasiz: hicbir bacak yapilamaz
+    assert len(metrics.yapilamayan_seferler(inst, bos)) == len(metrics._tamamlanan(inst, bos))
+
+
 def test_hibritte_eksik_enerji_dizel_yakar(d):
     hat = ag.ALT_AGLAR["HALIC"]
     h = ag.build_instance(d, hat, scenario=Scenario("H", "LFP", 10, "M0"))

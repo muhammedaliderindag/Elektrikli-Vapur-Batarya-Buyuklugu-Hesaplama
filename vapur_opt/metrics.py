@@ -1,6 +1,8 @@
 """Performans gostergeleri (oneri Ek 5)."""
 from __future__ import annotations
 
+from dataclasses import replace
+
 from . import energy
 from .instance import Instance
 from .simulate import eksigi_yerlestir, simulate
@@ -36,6 +38,43 @@ def sailing_share(inst: Instance, sol: dict) -> float:
     for p, ad, ok in _tamamlanan(inst, sol):
         h[ad] = (p, ok and h.get(ad, (p, True))[1])
     return 100.0 * sum(p for p, ok in h.values() if ok) / sum(p for p, _ in h.values())
+
+
+def yapilamayan_seferler(inst: Instance, sol: dict) -> list[dict]:
+    """Bataryayla tamamlanamayan yolculu bacaklar (Re'nin saymadiklari) ve nedenleri.
+
+    Neden, tek basina degisince o bacagi elektrikli yapan seydir: sinifin en buyuk bataryasi, her iskelede en guclu unite ya da
+    uniteli iskelelerde bataryayi dolduracak kadar uzun bekleme. Birden cok neden cikabilir; hicbiri tek basina yetmiyorsa liste bostur.
+    """
+    sarj, bat, legs = sol["chargers"], sol["battery_kwh"], inst.notes.get("legs", {})
+
+    def eksik(ornek: Instance, unite: dict, batarya: dict) -> dict:
+        tr = simulate(ornek, unite, batarya, "ihtiyac")["trajectories"]
+        return {t.trip_id: u for v in ornek.vessels for t, u in zip(v.trips, tr[v.vessel_id]["u"])}
+
+    yalin = replace(inst, charger_adet=None)      # paylasim aciksa nedenler gemi basina guc siniriyla aranir
+    if inst.charger_adet:
+        tr = eksigi_yerlestir(inst, bat, sol["trajectories"])
+        simdi = {t.trip_id: u for v in inst.vessels for t, u in zip(v.trips, tr[v.vessel_id]["u"])}
+    else:
+        simdi = eksik(yalin, sarj, bat)
+    if max(simdi.values()) <= EPS:
+        return []
+    guclu = max(range(len(inst.charger_kw)), key=lambda j: inst.charger_kw[j])
+    uzun = replace(yalin, vessels=[replace(v, trips=[replace(t, wait_h=24.0) if t.wait_pier in sarj else t for t in v.trips]) for v in inst.vessels])
+    dene = {"Batarya küçük": eksik(yalin, sarj, {k: max(inst.levels_for(k)) for k in inst.classes}),
+            "Ünite yok ya da zayıf": eksik(yalin, dict.fromkeys(inst.piers, guclu), bat),
+            "Bekleme kısa": eksik(uzun, sarj, bat)}
+    if inst.charger_adet:
+        dene = {"Ünite paylaşılıyor": eksik(yalin, sarj, bat)} | dene
+    out = []
+    for v in inst.vessels:
+        for t in v.trips:
+            b = legs.get(t.trip_id, {})
+            if simdi[t.trip_id] > EPS and b.get("line_id") != "BOS":
+                out.append({"gemi": v.vessel_id, "sinif": v.vessel_class, "sefer": t.trip_id, "hat": b.get("line_id"), "kalkis": b.get("dep_pier_id"), "varis": b.get("arr_pier_id"),
+                            "t0": b.get("dep_min"), "t1": b.get("arr_min"), "eksik_kwh": float(simdi[t.trip_id]), "nedenler": [ad for ad, u in dene.items() if u[t.trip_id] <= EPS]})
+    return out
 
 
 def charger_share(inst: Instance, sol: dict) -> float:

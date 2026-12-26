@@ -8,10 +8,10 @@ değişince sonuç ne kadar değişiyor. Aynı içerik panelin **Hesap** ve **Do
 ## Kısa sonuç
 
 * **Eniyileme doğru çalışıyor.** MILP, bütün seçeneklerin denendiği 8 ağın hepsinde aynı en düşük maliyeti buldu. İki ayrı çözücü (HiGHS ve CBC) de aynı sonucu verdi.
-* **Kayıtlı 305 çözümün 305'i** kararlarından baştan hesaplanınca aynı maliyeti ve elektrikli sefer oranını veriyor, bütün kısıtları sağlıyor.
+* **Kayıtlı 306 çözümün 306'sı** kararlarından baştan hesaplanınca aynı maliyeti ve elektrikli sefer oranını veriyor, bütün kısıtları sağlıyor.
 * **Enerji modelinin gerçek hatası bilinmiyor.** Bunu ölçmek için AIS kaydı ya da gemi yakıt verisi gerekir.
-* **Maliyeti en çok gemi gücü, sefer planı ve batarya fiyatı değiştiriyor.** Elektrikli sefer oranı denenen 29 durumun hepsinde en az %98,3.
-* **14 iskele, denenen 29 durumun hepsinde seçiliyor.**
+* **Maliyeti en çok gemi gücü, sefer planı ve batarya fiyatı değiştiriyor.** Elektrikli sefer oranı denenen 30 durumun hepsinde en az %98,3.
+* **14 iskele, denenen 30 durumun hepsinde seçiliyor.**
 
 Yeniden üretmek için (önce `model_calistir.py`, `hafta_sonu.py --senaryolar` ve `duyarlilik.py` çalışmış olmalı):
 
@@ -53,7 +53,7 @@ B20 için hesap (kod: `vapur_opt/batarya.py`):
 | Bütün seçenekleri deneme, Adalar, en çok 3 ünite | 134.568 seçenek, aynı sonuç (458,0 milyon TL) |
 | Bütün seçenekleri deneme, 5 sentetik test ağı | Her birinde 656.100 seçenek, 5 ağda aynı sonuç |
 | İkinci çözücü (CBC), aynı 8 ağ | Fark en çok %0,0000002 |
-| Kayıtlı çözümlerin yeniden hesabı (Ek 4) | 305 çözümün 305'i geçti (244 ana sonuç, 32 senaryo, 29 duyarlılık) |
+| Kayıtlı çözümlerin yeniden hesabı (Ek 4) | 306 çözümün 306'sı geçti (244 ana sonuç, 32 senaryo, 30 duyarlılık) |
 | Genetik algoritmanın MILP'e farkı, alt ağlar | Ortalama en çok %0,60 (hedef %5'in altı) |
 | Genetik algoritmanın MILP'e farkı, tüm ağ | Ortalama %1,61, en kötü çalıştırma %12,22 |
 | Önerideki elle hesap (Ek 5) | 5 değerin 5'i tutuyor |
@@ -110,7 +110,7 @@ geceleri 29 saat çalışması gerekirdi, yani orada daha güçlü ya da birden 
 
 ## 3. Girdiler değişince sonuç ne kadar değişiyor?
 
-Her satırda tek girdi değiştirildi ve tüm ağ, üç gün tipi birlikte, MILP ile yeniden çözüldü. 29 çözümün 28'i en iyi olarak kanıtlandı; "bağlantı süresi yok" satırı süre sınırında durdu ve en iyiden en çok %0,04 pahalı olabilir.
+"Bütün yatırım maliyetleri" dışında her satırda tek girdi değiştirildi ve tüm ağ, üç gün tipi birlikte, MILP ile yeniden çözüldü. 30 çözümün 29'u en iyi olarak kanıtlandı; "bağlantı süresi yok" satırı süre sınırında durdu ve en iyiden en çok %0,04 pahalı olabilir.
 "Temel kararla", temel çözümün ünite ve bataryaları hiç değiştirilmezse elektrikli yapılabilen sefer oranıdır.
 
 | Girdi | Değer | Gemi | Z, milyon TL/yıl | Fark | Büyük / orta / küçük, kWh | Ünite | Elektrikli sefer | Temel kararla | En iyiden en çok |
@@ -130,6 +130,7 @@ Her satırda tek girdi değiştirildi ve tüm ağ, üç gün tipi birlikte, MILP
 | Batarya maliyeti | +%60 (800 $/kWh) | 69 | 1.032,9 | +%33 | 2.000 / 1.250 / 750 | 18 | %99,87 | %99,87 | %0,01 |
 | Şarj ünitesi maliyeti | −%40 | 69 | 758,7 | −%2,3 | 2.000 / 1.250 / 750 | 18 | %99,87 | %99,87 | %0,01 |
 | Şarj ünitesi maliyeti | iki katı | 69 | 821,9 | +%5,8 | 2.000 / 1.250 / 750 | 18 | %99,87 | %99,87 | %0 |
+| Bütün yatırım maliyetleri | −%20 (M−) | 69 | 682,3 | −%12,2 | 2.000 / 1.250 / 750 | 18 | %99,87 | %99,87 | %0,01 |
 | Reel faiz | %5 | 69 | 711,2 | −%8,4 | 2.000 / 1.250 / 750 | 18 | %99,87 | %99,87 | %0,01 |
 | Reel faiz | %10 | 69 | 822,9 | +%5,9 | 2.000 / 1.250 / 750 | 18 | %99,87 | %99,87 | %0 |
 | Elektrik fiyatı | −%20 | 69 | 727,6 | −%6,3 | 2.000 / 1.250 / 750 | 18 | %99,87 | %99,87 | %0,01 |
@@ -151,25 +152,27 @@ Tablodan çıkanlar:
 * **En kısa bekleme** en belirleyici varsayımlardan. 1 dakikada gemi sayısı 69'dan 65'e iner, gemi başına sefer artar; büyük sınıfa 3.000 kWh gerekir
   ve maliyet %60 artar.
 * **Birim maliyetler, faiz ve elektrik fiyatı** maliyeti değiştiriyor; batarya düzeyleri ve ünite sayısı (18) aynı kalıyor.
+* **Yatırım maliyetleri birlikte %20 değişince** (öneri Ek 3) maliyet 682,3 ile 871,2 milyon TL/yıl arasında kalıyor; ünite sayısı (18) ve bataryalar değişmiyor. Üst uç
+  `senaryolar_yillik.csv` dosyasındaki `E-LFP-H10-M+` senaryosudur. Elektrik fiyatı bu değişime girmiyor; etkisi ayrı satırda.
 * **Bağlantı süresi** olmadan 26 ünite ve daha küçük bataryalar seçiliyor. Bu süre ölçülmedi; gerçek değeri sonucu değiştirir.
 * **LFP 0,5C ile sınırlanırsa** maliyet %14,7 artıyor. Kullanılan fizibilite çalışması sürekli şarj için bu sınırı yazıyor.
-* **Temel karar** 29 durumun 27'sinde seferlerin en az %98,9'unu elektrikli tutuyor. İstisnalar: Rapor 2 güç değerleri (%93,6) ve 1 dakikalık bekleme (%95,95).
+* **Temel karar** 30 durumun 28'inde seferlerin en az %98,9'unu elektrikli tutuyor. İstisnalar: Rapor 2 güç değerleri (%93,6) ve 1 dakikalık bekleme (%95,95).
 
 ### Şarj iskelesi öncelik listesi
 
-29 çözümün kaçında iskeleye ünite kuruldu:
+30 çözümün kaçında iskeleye ünite kuruldu:
 
 | Seçildiği çözüm | İskeleler |
 | --- | --- |
-| 29 / 29 | Anadolu Kavağı, Aşiyan, Beykoz, Beşiktaş, Bostancı, Büyükada, Eminönü, Eyüp Sultan, Kabataş, Kadıköy, Maltepe, Rumeli Kavağı, Sarıyer, Üsküdar |
-| 27 / 29 | Heybeliada |
-| 26 / 29 | Çengelköy |
-| 22 / 29 | İstinye |
-| 20 / 29 | Kınalıada |
-| 10 / 29 | Küçüksu |
-| 7 / 29 | Emirgan |
-| 4 / 29 | Bebek |
-| 1 / 29 | Beylerbeyi, Büyükdere, Kanlıca, Ortaköy, Çubuklu |
+| 30 / 30 | Anadolu Kavağı, Aşiyan, Beykoz, Beşiktaş, Bostancı, Büyükada, Eminönü, Eyüp Sultan, Kabataş, Kadıköy, Maltepe, Rumeli Kavağı, Sarıyer, Üsküdar |
+| 28 / 30 | Heybeliada |
+| 27 / 30 | Çengelköy |
+| 23 / 30 | İstinye |
+| 21 / 30 | Kınalıada |
+| 10 / 30 | Küçüksu |
+| 7 / 30 | Emirgan |
+| 4 / 30 | Bebek |
+| 1 / 30 | Beylerbeyi, Büyükdere, Kanlıca, Ortaköy, Çubuklu |
 
 Sayı bir olasılık değildir. Maliyet satırları temel çözümle aynı ya da ona eş maliyetli yerleşim verdiği için listede ağırlık taşır.
 
@@ -178,4 +181,4 @@ Sayı bir olasılık değildir. Maliyet satırları temel çözümle aynı ya da
 * Rapor 2 ile farklar ve düzeltilecek sayılar: [RAPOR3_DOGRULAMA.md](RAPOR3_DOGRULAMA.md).
 * Filo verisi gelmediği için önerideki B planı uygulandı: sonuçlar tek sayı yerine aralık olarak verilebilir.
 * Yaşlanma, ünite arızası, birlikte değişen girdiler ve iskele yükü: [DAYANIKLILIK.md](DAYANIKLILIK.md).
-* Denenmeyenler: yaz tarifesi, saatlik emisyon faktörü, bütün maliyetlerin birlikte %20 düşmesi, AIS ile gerçek doğrulama.
+* Denenmeyenler: yaz tarifesi, saatlik emisyon faktörü, AIS ile gerçek doğrulama.
