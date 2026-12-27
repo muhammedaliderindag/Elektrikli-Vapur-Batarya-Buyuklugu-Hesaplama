@@ -104,7 +104,7 @@ yetecektir." Öneri, Ri en fazla %20 iken Re en az %80 olan bir çözüm bulunur
   (3 senaryoda %80'in üstünde), ünite sınırı olmadan %79–90. Rapor 2 döneminde 16 senaryonun hepsinde en ucuz çözüm de hipotezi sağlıyordu.
 
 Hibritteki değişimin nedeni maliyet: batarya fiyatı eskisinin yaklaşık iki katı, eksik enerjiyi dizelle karşılamak ise 13 TL/kWh. Model daha küçük batarya seçiyor. Hibritte batarya
-maliyeti ayrıca %6–20 fazla hesaplanıyor, çünkü ömür bütün enerji bataryadan geliyormuş gibi bulunuyor; oranlar bu yüzden olduğundan düşük çıkmış olabilir.
+maliyeti ayrıca %6–26 fazla hesaplanıyor, çünkü ömür bütün enerji bataryadan geliyormuş gibi bulunuyor; oranlar bu yüzden olduğundan düşük çıkmış olabilir.
 
 **Gece şarjı artık varsayım değil, modelin parçası.** Önerinin (7) numaralı kısıtı her gemiyi sabah dolu sayar. Önceki sürüm bunu ünitesiz iskelede geceleyen gemiye de uyguluyordu. Yeni modelde
 gemi üniteli bir iskeleye gider, gidiş dönüş enerjisi düşülür ve bir ünite gecede en çok 8 saat çalışır. Ayrıntı: [DOGRULAMA_VE_DUYARLILIK.md](DOGRULAMA_VE_DUYARLILIK.md).

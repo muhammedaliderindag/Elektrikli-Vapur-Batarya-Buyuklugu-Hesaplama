@@ -98,7 +98,7 @@ elektrikli yapacak şeydir; birden çok olabilir. Batarya bir kez alt sınıra i
 * **Temel hipotez destekleniyor.** 8 üniteyle (iskelelerin %20'si) seferlerin %99,1'i tam elektrikli. %80 hedefi 4 üniteyle (%10) aşılıyor; 2 üniteyle oran %55,1.
 * **Ünite olmadan hiçbir sefer yapılamıyor.** Gece şarjı da ünite gerektirir. Önceki sürümde ünitesiz oran %64,7 idi, çünkü her gemi sabah dolu sayılıyordu. Rapor 2'deki "ünite olmadan da yüksek"
   yorumu geçersiz.
-* Maliyet daha yavaş düşüyor: %20 sınırında Z, sınırsız çözümün 1,4 katı. 8 üniteyle bütün sınıflarda en büyük batarya gerekiyor.
+* Maliyet daha yavaş düşüyor: %20 sınırında Z, sınırsız çözümün 1,4 katı. Farkın dörtte üçü yapılamayan seferlerin cezası, kalanı daha büyük batarya.
 * Az üniteli çözümlerde maliyetin çoğu, yapılamayan seferlerin cezasıdır (1.000 TL/kWh). Bu yüzden 0–6 ünitelik maliyetler gerçek bir bütçe gibi okunmamalı.
 
 ### 16 senaryo (Ek 3, tüm ağ, MILP)
