@@ -11,12 +11,17 @@
   },
   "hafta_ici_karari": {
     "durum": "Optimal",
-    "Z_tl": 1222754434.8856282,
-    "Re_pct": 99.0301806236303,
-    "unite": 16,
-    "Ri_pct": 40.0,
-    "ceza_tl": 522135032.00000054,
-    "azaltim_t_yil": 7180.283699994496,
+    "Z_tl": 1320385052.6740236,
+    "Re_pct": 98.96982833958019,
+    "unite": 18,
+    "Ri_pct": 45.0,
+    "ceza_tl": 555875482.0000038,
+    "batarya_omru": {
+      "buyuk": 8.01477131836712,
+      "kucuk": 9.353656174201433,
+      "orta": 9.106124628386134
+    },
+    "azaltim_t_yil": 6809.378303081779,
     "batarya_kwh": {
       "buyuk": 2000,
       "kucuk": 750,
@@ -33,56 +38,63 @@
       "EMINONU": 1000,
       "EYUPSULTAN": 500,
       "HEYBELIADA": 500,
+      "ISTINYE": 500,
       "KABATAS": 1000,
       "KADIKOY": 500,
-      "KUCUKSU": 500,
-      "MALTEPE": 1000,
+      "KINALIADA": 500,
+      "MALTEPE": 500,
       "RUMELIKAVAGI": 1000,
+      "SARIYER": 500,
       "USKUDAR": 1000
     },
     "gunler": {
       "hafta_ici": {
         "Re_pct": 100.0,
         "yetmeyen_gemi": 0,
-        "eksik_kwh_gun": 4.547473508864641e-13
+        "eksik_kwh_gun": 0.0
       },
       "cumartesi": {
-        "Re_pct": 99.55005624296963,
+        "Re_pct": 99.38132733408324,
         "yetmeyen_gemi": 4,
-        "eksik_kwh_gun": 583.0060000000022
+        "eksik_kwh_gun": 1149.5673333333352
       },
       "pazar": {
-        "Re_pct": 94.03166869671132,
+        "Re_pct": 93.78806333739342,
         "yetmeyen_gemi": 11,
-        "eksik_kwh_gun": 7932.560000000004
+        "eksik_kwh_gun": 8001.580333333342
       }
     }
   },
   "ortak_karar": {
-    "Z_tl": 776746226.8103576,
-    "Re_pct": 99.87331995823145,
+    "Z_tl": 834236114.5066414,
+    "Re_pct": 99.96295206325637,
     "unite": 18,
     "Ri_pct": 45.0,
-    "ceza_tl": 59408842.66666691,
-    "azaltim_t_yil": 7229.32805869629,
+    "ceza_tl": 18671362.000000123,
+    "batarya_omru": {
+      "buyuk": 9.62850011187845,
+      "kucuk": 9.353656174201433,
+      "orta": 9.106124628386134
+    },
+    "azaltim_t_yil": 6866.316579247461,
     "batarya_kwh": {
-      "buyuk": 2000,
+      "buyuk": 2500,
       "kucuk": 750,
       "orta": 1250
     },
     "sarj_kw": {
       "ANADOLUKAVAGI": 1000,
       "ASIYAN": 500,
-      "BESIKTAS": 1000,
+      "BESIKTAS": 500,
       "BEYKOZ": 2000,
-      "BOSTANCI": 1000,
-      "BUYUKADA": 2000,
+      "BOSTANCI": 500,
+      "BUYUKADA": 1000,
       "CENGELKOY": 500,
       "EMINONU": 2000,
       "EYUPSULTAN": 500,
       "HEYBELIADA": 500,
       "ISTINYE": 500,
-      "KABATAS": 1000,
+      "KABATAS": 2000,
       "KADIKOY": 1000,
       "KINALIADA": 500,
       "MALTEPE": 1000,
@@ -94,35 +106,40 @@
       "hafta_ici": {
         "Re_pct": 100.0,
         "yetmeyen_gemi": 0,
-        "eksik_kwh_gun": 3.410605131648481e-13
+        "eksik_kwh_gun": 0.0
       },
       "cumartesi": {
-        "Re_pct": 99.8875140607424,
-        "yetmeyen_gemi": 1,
-        "eksik_kwh_gun": 50.845333333334395
+        "Re_pct": 100.0,
+        "yetmeyen_gemi": 0,
+        "eksik_kwh_gun": 0.0
       },
       "pazar": {
-        "Re_pct": 99.26918392204628,
-        "yetmeyen_gemi": 2,
-        "eksik_kwh_gun": 915.5626666666683
+        "Re_pct": 99.75639464068209,
+        "yetmeyen_gemi": 1,
+        "eksik_kwh_gun": 301.151000000002
       }
     }
   },
   "yuzde20_unite": {
-    "Z_tl": 1018015469.4827346,
-    "Re_pct": 99.29653736239605,
+    "Z_tl": 1143183226.285017,
+    "Re_pct": 99.11294093393666,
     "unite": 8,
     "Ri_pct": 20.0,
-    "ceza_tl": 141095422.3333339,
-    "azaltim_t_yil": 7220.670096370663,
+    "ceza_tl": 250315071.6666668,
+    "batarya_omru": {
+      "buyuk": 10.0,
+      "kucuk": 9.353656174201433,
+      "orta": 10.0
+    },
+    "azaltim_t_yil": 5929.498541039316,
     "batarya_kwh": {
       "buyuk": 3000,
       "kucuk": 750,
       "orta": 1500
     },
     "sarj_kw": {
-      "ANADOLUKAVAGI": 1000,
-      "BOSTANCI": 500,
+      "ANADOLUKAVAGI": 2000,
+      "BOSTANCI": 1000,
       "EMINONU": 2000,
       "KABATAS": 2000,
       "KADIKOY": 2000,
@@ -132,19 +149,19 @@
     },
     "gunler": {
       "hafta_ici": {
-        "Re_pct": 99.73586899101954,
-        "yetmeyen_gemi": 3,
-        "eksik_kwh_gun": 155.76500000000155
+        "Re_pct": 99.57739038563128,
+        "yetmeyen_gemi": 7,
+        "eksik_kwh_gun": 396.61100000000033
       },
       "cumartesi": {
-        "Re_pct": 99.55005624296963,
-        "yetmeyen_gemi": 2,
-        "eksik_kwh_gun": 157.9020000000014
+        "Re_pct": 99.43757030371204,
+        "yetmeyen_gemi": 4,
+        "eksik_kwh_gun": 406.10200000000043
       },
       "pazar": {
-        "Re_pct": 97.01583434835567,
-        "yetmeyen_gemi": 7,
-        "eksik_kwh_gun": 1512.7016666666686
+        "Re_pct": 96.6504263093788,
+        "yetmeyen_gemi": 8,
+        "eksik_kwh_gun": 2091.103333333335
       }
     }
   }

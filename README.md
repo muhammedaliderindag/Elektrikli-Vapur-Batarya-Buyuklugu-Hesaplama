@@ -4,7 +4,7 @@ Elektrikli vapur ağlarında batarya kapasitesi ve şarj iskelesi yerleşiminin 
 (TÜBİTAK 2209-A araştırma önerisi, İstanbul örneği). Sürüm 0.2.0: kış tarifesi ve iskele verisiyle
 veri hattı; enerji, filo ve maliyet verisi **sentetik**, yayımlanan değerlere göre ayarlı (bkz. [docs/SENTETIK_VERI.md](docs/SENTETIK_VERI.md)).
 Her sonuç hafta içi, cumartesi ve pazarı birlikte çözer. Temel model, önerideki (Ek 2) modele gece şarjının elektriğini, iskelede çekilen
-otel yükünü ve 1 dakikalık bağlanma süresini ekler; `ag.ONERI` ön ayarı Ek 2 modelini aynen verir.
+otel yükünü, 1 dakikalık bağlanma süresini, gece şarjının yerini ve gücünü, kullanıma bağlı batarya ömrünü ekler; `ag.ONERI` ön ayarı Ek 2 modelini aynen verir.
 
 ## İçerik
 
@@ -12,7 +12,8 @@ otel yükünü ve 1 dakikalık bağlanma süresini ekler; `ag.ONERI` ön ayarı 
 | --- | --- | --- |
 | `vapur_opt/energy.py` | 2.3, Ek 5 | Güç–hız ilişkisi, sefer enerjisi, dizel ve şebeke CO₂ hesabı |
 | `vapur_opt/instance.py` | Ek 2 | Problem örneği veri yapısı ve sentetik test ağı |
-| `vapur_opt/milp.py` | 2.4, Ek 2 | (1)–(7) kısıtlı MILP modeli, isteğe bağlı ünite paylaşımı (8), PuLP + HiGHS |
+| `vapur_opt/milp.py` | 2.4, Ek 2 | (1)–(7) kısıtlı MILP modeli, isteğe bağlı ünite paylaşımı (8), temel modelde (7) yerine gece kısıtları (9), PuLP + HiGHS |
+| `vapur_opt/cozum.py` | 2.4 | Temel modelin çözümü: gece kısıtları gevşetilmiş model (alt sınır), yerel arama, ardından tam MILP |
 | `vapur_opt/simulate.py` | Ek 2 | Açgözlü şarj simülasyonu ("maks" ve "ihtiyac" kuralları) |
 | `vapur_opt/ga.py` | 2.4, Ek 2 | Genetik algoritma |
 | `vapur_opt/check.py` | Ek 4 | Bağımsız çözüm doğrulama betiği, bütün seçenekleri deneyen arama (ikinci çözücü CBC: `milp.solve_milp(cbc=True)`) |
@@ -61,14 +62,14 @@ python scripts/demo_sentetik.py --runs 30           # 8 iskeleli oyuncak ağ (v0
 python scripts/veri_hazirla.py                      # tarife + KML -> data/islenmis/*.csv
 python scripts/model_calistir.py --runs 30          # alt ağlar, tüm ağ, ünite sayısı eğrisi, genetik algoritma
 python scripts/hafta_sonu.py                        # yalnızca hafta içine göre seçilen kararla fark, yapılamayan seferlerin listesi
-python scripts/hafta_sonu.py --senaryolar --sure 900   # 16 senaryo, sınırsız ve en fazla 8 ünite
-python scripts/duyarlilik.py                        # 30 durumlu duyarlılık analizi
+python scripts/hafta_sonu.py --senaryolar           # 16 senaryo, sınırsız ve en fazla 8 ünite
+python scripts/duyarlilik.py                        # 35 durumlu duyarlılık analizi
 python scripts/dogrulama.py                         # kayıtlı çözümlerin yeniden hesabı, en iyilik (iki çözücü ve tam deneme), enerji
 python scripts/dayaniklilik.py                      # yaşlanma, 1.000 rastgele deneme, paylaşılan ünite
 ```
 
 `veri_hazirla.py` kayıtlı PDF hücrelerini (`data/ara/tarife_hucreleri.json`) kullanır; tarifeyi PDF'ten
-yeniden okumak için `--pdf tarife.pdf` verin (`pip install pdfplumber`). Betikleri bu sırayla çalıştırın: sonrakiler öncekilerin çıktısını okur; hepsi 6 çekirdekle birkaç saat sürer.
+yeniden okumak için `--pdf tarife.pdf` verin (`pip install pdfplumber`). Betikleri bu sırayla çalıştırın: sonrakiler öncekilerin çıktısını okur; hepsi 6 çekirdekle yaklaşık 4 saat sürer.
 
 ## Veri
 

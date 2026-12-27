@@ -6,12 +6,14 @@ seferlerle yeniden kurulur. Tum ag: tum hatlar.
 from __future__ import annotations
 
 from dataclasses import dataclass, replace
+from functools import lru_cache
 from pathlib import Path
 
 import pandas as pd
+import pulp
 
 from . import iskele, senaryo, sentetik, zincir
-from .instance import Instance, Trip, Vessel, paylasimli_ornek
+from .instance import Gece, Instance, Trip, Vessel, gunluk_kullanim, paylasimli_ornek
 from .senaryo import BASE, Scenario
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -29,7 +31,7 @@ ALT_AGLAR = {
 GIRDI_SINIR = {
     "guc": (0.5, 1.5), "otel": (0.0, 2.0), "us": (2.5, 3.5), "batarya_maliyet": (0.2, 3.0), "sarj_maliyet": (0.2, 3.0),
     "elektrik_tl": (0.5, 20.0), "ceza_tl": (50.0, 10_000.0), "donus_dk": (1, 10), "bos_seyir_nm": (0.0, 10.0),
-    "baglanti_dk": (0, 5),
+    "baglanti_dk": (0, 5), "gece_saat": (1.0, 12.0),
 }
 
 
@@ -48,6 +50,10 @@ class Girdi:
     baglanti_dk: int = 1                              # her beklemede kabloya baglanma ve ayrilmanin sarj suresinden goturdugu
     bekleme_oteli: bool = True                        # iskelede beklerken otel yuku bataryadan karsilansin
     gece_sarji: bool = True                           # gece sarjinin elektrigi de maliyete girsin
+    gece_yeri: bool = True                            # gemi uniteli iskelede gecelesin; bos seyir ve gece gucu hesaba girsin (gece_sarji kapaliysa etkisiz)
+    gece_saat: float = senaryo.GECE_SAAT              # bir iskelede gece sarja ayrilabilen sure
+    gece_devir: bool = True                           # ayni siniftan gemiler sabah birbirinin seferlerini devralabilsin
+    batarya_omru: bool = True                         # batarya omru kullanima bagli olsun; kapaliysa hep BATARYA_OMUR
     paylasim: bool = False                            # gemiler unitelerin toplam gucunu paylasir, iskelede birden cok unite olabilir
 
     def __post_init__(self):
@@ -56,7 +62,7 @@ class Girdi:
                 raise ValueError(f"{ad} {alt:g} ile {ust:g} arasinda olmali")
 
 
-ONERI = Girdi(baglanti_dk=0, bekleme_oteli=False, gece_sarji=False)      # oneri Ek 2'deki model, karsilastirma icin
+ONERI = Girdi(baglanti_dk=0, bekleme_oteli=False, gece_sarji=False, gece_yeri=False, batarya_omru=False)      # oneri Ek 2'deki model, karsilastirma icin
 
 
 def load(data_dir: Path = DATA) -> dict:
@@ -73,6 +79,43 @@ def bos_seyir_suresi(sef: pd.DataFrame, dist, cls: str, a: str, b: str) -> int:
     if len(same):
         return int((same.arr_min - same.dep_min).median())
     return int(round(2 * sentetik.MANEUVER_MIN + 60 * dist(a, b) / (0.9 * sentetik.SINIFLAR[cls].v_max_kn))) + 1
+
+
+_gece_enerjisi = lru_cache(maxsize=None)(lambda sinif, nm, us: float(sentetik.leg_energy(nm, 60 * nm / senaryo.GECE_HIZ_KN + 2, sinif, n_exp=us)["energy_kwh"]) if nm else 0.0)
+
+
+@lru_cache(maxsize=256)
+def _sabah_eslesmesi(nm: tuple, ara_dk: tuple) -> list[int]:
+    """Aksam gemisi i'nin sabah devralacagi zincir; toplam bos yol en kisa, arada en az GECE_EN_AZ_DK (olmazsa en az sayida gemi bunu bozar), esitlikte az gemi yer degistirir ve gemi kendi zincirinde kalir."""
+    N = range(len(nm))
+    m = pulp.LpProblem("sabah", pulp.LpMinimize)
+    w = {(i, j): pulp.LpVariable(f"w_{i}_{j}", 0) for i in N for j in N}
+    m += pulp.lpSum((nm[i][j] + 1000 * (ara_dk[i][j] < senaryo.GECE_EN_AZ_DK) + 1e-2 * (nm[i][j] > 0) - 1e-4 * (i == j)) * w[i, j] for i, j in w)
+    for i in N:
+        m += pulp.lpSum(w[i, j] for j in N) == 1
+        m += pulp.lpSum(w[j, i] for j in N) == 1
+    m.solve(pulp.HiGHS(msg=False))
+    return [next(j for j in N if w[i, j].value() > 0.5) for i in N]
+
+
+def gece_kur(vessels: list[Vessel], legs: dict, P: dict, siniflar: dict, girdi: Girdi, hava_payi: float) -> Gece:
+    """Bir gun tipinin gecesi. Sabah, ayni gun tipinin sabahidir. shortcut: hafta icinden cumartesiye gecis modellenmez."""
+    nm = lambda a, b: 0.0 if a == b else iskele.distance_nm(P[a], P[b])
+    sabah, yol, bellek = {}, {}, {}
+    for k in sorted({v.vessel_class for v in vessels}):
+        gemi = [v for v in vessels if v.vessel_class == k]
+        ilk, son = [legs[v.trips[0].trip_id] for v in gemi], [legs[v.trips[-1].trip_id] for v in gemi]
+        devral = _sabah_eslesmesi(tuple(tuple(nm(z["arr_pier_id"], a["dep_pier_id"]) for a in ilk) for z in son),
+                                  tuple(tuple(int(1440 + a["dep_min"] - z["arr_min"]) for a in ilk) for z in son)) if girdi.gece_devir else range(len(gemi))
+        for v, z, j in zip(gemi, son, devral):
+            sabah[v.vessel_id] = gemi[j].vessel_id
+            uc = (k, z["arr_pier_id"], ilk[j]["dep_pier_id"])
+            if uc not in bellek:
+                mil = sorted((nm(uc[1], i) + nm(i, uc[2]), nm(uc[1], i), i) for i in P)
+                kwh = lambda x: round((1 + hava_payi) * _gece_enerjisi(siniflar[k], x, girdi.us), 3)
+                bellek[uc] = {i: (kwh(gidis), kwh(toplam - gidis)) for toplam, gidis, i in mil}
+            yol[v.vessel_id] = bellek[uc]
+    return Gece(sabah, yol, girdi.gece_saat)
 
 
 def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ici",
@@ -136,6 +179,10 @@ def build_instance(d: dict, lines: list[str] | None = None, day: str = "hafta_ic
                "siniflar": siniflar, "us": girdi.us, "hava_payi": margin,
                "sentetik": "Enerji, zincir ve maliyetler sentetiktir; bkz. docs/SENTETIK_VERI.md"},
     )
+    if girdi.gece_yeri and girdi.gece_sarji:
+        inst.gece = [gece_kur(inst.vessels, trip_info, P, siniflar, girdi, margin)]
+    if girdi.batarya_omru:
+        inst.gunluk_kwh = gunluk_kullanim(inst)
     return paylasimli_ornek(inst, EN_FAZLA_ADET) if girdi.paylasim else inst
 
 
@@ -147,16 +194,18 @@ def yillik_ornek(d: dict, lines: list[str] | None = None, scenario: Scenario = B
     if girdi.paylasim:
         raise ValueError("Unite paylasimi (kisit 8) gun tiplerini ayirmaz; birlikte kullanilamaz")
     gunler = {g: build_instance(d, lines, g, scenario, girdi=girdi) for g in senaryo.GUN_SAYISI}
-    vessels, mech, legs = [], {}, {}
+    vessels, mech, legs, gece = [], {}, {}, []
     for g, inst in gunler.items():
         for v in inst.vessels:      # kimliklere gun eklenir; bos seyir adlari gunler arasinda cakisir
             vessels.append(replace(v, vessel_id=f"{g}:{v.vessel_id}", pay=senaryo.GUN_SAYISI[g] / inst.days,
                                    trips=[replace(t, trip_id=f"{g}:{t.trip_id}") for t in v.trips]))
         mech |= {f"{g}:{t}": x for t, x in inst.notes["mech_kwh"].items()}
         legs |= {f"{g}:{t}": x for t, x in inst.notes["legs"].items()}
+        gece += [replace(n, sabah={f"{g}:{a}": f"{g}:{b}" for a, b in n.sabah.items()}, yol={f"{g}:{a}": y for a, y in n.yol.items()}) for n in inst.gece]
     classes = sorted({v.vessel_class for v in vessels})
     ilk = gunler["hafta_ici"]
-    return replace(ilk, piers=sorted({i for inst in gunler.values() for i in inst.piers}), classes=classes, vessels=vessels,
+    yil = replace(ilk, piers=sorted({i for inst in gunler.values() for i in inst.piers}), classes=classes, vessels=vessels, gece=gece,
                    filo={k: max(inst.n_k(k) for inst in gunler.values()) for k in classes},
                    name=name or f"{'+'.join(lines) if lines else 'TUM_AG'}_yillik_{scenario.code}",
                    notes=ilk.notes | {"mech_kwh": mech, "legs": legs, "deadheads": sum(i.notes["deadheads"] for i in gunler.values())})
+    return replace(yil, gunluk_kwh=gunluk_kullanim(yil)) if girdi.batarya_omru else yil

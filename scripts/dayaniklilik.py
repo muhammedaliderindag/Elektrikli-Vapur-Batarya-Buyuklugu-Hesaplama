@@ -3,7 +3,7 @@
 Yaslanma tasarimi uc gun tipini birlikte cozer. Unite paylasimi (kisit 8) gun tiplerini ayirmadigi icin hafta ici icin,
 paylasimsiz hafta ici cozumuyle yan yana verilir; birlikte degisen girdiler de hafta ici gununde denenir.
 
-Kullanim: python scripts/dayaniklilik.py [--deneme 1000] [--surec 4]     (en cok 20 dk; paylasimli MILP sureyi belirler)
+Kullanim: python scripts/dayaniklilik.py [--deneme 1000] [--surec 5]     (en cok 30 dk; MILP'ler sureyi belirler)
 Cikti: cikti/tarife_sentetik/dayaniklilik.json (panelin "Dayaniklilik" sayfasi okur)
 """
 from __future__ import annotations
@@ -20,13 +20,13 @@ sys.path.insert(0, str(ROOT))
 
 import numpy as np
 
-from vapur_opt import ag, dayaniklilik, metrics, panel
+from vapur_opt import ag, cozum, dayaniklilik, metrics, panel
 from vapur_opt.check import verify
 from vapur_opt.milp import solve_milp
 
 OUT = panel.CIKTI / "dayaniklilik.json"
-SURE_SINIRI_S = 900
-PAYLASIM_SURESI_S = 1200
+SURE_SINIRI_S = 1800
+PAYLASIM_SURESI_S = 1800
 
 veri = lru_cache(maxsize=1)(ag.load)
 
@@ -44,18 +44,18 @@ def deneme(g: ag.Girdi) -> dict:
 def tasarim(f: float) -> dict:
     """Bataryasi f oranina dustugunde bile en ucuz olan karar; batarya kWh degerleri yeni bataryanindir."""
     inst = dayaniklilik.omur_sonu_ornegi(ag.yillik_ornek(veri(), name="TUM_AG"), f)
-    s = solve_milp(inst, time_limit_s=SURE_SINIRI_S)
+    s = cozum.coz(inst, SURE_SINIRI_S, baslangic=cozum.kayitli_baslangic(inst))
     assert verify(inst, s)["ok"], f
     return {"kapasite_pct": round(100 * f), "Z_tl": s["objective"], "alt_sinir_tl": s["alt_sinir"], "unite": len(s["chargers"]), "Re_pct": metrics.electric_share(inst, s),
             "batarya_kwh": {k: round(b / f) for k, b in s["battery_kwh"].items()},
             "sarj_kw": {i: int(inst.charger_kw[j]) for i, j in sorted(s["chargers"].items())},
-            "cozum": "en iyi" if s["status"] == "Optimal" and s["runtime_s"] < SURE_SINIRI_S else "süre sınırı"}
+            "cozum": "en iyi" if s["status"] == "Optimal" else "süre sınırı"}
 
 
 def hafta_ici_milp(paylasim: bool) -> dict:
     """Hafta ici gununun MILP cozumu; paylasim: gemiler unitelerin toplam gucunu paylasir."""
     p = ag.build_instance(veri(), name="TUM_AG", girdi=ag.Girdi(paylasim=paylasim))
-    s = solve_milp(p, time_limit_s=PAYLASIM_SURESI_S)
+    s = solve_milp(p, time_limit_s=PAYLASIM_SURESI_S, baslangic=karar(p)) if paylasim else cozum.coz(p, PAYLASIM_SURESI_S, baslangic=cozum.kayitli_baslangic(p))
     s["battery_kwh"] = {k: min(p.levels_for(k), key=lambda d: abs(d - b)) for k, b in s["battery_kwh"].items()}
     adet = p.charger_adet or [1] * len(p.charger_kw)
     assert verify(p, s)["ok"] and (not paylasim or max(adet[j] for j in s["chargers"].values()) < ag.EN_FAZLA_ADET)

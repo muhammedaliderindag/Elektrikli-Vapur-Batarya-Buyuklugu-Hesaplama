@@ -156,7 +156,7 @@ def _parametreler() -> pd.DataFrame:
          for p, c in zip(senaryo.CHARGER_KW, senaryo.CHARGER_COST_TL_YR)]
     r.append(("Şarj", "Şarj verimi", s(_model().eta_c), "oran", "Sentetik", "Ellen feribotunda ölçülen değer (şebekeden 1739, bataryaya 1600 kWh)"))
     for ad, k in senaryo.KIMYA.items():
-        r += [("Batarya, " + ad, "Birim maliyet", s(senaryo.BATTERY_COST_TL_KWH_YR[ad]), "TL/kWh-yıl", "Sentetik", f"Yatırım {k['usd_kwh']:g} $/kWh, {senaryo.BATARYA_OMUR} yıl ömür; Casco Bay Lines fizibilite çalışması, 2025"),
+        r += [("Batarya, " + ad, "Birim maliyet", s(senaryo.BATTERY_COST_TL_KWH_YR[ad]), "TL/kWh-yıl", "Sentetik", f"Yatırım {k['usd_kwh']:g} $/kWh, en çok {senaryo.BATARYA_OMUR} yıl ömür (yoğun kullanımda daha kısa); Casco Bay Lines fizibilite çalışması, 2025"),
               ("Batarya, " + ad, "En yüksek şarj oranı", s(k["c_max"]), "1/saat", "Sentetik", "Varsayım; duyarlılığı Doğruluk sayfasında"),
               ("Batarya, " + ad, "Kullanılabilir doluluk", f"%{100 * k['soc_min']:g}–{100 * k['soc_max']:g}", "", "Sentetik", "Öneri Bölüm 2.4")]
     r += [("Enerji fiyatı", "Elektrik", s(senaryo.ELEC_PRICE_TL_KWH), "TL/kWh", "Sentetik", "Orta gerilim sanayi tarifesi, Nisan 2026"),
@@ -167,6 +167,8 @@ def _parametreler() -> pd.DataFrame:
           ("İşletme", "İki sefer arası en kısa bekleme", s(ag.Girdi().donus_dk), "dk", "Sentetik", "Gemi-sefer zinciri varsayımı"),
           ("İşletme", "Şarja bağlanma ve ayrılma süresi", s(ag.Girdi().baglanti_dk), "dk", "Sentetik", "Varsayım; her beklemeden düşülür"),
           ("İşletme", "En uzun boş seyir", s(ag.Girdi().bos_seyir_nm), "deniz mili", "Sentetik", "Gemi-sefer zinciri varsayımı"),
+          ("Gece", "Bir iskelede gece şarja ayrılan süre", s(ag.Girdi().gece_saat), "saat", "Sentetik", "Varsayım"),
+          ("Gece", "Gece boş seyrinin hızı", s(senaryo.GECE_HIZ_KN), "knot", "Sentetik", "Varsayım"),
           ("Enerji modeli", "Hız üssü n", s(ag.Girdi().us), "", "Sentetik", "Öneri Bölüm 2.3 başlangıç değeri"),
           ("Enerji modeli", "Sevk zinciri verimi", s(senaryo.DRIVETRAIN_EFF), "oran", "Sentetik", "Varsayım"),
           ("Enerji modeli", "Dizel motor verimi", s(senaryo.DIESEL_ENGINE_EFF), "oran", "Sentetik", "Varsayım"),

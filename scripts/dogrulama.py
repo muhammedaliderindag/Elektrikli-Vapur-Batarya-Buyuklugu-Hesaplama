@@ -8,7 +8,6 @@ from __future__ import annotations
 import csv
 import json
 import sys
-from collections import defaultdict
 from concurrent.futures import ProcessPoolExecutor
 from dataclasses import replace
 from functools import lru_cache
@@ -20,12 +19,12 @@ sys.path[:0] = [str(ROOT), str(ROOT / "scripts")]
 import duyarlilik
 import pandas as pd
 
-from vapur_opt import ag, energy, iskele, metrics, sentetik
+from vapur_opt import ag, cozum, energy, metrics, sentetik
 from vapur_opt.check import tum_secenekler, verify
 from vapur_opt.instance import toy_instance
 from vapur_opt.milp import solve_milp
 from vapur_opt.senaryo import DRIVETRAIN_EFF, GUN_SAYISI, all_scenarios
-from vapur_opt.simulate import simulate
+from vapur_opt.simulate import eksik_kwh, simulate
 
 OUT = ROOT / "cikti" / "tarife_sentetik"
 # Sentetik sinif -> karsilastirilan yayimlanmis gemiler: (yaz yolcu alt, ust sinir)
@@ -97,21 +96,22 @@ def makulluk() -> list[dict]:
 
 
 MODEL_ADIMLARI = (("Öneri Ek 2 modeli", ag.ONERI), ("+ gece şarjının elektriği", replace(ag.ONERI, gece_sarji=True)),
-                  ("+ iskelede otel yükü", replace(ag.ONERI, gece_sarji=True, bekleme_oteli=True)))
+                  ("+ iskelede otel yükü", replace(ag.ONERI, gece_sarji=True, bekleme_oteli=True)),
+                  ("+ bağlantı süresi", replace(ag.Girdi(), gece_yeri=False, batarya_omru=False)), ("+ gece şarjının yeri ve gücü", replace(ag.Girdi(), batarya_omru=False)))
 
 
 def model_farki(is_: tuple[str, ag.Girdi]) -> dict:
-    """Oneri Ek 2 modelinden temel modele giden adimlar; ayni veri ve maliyetlerle yeniden cozulur. Son adim (baglanti suresi) temel modeldir."""
+    """Oneri Ek 2 modelinden temel modele giden adimlar; ayni veri ve maliyetlerle yeniden cozulur. Son adim (batarya omru) temel modeldir."""
     ad, girdi = is_
     inst = ag.yillik_ornek(ag.load(), name="TUM_AG", girdi=girdi)
-    s = solve_milp(inst, time_limit_s=900)
+    s = cozum.coz(inst, 1800, baslangic=cozum.kayitli_baslangic(inst))
     return {"ad": ad, "durum": s["status"], "kanit_farki_pct": 100 * (s["objective"] - s["alt_sinir"]) / s["objective"], "Z_tl": s["objective"], "unite": len(s["chargers"]),
             "Re_pct": metrics.electric_share(inst, s), "batarya_kwh": {k: round(b) for k, b in s["battery_kwh"].items()}, "kisit_ok": verify(inst, s)["ok"]}
 
 
 def temel_model() -> dict:
     m = ozet_oku()["aglar"]["TUM_AG"]["milp"]
-    return {"ad": "+ bağlantı süresi (temel model)", "durum": m["durum"], "kisit_ok": m["dogrulama"], "unite": len(m["sarj"])} | {a: m[a] for a in ("kanit_farki_pct", "Z_tl", "Re_pct", "batarya_kwh")}
+    return {"ad": "+ kullanıma bağlı batarya ömrü (temel model)", "durum": m["durum"], "kisit_ok": m["dogrulama"], "unite": len(m["sarj"])} | {a: m[a] for a in ("kanit_farki_pct", "Z_tl", "Re_pct", "batarya_kwh")}
 
 
 def gun_tipleri() -> dict:
@@ -121,7 +121,7 @@ def gun_tipleri() -> dict:
     for gun in GUN_SAYISI:
         inst = ag.build_instance(d, day=gun)
         s = simulate(inst, {i: inst.secenek(kw) for i, kw in k["sarj"].items()}, k["batarya_kwh"], "ihtiyac")
-        eksik = [sum(t["u"]) for t in s["trajectories"].values()]
+        eksik = eksik_kwh(s).values()
         gunler.append({"gun": gun, "gun_sayisi": GUN_SAYISI[gun], "gemi": len(inst.vessels), "Re_pct": metrics.electric_share(inst, s),
                        "yetmeyen_gemi": sum(bool(u > metrics.EPS) for u in eksik), "eksik_kwh_gun": float(sum(eksik)),
                        "azaltim_t_365_gun": metrics.co2_t_per_year(inst, s)["reduction_t"]})
@@ -168,61 +168,6 @@ def hibrit_hipotez() -> list[dict]:
     return out
 
 
-def _maks_re(inst, sarj: dict, batarya: dict, ek_ilk: dict, ek_son: dict) -> tuple[float, dict]:
-    """(Re, gun sonu doluluklari); ilk ve son bacaga ek enerji yazilir. Gun sonunda dolu kalmak onemli oldugu icin kural 'maks'."""
-    gemiler = []
-    for v in inst.vessels:
-        t = list(v.trips)
-        t[0] = replace(t[0], energy_kwh=t[0].energy_kwh + ek_ilk.get(v.vessel_id, 0.0))
-        t[-1] = replace(t[-1], energy_kwh=t[-1].energy_kwh + ek_son.get(v.vessel_id, 0.0))
-        gemiler.append(replace(v, trips=t))
-    tr = simulate(replace(inst, vessels=gemiler), sarj, batarya, "maks")["trajectories"]
-    b = [(v.pay, u <= metrics.EPS) for v in inst.vessels for t, u in zip(v.trips, tr[v.vessel_id]["u"]) if inst.notes["legs"][t.trip_id]["line_id"] != "BOS"]
-    return 100 * sum(p for p, ok in b if ok) / sum(p for p, _ in b), {g: x["E"][-1] for g, x in tr.items()}
-
-
-def gece_sarji() -> list[dict]:
-    """Oneri kisit (7) her gemiyi sabah dolu sayar, gece durdugu iskelede unite olmasa da. Kayitli 8 uniteli kararlar iki siki durumda denenir:
-
-    yer_degistirerek: gemi gun sonunda uniteli bir iskeleye bos gider, dolar, sabah ilk kalkis iskelesine bos doner (9 kn, varsayim).
-    sarjsiz: gemi yer degistirmez; unitesiz iskelede geceleyen gemi hic dolmaz, gune bir onceki gunun sonundaki dolulukla baslar.
-    shortcut: gece ayni unitedeki gemilerin sirasi modellenmez; en_uzun_gece_saat yalnizca gereken sureyi verir (EKSIKLER 16).
-    """
-    with open(OUT / "senaryolar_yillik.csv", encoding="utf-8", newline="") as f:
-        satirlar = [r for r in csv.DictReader(f) if r["scenario_id"][0] == "E"]
-    P = {r.pier_id: r._asdict() for r in ag.load()["iskeleler"].itertuples()}
-    out = []
-    for r in satirlar:
-        inst, batarya = _ornek("TUM_AG", r["scenario_id"]), json.loads(r["battery_kwh_by_class"])
-        sarj = {i: inst.charger_kw.index(float(kw.removesuffix("kW"))) for i, kw in (x.split(":") for x in r["charging_piers"].split(";"))}
-        nm = lambda a, b: 0.0 if a == b else iskele.distance_nm(P[a], P[b])
-        def bos(k, mil): return (1 + inst.notes["hava_payi"]) * sentetik.leg_energy(mil, mil / 9 * 60 + 2, sentetik.SINIFLAR[k])["energy_kwh"] if mil else 0.0
-        ilk, son, yer = {}, {}, {}
-        for v in inst.vessels:
-            a, z = inst.notes["legs"][v.trips[0].trip_id]["dep_pier_id"], v.trips[-1].wait_pier
-            j = yer[v.vessel_id] = min(sarj, key=lambda i: nm(z, i) + nm(i, a))
-            ilk[v.vessel_id], son[v.vessel_id] = bos(v.vessel_class, nm(j, a)), bos(v.vessel_class, nm(z, j))
-        re_yer, E = _maks_re(inst, sarj, batarya, ilk, son)
-        saat = defaultdict(float)
-        for v in inst.vessels:
-            if v.vessel_id.startswith("hafta_ici"):
-                saat[yer[v.vessel_id]] += (inst.soc_max * batarya[v.vessel_class] - E[v.vessel_id]) / inst.eta_c / inst.charger_kw[sarj[yer[v.vessel_id]]]
-        eksik = {}
-        for _ in range(500):      # sabit nokta: gunun basi = bir onceki gunun sonu
-            re_yok, E = _maks_re(inst, sarj, batarya, eksik, {})
-            yeni = {v.vessel_id: inst.soc_max * batarya[v.vessel_class] - E[v.vessel_id] for v in inst.vessels if v.trips[-1].wait_pier not in sarj}
-            if max((abs(x - eksik.get(g, 0.0)) for g, x in yeni.items()), default=0.0) < 1e-3:
-                break
-            eksik = yeni
-        else:
-            raise RuntimeError("gun basi dolulugu yakinsamadi")
-        en = max(saat, key=saat.get)
-        out.append({"senaryo": r["scenario_id"], "en_fazla_unite": int(float(r["en_fazla_unite"])) if r["en_fazla_unite"] else None, "unite": len(sarj),
-                    "Re_pct": float(r["electric_share_pct"]), "Re_yer_degistirerek_pct": re_yer, "Re_sarjsiz_pct": re_yok,
-                    "unitesiz_geceleyen": len(eksik), "gemi_gun": len(inst.vessels), "en_uzun_gece_saat": saat[en], "en_uzun_gece_iskele": en})
-    return out
-
-
 def kayitlar() -> dict:
     """Kaydedilmis butun cozumleri karar degiskenlerinden yeniden hesaplar; dosyadaki 'verified' sutununa bakmaz."""
     r = []
@@ -244,7 +189,7 @@ def main() -> None:
         eniyi, fark = h.map(en_iyilik, isler), h.map(model_farki, MODEL_ADIMLARI)
         eniyi, fark = list(eniyi), [*fark, temel_model()]
     d = {"en_iyilik": eniyi, "enerji": enerji(), "makulluk": makulluk(), "ellen": ellen(), "model_farki": fark,
-         "gun_tipleri": gun_tipleri(), "hibrit_hipotez": hibrit_hipotez(), "gece_sarji": gece_sarji(),
+         "gun_tipleri": gun_tipleri(), "hibrit_hipotez": hibrit_hipotez(),
          "kisit_denetimi": kayitlar()}
     (OUT / "dogrulama.json").write_text(json.dumps(d, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(d, ensure_ascii=False, indent=1))

@@ -14,11 +14,12 @@ export const GIRDILER = [
   { ad: "donus_dk", baslik: "Seferler arası en kısa bekleme", birim: "dk", adim: 1 },
   { ad: "baglanti_dk", baslik: "Şarja bağlanma ve ayrılma", birim: "dk", adim: 1 },
   { ad: "bos_seyir_nm", baslik: "En uzun boş seyir", birim: "deniz mili", adim: 0.5 },
+  { ad: "gece_saat", baslik: "İskelede gece şarj süresi", birim: "saat", adim: 0.5 },
 ];
 const goster = (g, v) => +(g.oran ? v * 100 : v).toFixed(2);
 const kisa = (x) => x.toLocaleString("tr-TR", { maximumFractionDigits: 2 });
 export const girdiOzeti = (girdi) => [...GIRDILER.filter((g) => g.ad in girdi)
-  .map((g) => `${g.baslik.toLocaleLowerCase("tr").replace("üssü n", "üssü")} ${g.birim === "%" ? "%" : ""}${kisa(goster(g, girdi[g.ad]))}${g.birim && g.birim !== "%" ? " " + g.birim : ""}`), ...(girdi.gece_sarji === false ? ["gece şarjı maliyete katılmıyor"] : []), ...(girdi.bekleme_oteli === false ? ["iskelede otel yükü yok"] : []), ...(girdi.paylasim ? ["ünite gücü paylaşılıyor"] : [])].join(", ");
+  .map((g) => `${g.baslik.toLocaleLowerCase("tr").replace("üssü n", "üssü")} ${g.birim === "%" ? "%" : ""}${kisa(goster(g, girdi[g.ad]))}${g.birim && g.birim !== "%" ? " " + g.birim : ""}`), ...(girdi.gece_sarji === false ? ["gece şarjı maliyete katılmıyor"] : []), ...(girdi.gece_yeri === false ? ["gemi her iskelede geceleyip doluyor"] : []), ...(girdi.gece_devir === false ? ["gemi sabah kendi seferine dönüyor"] : []), ...(girdi.batarya_omru === false ? ["batarya ömrü hep 10 yıl"] : []), ...(girdi.bekleme_oteli === false ? ["iskelede otel yükü yok"] : []), ...(girdi.paylasim ? ["ünite gücü paylaşılıyor"] : [])].join(", ");
 
 function girdiFormu(D, uygula) {
   const kutular = GIRDILER.map((g) => {
@@ -27,6 +28,9 @@ function girdiFormu(D, uygula) {
     return [g, varsayilan, el("input", { type: "number", id: "g-" + g.ad, required: true, min: goster(g, alt), max: goster(g, ust), step: g.adim === 1 ? 1 : "any", value: v, disabled: kapali })];
   });
   const gece = el("input", { type: "checkbox", id: "g-gece", checked: D.girdi?.gece_sarji ?? true });
+  const geceYeri = el("input", { type: "checkbox", id: "g-gece-yeri", checked: D.girdi?.gece_yeri ?? true });
+  const devir = el("input", { type: "checkbox", id: "g-gece-devir", checked: D.girdi?.gece_devir ?? true });
+  const omur = el("input", { type: "checkbox", id: "g-omur", checked: D.girdi?.batarya_omru ?? true });
   const otel = el("input", { type: "checkbox", id: "g-bekleme-oteli", checked: D.girdi?.bekleme_oteli ?? true });
   const paylasim = el("input", { type: "checkbox", id: "g-paylasim", checked: !!D.girdi?.paylasim });
   const gonder = (e) => {
@@ -34,6 +38,9 @@ function girdiFormu(D, uygula) {
     const degisen = {};
     for (const [g, varsayilan, k] of kutular) if (!k.disabled && +k.value !== goster(g, varsayilan)) degisen[g.ad] = g.oran ? +k.value / 100 : +k.value;
     if (!gece.checked) degisen.gece_sarji = false;
+    if (!geceYeri.checked) degisen.gece_yeri = false;
+    if (!devir.checked) degisen.gece_devir = false;
+    if (!omur.checked) degisen.batarya_omru = false;
     if (!otel.checked) degisen.bekleme_oteli = false;
     if (paylasim.checked) degisen.paylasim = true;
     uygula(Object.keys(degisen).length ? degisen : undefined);
@@ -43,6 +50,9 @@ function girdiFormu(D, uygula) {
     el("form", { class: "girdiler", onsubmit: gonder },
       kutular.map(([g, , k]) => el("label", {}, el("span", {}, g.baslik, g.birim && el("small", {}, ` ${g.birim}`)), k)),
       el("label", { class: "onay" }, gece, el("span", {}, "Gece şarjının elektriğini maliyete kat")),
+      el("label", { class: "onay" }, geceYeri, el("span", {}, "Gemi yalnızca üniteli iskelede gecelesin ", el("small", {}, "(gece elektriği maliyete katılıyorsa)"))),
+      el("label", { class: "onay" }, devir, el("span", {}, "Gemiler sabah birbirinin seferini devralabilsin")),
+      el("label", { class: "onay" }, omur, el("span", {}, "Batarya ömrü kullanıma göre kısalsın")),
       el("label", { class: "onay" }, otel, el("span", {}, "İskelede beklerken de otel yükü çekilsin")),
       el("label", { class: "onay" }, paylasim, el("span", {}, "Gemiler iskeledeki ünitelerin gücünü paylaşsın")),
       D.secim.sevk === "H" && el("p", { class: "aciklama" }, "Hibritte ceza yerine dizel maliyeti kullanılır."),
@@ -63,7 +73,7 @@ function adimlar(D, k, h) {
     adim("Bacağın enerjisi", `(${sayi(b.mekanik_kwh, 1)} / ${sayi(b.verim, 2)} + ${sayi(b.otel_kwh, 1)}) × ${sayi(1 + b.hava_payi, 2)} = ${sayi(b.enerji_kwh, 1)} kWh`,
       `${sayi(b.mekanik_kwh, 1)} kWh, gücün hız profili boyunca toplamıdır. Sevk verimine bölünür, otel yükü ve ${yuzde(100 * b.hava_payi)} kötü hava payı eklenir.${b.iskele_kwh ? ` Varıştan sonra iskelede beklerken çekilen ${sayi(b.iskele_kwh, 1)} kWh ayrıca sayılır; o iskelede ünite varsa şarj sırasında karşılanır.` : ""}`),
     adim("Gün boyu denge", `${sayi(h.harcanan_kwh)} − ${sayi(h.sarj_kwh)} = ${sayi(net)} kWh`,
-      `Batarya en düşük düzeye ${D.ad[h.kritik.varis]} varışında iner (saat ${saat(h.kritik.t1)}). O ana kadar ${h.kritik.sira + 1} bacakta ve aradaki beklemelerde ${sayi(h.harcanan_kwh)} kWh harcanır, ${sayi(h.sarj_kwh)} kWh şarj edilir.`),
+      `Batarya en düşük düzeye ${h.aksam ? "akşam geceleyeceği iskeleye varınca iner" : `${D.ad[h.kritik.varis]} varışında iner (saat ${saat(h.kritik.t1)})`}. O ana kadar ${h.kritik.sira + 1} bacakta${h.gece_yolu_kwh ? ", gece iskelesinin yolunda" : ""} ve aradaki beklemelerde ${sayi(h.harcanan_kwh)} kWh harcanır, ${sayi(h.sarj_kwh)} kWh şarj edilir.`),
     adim("Gereken kapasite", `${sayi(net)} / (${sayi(ust, 2)} − ${sayi(alt, 2)}) = ${sayi(h.gereken_kwh)} kWh`,
       `Bataryanın yalnızca ${yuzde(100 * alt)}–${sayi(100 * ust)} arası kullanılır. Şarj hızı kapasiteye de bağlı olduğundan bu değer yinelemeli aranır.`),
     adim("Kapasite düzeyi", h.yeten_duzey ? `${sayi(h.gereken_kwh)} → ${sayi(h.yeten_duzey)} kWh` : `${sayi(h.gereken_kwh)} > ${sayi(h.ust_sinir_kwh)} kWh`,
@@ -111,7 +121,7 @@ const isaretli = (v, n = 1) => (Math.abs(v) < 0.05 ? "aynı" : (v > 0 ? "+" : "�
 /** Oneri Ek 2 modelinden temel modele: her satir bir oncekine tek bir duzeltme ekler. */
 function modelFarki(adimlar) {
   return modul("Önerideki modelden farkı ne?",
-    aciklama("Temel model, önerideki (Ek 2) modele üç düzeltme ekler: gece şarjının elektriği, iskelede çekilen otel yükü ve şarja bağlanma süresi. Her satır bir öncekine tek düzeltme ekleyip tüm ağı yeniden çözer; veriler ve fiyatlar aynıdır."),
+    aciklama("Temel model, önerideki (Ek 2) modele beş düzeltme ekler: gece şarjının elektriği, iskelede çekilen otel yükü, şarja bağlanma süresi, gece şarjının yeri ile gücü ve kullanıma bağlı batarya ömrü. Her satır bir öncekine tek düzeltme ekleyip tüm ağı yeniden çözer; veriler ve fiyatlar aynıdır."),
     el("div", { class: "kaydir" }, el("table", {}, bas(["Model"], ["Maliyet, milyon TL/yıl", 1], ...Object.values(SINIF).map((x) => [`${x}, kWh`, 1]), ["Ünite", 1], ["Elektrikli sefer", 1]),
       el("tbody", {}, adimlar.map((a) => el("tr", {}, el("td", {}, a.ad, a.durum !== "Optimal" && el("small", { class: "ek" }, `en iyiden en çok ${yuzde(a.kanit_farki_pct, 2)} pahalı`)), hucre(milyon(a.Z_tl)),
         ...Object.keys(SINIF).map((k) => hucre(sayi(a.batarya_kwh[k]))), hucre(a.unite), hucre(yuzde(a.Re_pct, 2))))))));
@@ -123,7 +133,6 @@ function sinamalar({ dogrulama: d, ga, dayaniklilik: dy }) {
   const ort = (a) => { const f = ga.filter((x) => x.ag === a && x.yontem === "GA-ihtiyac").map((x) => x.fark_pct); return f.reduce((x, y) => x + y, 0) / f.length; };
   const altAg = Math.max(...Object.keys(AD).map(ort)), enKotu = Math.max(...ga.filter((x) => x.ag === "TUM_AG").map((x) => x.fark_pct));
   const paylasimsiz = d.gun_tipleri.gunler.find((g) => g.gun === "hafta_ici").Re_pct;
-  const sekiz = d.gece_sarji.find((g) => g.senaryo === "E-LFP-H10-M0" && g.en_fazla_unite === 8);
   const ayni = (e) => Math.abs(e.fark_pct) < 1e-3 && Math.abs(e.fark_cbc_pct) < 1e-3;
   return [
     ...gercek.map((e) => [ayni(e), `En iyi çözüm, ${AD[e.ag]} ağı`, `${sayi(e.secenek)} seçeneğin ${e.en_fazla_unite == null ? "tamamı" : `(en çok ${e.en_fazla_unite} ünite) tamamı`} denendi. En ucuzu ${milyon(e.Z_deneme)} milyon TL, MILP ${ayni(e) ? "iki ayrı çözücüyle (HiGHS, CBC) aynı sonucu" : `HiGHS ile ${milyon(e.Z_milp)}, CBC ile ${milyon(e.Z_cbc)} milyon TL`} buldu.`]),
@@ -134,7 +143,6 @@ function sinamalar({ dogrulama: d, ga, dayaniklilik: dy }) {
     [Math.abs(m.adim_fark_pct) < 1, "Hız profili adımı", `10 saniye yerine 1 saniyelik adım, günlük enerjiyi ${yuzde(Math.abs(m.adim_fark_pct), 2)} değiştiriyor.`],
     [m.hiz_sinirinda === 0, "Tarifedeki hız", `${sayi(m.bacak)} bacağın ${sayi(m.hiz_sinirinda)} tanesinde (${yuzde((100 * m.hiz_sinirinda) / m.bacak)}) gemi sınıfın en yüksek hızıyla bile tarifeye yetişmiyor. Bu bacaklarda yol en yüksek hızla tamamlanır; gecikme ortanca ${sayi(m.gecikme_medyan_dk, 1)}, en çok ${sayi(m.gecikme_en_cok_dk, 1)} dakika. Gecikme sonraki sefere aktarılmaz.`],
     ...(dy ? [[Math.abs(dy.paylasim.tek_unite.Re_pct - paylasimsiz) < 0.05, "Paylaşılan ünite", `Model şarj gücünü gemi başına sınırlar, aynı iskeledeki gemilerin üniteyi paylaştığını hesaba katmaz. Kayıtlı kararda gemiler tek ünitenin gücünü en iyi biçimde paylaşırsa hafta içi elektrikli sefer oranı ${yuzde(dy.paylasim.tek_unite.Re_pct)} olur; paylaşımsız modelde ${yuzde(paylasimsiz)}. Paylaşım, Hesap sayfasındaki girdilerden modele katılabilir.`]] : []),
-    ...(sekiz ? [[false, "Gece şarjı", `Öneriye göre her gemi güne dolu başlar, ünitesiz iskelede gecelese de. 8 üniteli kararda ünitesiz iskelede geceleyen gemiler hiç şarj olmazsa elektrikli sefer ${yuzde(sekiz.Re_pct)} yerine ${yuzde(sekiz.Re_sarjsiz_pct)} olur; %80 hedefi yine aşılır.`]] : []),
     ...d.makulluk.map((g) => [Math.abs(g.fark_pct) <= 20, `Gemi gücü, ${SINIF[g.sinif].toLocaleLowerCase("tr")} sınıf`,
       `${sayi(g.hiz_kn)} knotta ${sayi(g.model_kw)} kW. Şehir Hatları'nın ${g.yolcu[0] === g.yolcu[1] ? sayi(g.yolcu[0]) : `${sayi(g.yolcu[0])}–${sayi(g.yolcu[1])}`} yolculuk ${g.gemi} gemisi için yayımladığı toplam makine gücü ${sayi(g.yayin_kw)} kW. Modeldeki güç bunun ${yuzde(100 + g.fark_pct, 0)} kadarına ayarlandı, yani bu satır bağımsız bir sınama değildir.`]),
     [Math.abs(d.ellen.model_kwh_nm / d.ellen.ellen_kwh_nm - 1) < 0.25, "Tüketim, elektrikli Ellen feribotuyla", `Büyük sınıf 12 knotta deniz mili başına ${sayi(d.ellen.model_kwh_nm)} kWh çeker. Danimarka'daki elektrikli Ellen feribotunda ölçülen değer ${sayi(d.ellen.ellen_kwh_nm)} kWh. İki gemi aynı değildir; karşılaştırma yalnızca büyüklük mertebesi içindir.`],

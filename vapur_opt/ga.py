@@ -29,7 +29,7 @@ def run_ga(
     tournament: int = 3,
     elite: int = 2,
     initial: list[list[int]] | None = None,
-    rule: str = "ihtiyac",      # "maks" (oneri Ek 2) gun sonunda gereksiz sarj eder, alt aglarda MILP'ten %8-14 pahali kalir
+    rule: str = "ihtiyac",      # gece elektrigi sayilmayan ONERI modelinde "maks" gun sonunda gereksiz sarj eder ve %8-14 pahali kalir; gece modelinde iki kural ayni maliyeti verir
 ) -> dict:
     rng = random.Random(seed)
     nI, nK = len(inst.piers), len(inst.classes)
@@ -42,7 +42,7 @@ def run_ga(
         key = tuple(c)
         if key not in cache:
             ch, b = decode(inst, c)
-            cache[key] = simulate(inst, ch, b, rule)["objective"]
+            cache[key] = simulate(inst, ch, b, rule, hizli=True)["objective"]
         return cache[key]
 
     pop = [list(c) for c in (initial or [])][:pop_size]
