@@ -10,7 +10,7 @@ kurulması ve İBB'nin işletme verisi (gerçek filo, gemi-sefer eşleşmesi, ya
 | # | İş | Öneri | Öncelik | Nerede | Ne zaman biter? |
 | --- | --- | --- | --- | --- | --- |
 | 1 | Her senaryo için batarya–ünite Pareto eğrisi. Bugün eğri yalnızca temel senaryoda var, diğer 15 senaryoda iki nokta var (sınırsız ve 8 ünite). | 2.6 | 1 | `scripts/hafta_sonu.py`, Senaryolar sayfası | 16 senaryonun her birinde en az 6 noktalı eğri CSV'de ve panelde |
-| 4 | Yaz tarifesi. Bütün yıl kış tarifesi sayılıyor. | 3.2, Ek 3 | 1 | `vapur_opt/tarife_tanim.py`; yaz tarifesi PDF'i gerekir | Yaz seferleri tabloda, yıllık model kış ve yaz günlerini ayrı ağırlıklandırıyor |
+| 4 | Yaz tarifesi. Bütün yıl kış tarifesi sayılıyor. Yaz tarifesi yayımlanınca eklenecek. | 3.2, Ek 3 | 1 | `vapur_opt/tarife_tanim.py`; yaz tarifesi PDF'i gerekir | Yaz seferleri tabloda, yıllık model kış ve yaz günlerini ayrı ağırlıklandırıyor |
 | 5 | Tarife kapsamı bütün tablolarda %93,1, hedef %95. Eksik olan: Tuzla–Pendik–Büyükada (s. 18), Boğaz turları (s. 35), arabalı İstinye–Çubuklu (s. 37). | 1.2, Ek 4 | 2 | `vapur_opt/tarife_tanim.py`, `iskele.py` (Tuzla ve Pendik konumu) | Tuzla hattı eklenince oran %95'i geçiyor ya da kapsam tanımı raporda gerekçeleniyor |
 | 6 | Saatlik şebeke emisyon faktörü. Yıllık ortalama (0,462 kg/kWh) kullanılıyor. | 2.5, Ek 5 (ulusal faktör ya da saatlik faktör) | 3 | `vapur_opt/energy.py`, `metrics.co2_t_per_year` | CO₂ gün içi ve gece şarjı için saatlik faktörle ayrı hesaplanıyor |
 | 7 | AIS kaydından sefer, gemi zinciri ve hız profili çıkaran kod. Bugünkü hat, hangi sefere ait olduğu bilinen sentetik kaydın yalnızca süresini ölçüyor. Hız üssü n de AIS kaydına göre ayarlanmıyor. | 2.3, 4 | 1 | `vapur_opt/schemas.py`, yeni modül | Karışık ve etiketsiz sentetik kayıttan seferleri ve zinciri geri buluyor; hız profili `sentetik.leg_energy` yerine kullanılabiliyor |
@@ -32,7 +32,6 @@ kurulması ve İBB'nin işletme verisi (gerçek filo, gemi-sefer eşleşmesi, ya
 
 | # | İş | Öncelik | Neden önemli? |
 | --- | --- | --- | --- |
-| 16 | Gece konumu ve gece şarjı. Hafta içi 69 geminin 51'i günü başladığı iskeleden başka yerde bitiriyor; gece dönüşü modelde yok. Gemi, ünitesiz iskelede gecelese de sabah dolu sayılıyor (öneri, kısıt 7). | 1 | Gece şarjının yeri, ünite gücü ve boş seyir maliyete girmiyor. Sıkı durumlarda 8 üniteyle oran %99,3'ten %92,8'e iniyor; karar bu durumlara göre yeniden eniyilenmedi |
 | 17 | Yıllık modelde ünite paylaşımı (kısıt 8). Bugün paylaşım yalnızca hafta içi gününde çözülebiliyor. | 2 | Ana karar, güç paylaştırılınca üç gün tipinde de aynı oranı veriyor (denendi). Senaryo ve duyarlılık kararları paylaşımla denenmedi |
 | 18 | Sınıflar arası gemi paylaşımı. Ön denemede hafta içi filo 69'dan 61–64 gemiye iniyor. | 2 | Batarya maliyeti gemi sayısıyla doğru orantılı |
 | 19 | Yetişemeyen bacağın gecikmesi (en çok 2,2 dk) sonraki sefere aktarılmıyor. | 2 | Bu bacakların bir bölümünde gemi, sonraki kalkış saatinden sonra varıyor; tarife o iskelelerde sınıfın hızıyla uygulanamıyor. Şarja etkisi küçük |
@@ -40,7 +39,6 @@ kurulması ve İBB'nin işletme verisi (gerçek filo, gemi-sefer eşleşmesi, ya
 | 21 | Tarife bozulması: sefer iptali, geç kalma, ünite arızasına göre yeniden çizelgeleme. | 3 | Dayanıklılık sayfası bugün tarifeyi sabit tutuyor |
 | 22 | İki hatta aynı dakikada yazılı bacaklar (ör. H13/H25 Kabataş–Karaköy 17:30). Tarife tek gemi olup olmadığını söylemiyor. | 3 | Etkisi ölçülmedi: çoğu çok bacaklı seferin parçası, silinince gemi zinciri kopuyor. Şehir Hatları'na sorulabilir |
 | 23 | H01'deki `***` dipnotu (Karaköy'den yolcu alınmaz) veri setinde işaretli değil. | 3 | Enerjiyi etkilemez, veri seti yayımlanırsa gerekir |
-| 24 | Batarya ömrü maliyette 10 yıl; yaşlanma varsayımı ise yoğun çalışan gemilerde 5–6 yılda %80 kapasite veriyor. Ömür, kullanıma göre hesaplanıp maliyete bağlanmalı. | 1 | Batarya en büyük maliyet kalemi; erken değişim yıllık maliyeti artırır |
 
 ## Yapılanlar
 
@@ -48,3 +46,5 @@ kurulması ve İBB'nin işletme verisi (gerçek filo, gemi-sefer eşleşmesi, ya
 | --- | --- | --- |
 | 2 | Elektrikle yapılamayan seferlerin listesi ve nedenleri | `metrics.yapilamayan_seferler`, `cikti/tarife_sentetik/yapilamayan_seferler.csv`, panelin Hesap sayfası |
 | 3 | Maliyetlerin birlikte %20 düştüğü durum (`M-`) | `scripts/duyarlilik.py`, `duyarlilik.csv`: "Bütün yatırım maliyetleri" satırı |
+| 16 | Gece şarjının yeri, gücü ve boş seyri; sabah başka geminin seferini devralma | `ag.gece_kur`, `milp._gece_kisitlari`, `simulate`, denetim `check._gece_hatalari`, sınama `tests/test_gece.py` |
+| 24 | Kullanıma bağlı batarya ömrü | `instance.Instance.batarya_omru`, `senaryo.yaslanma_yili`, sınama `tests/test_gece.py` |

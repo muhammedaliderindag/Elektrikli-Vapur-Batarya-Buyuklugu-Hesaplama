@@ -1,12 +1,12 @@
 """Kis tarifesinden turetilen (sentetik enerjili) veriyle modelin alt aglarda ve tum agda calistirilmasi.
 
 Kullanim:
-  python scripts/model_calistir.py [--runs 30] [--surec 6]      (tum agda dakikalar surer)
+  python scripts/model_calistir.py [--runs 30] [--surec 6]      (birkac saat surer)
 
 Butun ornekler hafta ici, cumartesi ve pazari birlikte cozer (ag.yillik_ornek).
 Adimlar:
   1. Temel senaryo (E-LFP-H10-M0): HALIC, ADALAR, MERKEZ alt aglari ve TUM_AG icin MILP (HiGHS) ve
-     genetik algoritma (her kural icin --runs tohum).
+     genetik algoritma (--runs tohum; gece modelinde iki sarj kurali ayni maliyeti verdigi icin yalnizca "ihtiyac").
   2. Tum ag icin odunlesim egrisi: en fazla N sarj unitesi kisitiyla MILP -> Re ve Z; temel hipotez
      (iskelelerin en fazla %20'si -> seferlerin en az %80'i) bu egriden okunur.
 Ek 3'teki 16 senaryo: scripts/hafta_sonu.py --senaryolar
@@ -31,10 +31,9 @@ matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import pandas as pd
 
-from vapur_opt import ag, metrics
+from vapur_opt import ag, cozum, metrics
 from vapur_opt.check import verify
 from vapur_opt.ga import run_ga
-from vapur_opt.milp import solve_milp
 from vapur_opt.schemas import COLUMNS
 from vapur_opt.senaryo import BASE
 
@@ -90,7 +89,7 @@ def ga_coz(is_: tuple[str, str, int]) -> dict:
 def milp_coz(is_: tuple[str, int | None, int]) -> dict:
     net, en_fazla, sure = is_
     inst = ornek(net)
-    s = solve_milp(inst, time_limit_s=sure, max_chargers=en_fazla)
+    s = cozum.coz(inst, sure, en_fazla)
     s["battery_kwh"] = {k: min(inst.levels_for(k), key=lambda d: abs(d - b)) for k, b in s["battery_kwh"].items()}
     return s
 
@@ -103,7 +102,7 @@ def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--runs", type=int, default=30)
     ap.add_argument("--surec", type=int, default=6)
-    ap.add_argument("--time-limit", type=int, default=900)
+    ap.add_argument("--time-limit", type=int, default=1800)
     args = ap.parse_args()
     OUT.mkdir(parents=True, exist_ok=True)
     havuz = ProcessPoolExecutor(args.surec)
@@ -115,7 +114,7 @@ def main() -> None:
     milpler = {n: havuz.submit(milp_coz, (net, n if net == "TUM_AG" else None, args.time_limit))
                for net, n in [(net, net) for net in ag.ALT_AGLAR] + [("TUM_AG", None)] + [("TUM_AG", n) for n in sinirlar]}
     galar = {(net, rule): [havuz.submit(ga_coz, (net, rule, seed)) for seed in range(1, args.runs + 1)]
-             for net, _ in nets for rule in ("maks", "ihtiyac")}
+             for net, _ in nets for rule in ("ihtiyac",)}
     for net, lines in nets:
         inst = ornek(net)
         m = milpler[net if lines else None].result()
@@ -135,7 +134,7 @@ def main() -> None:
         print(f"\n[{net}] {len(inst.piers)} iskele, {info['gemi']} gemi, {inst.n_trips} bacak (3 gun tipi)")
         print(f"  MILP {m['status']} Z={m['objective']:,.0f} TL/yil  {m['runtime_s']:.1f} s  Re={info['milp']['Re_pct']}%"
               f"  Ri={info['milp']['Ri_pct']}%  sarj={info['milp']['sarj']}  B={info['milp']['batarya_kwh']}  kontrol={m_ok}")
-        for rule in ("maks", "ihtiyac"):
+        for rule in ("ihtiyac",):
             sols = [f.result() for f in galar[net, rule]]
             for seed, s in enumerate(sols, 1):
                 rows.append(result_row(inst, s, BASE, seed, metrics.optimality_gap(s["objective"], m["objective"]), net))

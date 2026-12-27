@@ -1,32 +1,27 @@
 karar,gun,gemi,sinif,hat,kalkis,varis,kalkis_saati,varis_saati,eksik_kwh,neden
-ortak_karar,cumartesi,B14,buyuk,H16,İstinye,Büyükdere,20:10,20:34,8.1,Batarya küçük + Bekleme kısa
-ortak_karar,cumartesi,B14,buyuk,H16,Büyükdere,Sarıyer,20:35,20:40,42.8,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B10,buyuk,H16,İstinye,Büyükdere,19:15,19:39,155.6,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B10,buyuk,H16,Büyükdere,Sarıyer,19:40,19:44,44.1,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B10,buyuk,H16,Sarıyer,Rumeli Kavağı,19:45,19:55,64.6,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B20,buyuk,H16,Emirgan,Ortaköy,17:55,18:24,89.1,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B20,buyuk,H16,Ortaköy,Beşiktaş,18:25,18:34,39.2,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B20,buyuk,H16,Beşiktaş,Eminönü,18:35,18:50,84.1,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B20,buyuk,H16,Beşiktaş,Ortaköy,19:10,19:19,17.7,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B20,buyuk,H16,Ortaköy,Bebek,19:20,19:44,65.9,Batarya küçük + Bekleme kısa
-ortak_karar,pazar,B20,buyuk,H16,Bebek,Emirgan,19:45,20:04,72.1,Batarya küçük + Bekleme kısa
+ortak_karar,pazar,B20,buyuk,H16,Bebek,Emirgan,19:45,20:04,18.1,Batarya küçük + Bekleme kısa
 ortak_karar,pazar,B20,buyuk,H16,Emirgan,İstinye,20:05,20:09,44.1,Batarya küçük + Bekleme kısa
 ortak_karar,pazar,B20,buyuk,H16,İstinye,Büyükdere,20:10,20:34,196.1,Batarya küçük + Bekleme kısa
 ortak_karar,pazar,B20,buyuk,H16,Büyükdere,Sarıyer,20:35,20:40,42.8,Batarya küçük + Bekleme kısa
 yuzde20_unite,hafta_ici,K04,kucuk,H20,Aşiyan,Üsküdar,21:00,21:23,12.4,Ünite yok ya da zayıf + Bekleme kısa
-yuzde20_unite,hafta_ici,K05,kucuk,H19,İstinye,Küçüksu,18:25,18:39,28.1,Ünite yok ya da zayıf
+yuzde20_unite,hafta_ici,K05,kucuk,H19,İstinye,Küçüksu,17:25,17:39,0.2,Ünite yok ya da zayıf
+yuzde20_unite,hafta_ici,K05,kucuk,H19,Küçüksu,İstinye,17:50,18:04,54.9,Ünite yok ya da zayıf
+yuzde20_unite,hafta_ici,K05,kucuk,H19,İstinye,Küçüksu,18:25,18:39,57.4,Ünite yok ya da zayıf
 yuzde20_unite,hafta_ici,K05,kucuk,H18,Küçüksu,Beşiktaş,19:10,19:34,105.9,Ünite yok ya da zayıf
 yuzde20_unite,hafta_ici,K05,kucuk,H18,Beşiktaş,Kabataş,19:35,19:44,7.6,Ünite yok ya da zayıf
 yuzde20_unite,hafta_ici,O11,orta,H27,Kasımpaşa,Kadıköy,18:30,18:55,1.8,Ünite yok ya da zayıf + Bekleme kısa
+yuzde20_unite,hafta_ici,K12,kucuk,H08,Beykoz,Sarıyer,16:10,16:28,45.3,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,cumartesi,K04,kucuk,H20,Aşiyan,Üsküdar,21:00,21:23,12.4,Ünite yok ya da zayıf + Bekleme kısa
-yuzde20_unite,cumartesi,O08,orta,H25,Kabataş,Beşiktaş,19:00,19:05,15.9,Ünite yok ya da zayıf + Bekleme kısa
+yuzde20_unite,cumartesi,O08,orta,H25,Kasımpaşa,Karaköy,18:40,18:49,4.1,Ünite yok ya da zayıf + Bekleme kısa
+yuzde20_unite,cumartesi,O08,orta,H25,Karaköy,Kabataş,18:50,18:59,31.1,Ünite yok ya da zayıf + Bekleme kısa
+yuzde20_unite,cumartesi,O08,orta,H25,Kabataş,Beşiktaş,19:00,19:05,45.4,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,cumartesi,O08,orta,H25,Beşiktaş,Kabataş,19:25,19:34,12.4,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,cumartesi,O08,orta,H25,Kabataş,Karaköy,19:35,19:44,31.1,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,cumartesi,O08,orta,H25,Karaköy,Kasımpaşa,19:45,19:54,20.4,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,cumartesi,O08,orta,H25,Kasımpaşa,Hasköy,19:55,20:04,37.9,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,cumartesi,O08,orta,H25,Hasköy,Sütlüce,20:05,20:09,24.8,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,cumartesi,O08,orta,H25,Sütlüce,Eyüp Sultan,20:10,20:15,2.9,Ünite yok ya da zayıf + Bekleme kısa
-yuzde20_unite,pazar,B02,buyuk,H09,Kınalıada,Kadıköy,14:15,14:50,88.5,Ünite yok ya da zayıf + Bekleme kısa
+yuzde20_unite,pazar,B02,buyuk,H09,Kınalıada,Kadıköy,14:15,14:50,181.6,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,B02,buyuk,H09,Kadıköy,Kabataş,14:51,15:20,95.3,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K01,kucuk,H20,Aşiyan,Üsküdar,18:25,18:48,27.8,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K01,kucuk,H20,Üsküdar,Aşiyan,18:55,19:18,40.4,Ünite yok ya da zayıf + Bekleme kısa
@@ -34,7 +29,11 @@ yuzde20_unite,pazar,K01,kucuk,H21,Aşiyan,Anadolu Hisarı,19:40,19:49,4.8,Ünite
 yuzde20_unite,pazar,K01,kucuk,H21,Anadolu Hisarı,Küçüksu,19:50,19:54,2.3,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K01,kucuk,H21,Küçüksu,Aşiyan,19:55,20:05,8.8,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K01,kucuk,H20,Aşiyan,Üsküdar,20:25,20:48,108.2,Ünite yok ya da zayıf + Bekleme kısa
-yuzde20_unite,pazar,K02,kucuk,H29,Emirgan,Kanlıca,20:00,20:04,7.1,Ünite yok ya da zayıf
+yuzde20_unite,pazar,K02,kucuk,H29,Anadolu Hisarı,Bebek,17:25,17:35,5.0,Ünite yok ya da zayıf
+yuzde20_unite,pazar,K02,kucuk,H29,Bebek,Anadolu Hisarı,18:05,18:14,24.3,Ünite yok ya da zayıf
+yuzde20_unite,pazar,K02,kucuk,H29,Anadolu Hisarı,Kanlıca,18:15,18:24,18.9,Ünite yok ya da zayıf
+yuzde20_unite,pazar,K02,kucuk,H29,Kanlıca,Emirgan,18:25,18:30,28.0,Ünite yok ya da zayıf
+yuzde20_unite,pazar,K02,kucuk,H29,Emirgan,Kanlıca,20:00,20:04,9.5,Ünite yok ya da zayıf
 yuzde20_unite,pazar,K02,kucuk,H29,Kanlıca,Anadolu Hisarı,20:05,20:14,18.9,Ünite yok ya da zayıf
 yuzde20_unite,pazar,K02,kucuk,H29,Anadolu Hisarı,Bebek,20:15,20:25,19.4,Ünite yok ya da zayıf
 yuzde20_unite,pazar,B20,buyuk,H16,Beşiktaş,Eminönü,18:35,18:50,64.5,Ünite yok ya da zayıf + Bekleme kısa
@@ -68,10 +67,12 @@ yuzde20_unite,pazar,K07,kucuk,H21,Küçüksu,Aşiyan,21:45,21:55,20.1,Ünite yok
 yuzde20_unite,pazar,K07,kucuk,H21,Aşiyan,Anadolu Hisarı,23:00,23:09,4.8,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K07,kucuk,H21,Anadolu Hisarı,Küçüksu,23:10,23:14,2.3,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K07,kucuk,H21,Küçüksu,Aşiyan,23:15,23:25,3.8,Ünite yok ya da zayıf + Bekleme kısa
-yuzde20_unite,pazar,K08,kucuk,H20,Üsküdar,Aşiyan,17:20,17:43,16.3,Ünite yok ya da zayıf + Bekleme kısa
+yuzde20_unite,pazar,K08,kucuk,H20,Aşiyan,Üsküdar,16:50,17:13,99.6,Ünite yok ya da zayıf
+yuzde20_unite,pazar,K08,kucuk,H20,Üsküdar,Aşiyan,17:20,17:43,36.7,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K08,kucuk,H20,Aşiyan,Üsküdar,17:50,18:13,108.2,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K08,kucuk,H20,Aşiyan,Üsküdar,18:55,19:18,83.6,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K08,kucuk,H20,Üsküdar,Aşiyan,19:25,19:48,37.9,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K08,kucuk,H21,Aşiyan,Küçüksu,20:00,20:04,11.6,Ünite yok ya da zayıf + Bekleme kısa
 yuzde20_unite,pazar,K08,kucuk,H21,Küçüksu,Anadolu Hisarı,20:05,20:10,2.0,Ünite yok ya da zayıf + Bekleme kısa
-yuzde20_unite,pazar,O04,orta,H27,Kasımpaşa,Kadıköy,20:30,20:55,46.5,Ünite yok ya da zayıf + Bekleme kısa
+yuzde20_unite,pazar,O04,orta,H27,Kasımpaşa,Kadıköy,18:30,18:55,0.5,Ünite yok ya da zayıf + Bekleme kısa
+yuzde20_unite,pazar,O04,orta,H27,Kasımpaşa,Kadıköy,20:30,20:55,69.4,Ünite yok ya da zayıf + Bekleme kısa

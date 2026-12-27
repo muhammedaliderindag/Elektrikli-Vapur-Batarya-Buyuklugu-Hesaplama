@@ -213,7 +213,7 @@ function yerlesimSayfasi(kap) {
 
   const sinir = el("input", { type: "number", id: "sinir", min: 0, max: D.bilgi.iskeleler.length, placeholder: "yok", value: D.unite, oninput: (e) => { D.unite = e.target.value; } });
   const coz = modul("En iyi çözümü bul",
-    el("p", { class: "aciklama" }, D.secim.ag === "TUM_AG" ? D.girdi?.paylasim ? "Ünite paylaşımıyla tüm ağ 4,5 dakikaya kadar sürer. Süre dolarsa o ana kadarki en iyi çözüm gelir." : "Tüm ağ bir iki dakika sürer. Bu sırada denemeye devam edebilirsiniz." : "Alt ağlar birkaç saniyede çözülür."),
+    el("p", { class: "aciklama" }, D.secim.ag === "TUM_AG" ? D.girdi?.paylasim ? "Ünite paylaşımıyla tüm ağ 4,5 dakikaya kadar sürer. Süre dolarsa o ana kadarki en iyi çözüm gelir." : "Tüm ağ 4,5 dakikaya kadar sürer. Bu sırada denemeye devam edebilirsiniz." : "Alt ağlar bir dakikadan kısa sürede çözülür."),
     el("div", { class: "coz" }, el("label", {}, "En fazla ünite", sinir), el("button", { type: "button", class: "dugme ana", id: "coz", disabled: !!D.cozum, onclick: () => milpCoz(sinir) }, D.cozum ? "Çözülüyor…" : "MILP ile çöz")));
 
   kap.append(el("div", { class: "yerlesim" }, modul("Şarj üniteleri", tablo), el("div", { class: "yerlesim-yan" }, coz, batarya, maliyet)));
@@ -299,7 +299,7 @@ function karsilastirmaSayfasi(kap) {
   uniteEgrisi(g1, od, { ...ortak, deger: (n) => n.Re_pct, yaz: (v) => yuzde(v), isaretler: Array.from({ length: 11 }, (_, i) => 10 * i).filter((x) => x >= enAzRe), aralik: [enAzRe, 100], etiket: "Ünite sayısına göre elektrikli sefer oranı" });
   const zAralik = [onluk(Math.min(...zler), Math.floor), onluk(Math.max(...zler), Math.ceil)];
   uniteEgrisi(g2, od, { ...ortak, deger: (n) => n.Z_tl, yaz: (v) => milyon(v) + " milyon TL", eksenYaz: (v) => sayi(v / 1e6), isaretler: [3e8, 1e9, 3e9, 1e10, 3e10].filter((z) => z >= zAralik[0] && z <= zAralik[1]), aralik: zAralik, log: true, etiket: "Ünite sayısına göre yıllık maliyet" });
-  gaSeridi(g3, ["TUM_AG", "MERKEZ", "ADALAR", "HALIC"].flatMap((a) => [["GA-ihtiyac", "ihtiyaç"], ["GA-maks", "en fazla"]].map(([m, ad]) => ({ ad: `${AG_AD[a]}, ${ad}`, fark: ga.filter((x) => x.ag === a && x.yontem === m).map((x) => x.fark_pct) }))));
+  gaSeridi(g3, ["TUM_AG", "MERKEZ", "ADALAR", "HALIC"].map((a) => ({ ad: AG_AD[a], fark: ga.filter((x) => x.ag === a).map((x) => x.fark_pct) })));
 }
 
 /** Hesap ve Dayaniklilik sayfalarinin verisi; karar ya da girdi degisince yeniden istenir. */

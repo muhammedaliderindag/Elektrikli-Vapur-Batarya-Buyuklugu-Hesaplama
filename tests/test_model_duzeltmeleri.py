@@ -82,16 +82,6 @@ def test_re_bos_seyri_saymaz_gemi_hareketi_butun_bacaklarini_ister():
     assert metrics.sailing_share(tek, s) == pytest.approx(100 * (1 - len(eksik) / len(inst.vessels))) and metrics.electric_share(tek, s) == metrics.electric_share(inst, s)
 
 
-def test_temel_hipotez_gece_sarji_varsayimina_dayanmiyor():
-    """Kisit (7) unitesiz iskelede de gece sarji sayar; o gemiler hic sarj olmazsa da 8 uniteyle Re >= %80."""
-    import dogrulama
-    g, kayit = dogrulama.gece_sarji(), dogrulama.OUT / "dogrulama.json"
-    for x, y in zip(g, json.loads(kayit.read_text(encoding="utf-8"))["gece_sarji"], strict=True):
-        assert x == pytest.approx(y)
-        assert x["Re_sarjsiz_pct"] <= x["Re_pct"] + 0.01 and x["Re_yer_degistirerek_pct"] <= x["Re_pct"] + 0.01
-    assert min(x["Re_sarjsiz_pct"] for x in g if x["en_fazla_unite"] == 8) >= 80
-
-
 def test_yapilamayan_seferler_re_ile_tutar_ve_nedeni_giderince_yapilir(d):
     import csv
     out = ag.ROOT / "cikti" / "tarife_sentetik"

@@ -8,7 +8,7 @@ from fastapi import HTTPException
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from vapur_opt import ag, dayaniklilik as d, panel
+from vapur_opt import ag, dayaniklilik as d, panel, senaryo
 from vapur_opt.check import tum_secenekler, verify
 from vapur_opt.instance import Instance, Trip, Vessel, paylasimli_ornek, toy_instance
 from vapur_opt.metrics import electric_share
@@ -39,7 +39,7 @@ def test_yaslanma_yeni_bataryada_kayitli_sonuc_ve_pay_kadar_dayanir(temel):
 
 def test_yaslanma_yili_formulu_saglar():
     t = d.yaslanma_yili(20, 1.5)
-    assert d.OMUR_KAYBI * (1.5 * 365 * t / d.CEVRIM_OMRU) ** 0.5 + d.TAKVIM_KAYBI * t ** 0.5 == pytest.approx(20)
+    assert senaryo.OMUR_KAYBI * (1.5 * 365 * t / senaryo.CEVRIM_OMRU) ** 0.5 + senaryo.TAKVIM_KAYBI * t ** 0.5 == pytest.approx(20)
 
 
 def test_ariza_her_uniteyi_bir_kez_cikarir(temel):
@@ -112,8 +112,12 @@ def test_iskele_yuku_sarj_enerjisiyle_tutarli(temel):
     assert y["toplam"]["tepe_kw"] >= y["iskeleler"][0]["tepe_kw"] == max(i["tepe_kw"] for i in y["iskeleler"])
     for i in y["iskeleler"]:       # tek gemi baglıyken unite gucu asilamaz
         assert i["tepe_kw"] <= i["kw"] * i["ayni_anda"] + 1e-6 and (i["ayni_anda"] > 1 or i["asim_dk"] == 0)
-    s = simulate(inst, sarj, bat, "ihtiyac")["objective"] - simulate(replace(inst, gece_sarji=False), sarj, bat, "ihtiyac")["objective"]
-    assert s == pytest.approx(inst.days * inst.elec_price * y["gece"]["toplam_kwh"])
+    s = simulate(inst, sarj, bat, "ihtiyac")
+    assert y["gece"]["toplam_kwh"] == pytest.approx(sum(n["q"] for n in s["gece"].values()) / inst.eta_c) == pytest.approx(sum(i["kwh"] for i in y["gece"]["iskeleler"]))
+    assert y["gece"]["unitesiz_iskele"] == 0 and max(i["saat"] for i in y["gece"]["iskeleler"]) <= y["gece"]["saat_sinir"] * (1 + 1e-4)
+    eski = replace(inst, gece=[])      # gece yeri modellenmezse gemi son iskelesinde dolar
+    fark = simulate(eski, sarj, bat, "ihtiyac")["objective"] - simulate(replace(eski, gece_sarji=False), sarj, bat, "ihtiyac")["objective"]
+    assert fark == pytest.approx(inst.days * inst.elec_price * d.iskele_yuku(eski, sarj, bat)["gece"]["toplam_kwh"])
 
 
 def test_gece_sarjli_milp_butun_seceneklerin_en_iyisi():
@@ -125,9 +129,10 @@ def test_gece_sarjli_milp_butun_seceneklerin_en_iyisi():
 def test_gece_sarji_panelde_ayri_kalem_ve_toplama_dahil():
     def g(**girdi):
         return panel.simule(Karar(secim=Secim(ag="HALIC", girdi=girdi), sarj_kw={"USKUDAR": 500}, batarya_kwh={"orta": 1000}))
-    a, b = g(gece_sarji=False), g()
+    a, b, yer = g(gece_sarji=False), g(gece_yeri=False), g()
     assert "gece" not in a["kalemler_tl"] and b["kalemler_tl"]["gece"] > 0 and b["dogrulama"]["ok"]
     assert sum(b["kalemler_tl"].values()) == pytest.approx(b["Z_tl"]) == pytest.approx(a["Z_tl"] + b["kalemler_tl"]["gece"])
+    assert sum(yer["kalemler_tl"].values()) == pytest.approx(yer["Z_tl"]) and yer["Z_tl"] > b["Z_tl"] and yer["dogrulama"]["ok"]
 
 
 def test_panel_ozeti_json_ve_unitesiz_yerlesim():

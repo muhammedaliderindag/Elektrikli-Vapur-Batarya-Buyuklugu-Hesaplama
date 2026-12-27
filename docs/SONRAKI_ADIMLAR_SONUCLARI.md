@@ -39,36 +39,34 @@ deniz ulaşım hatları çiziminden ölçüldü. Kuş uçuşuna göre kestirim y
 ## 4. Model sonuçları (temel senaryo E-LFP-H10-M0)
 
 Bütün sonuçlar üç gün tipini birlikte çözen modelden gelir: ünite ve batarya kararı ortaktır, işletme gideri 251 hafta içi, 52 cumartesi,
-62 pazar ve tatil günüyle ağırlıklıdır. "Bacak" üç günün toplamıdır ve boş seyirleri içerir.
+62 pazar ve tatil günüyle ağırlıklıdır. "Bacak" üç günün toplamıdır ve boş seyirleri içerir. Gemi geceyi üniteli bir iskelede geçirir ve yalnızca orada
+şarj olur; batarya ömrü günlük kullanıma göre en çok 10 yıldır (varsayımlar: [SENTETIK_VERI.md](SENTETIK_VERI.md)).
 
-| Ağ | İskele | Gemi | Bacak | MILP süresi | Z, milyon TL/yıl | Üniteli iskele | Batarya, kWh | Elektrikli sefer | GA-ihtiyaç farkı, ort. / en kötü | GA-maks farkı, ort. / en kötü |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Haliç | 12 | 6 | 1.099 | 13 s | 43,6 | 3 (%25) | orta 1.000 | %100 | %0 / %0 | %0 / %0 |
-| Adalar | 11 | 14 | 923 | 37 s | 186,6 | 7 (%63,6) | büyük 1.500, küçük 250 | %99,03 | %0,60 / %0,60 | %0,58 / %0,60 |
-| Merkez | 6 | 13 | 1.130 | 22 s | 116,7 | 4 (%66,7) | büyük 1.000 | %100 | %0 / %0 | %0 / %0 |
-| **Tüm ağ** | 40 | 69 | 5.364 | 68 s | 776,7 | 18 (%45) | büyük 2.000, orta 1.250, küçük 750 | %99,87 | **%1,61** / %12,22 | %1,43 / %11,97 |
+| Ağ | İskele | Gemi | Bacak | MILP süresi | En iyiden en çok | Z, milyon TL/yıl | Ünite | Büyük / orta / küçük, kWh | Elektrikli sefer | Elektrikli gemi hareketi | CO₂ azaltımı, t/yıl | GA fark, ort. / en kötü |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Haliç | 12 | 6 | 1.099 | 18 s | %0 | 50,2 | 3 (%25) | 1.000 | %100 | %100 | 430 | %0 / %0 |
+| Adalar | 11 | 14 | 923 | 22 s | %0 | 222,4 | 7 (%63,6) | 2.000 / 250 | %100 | %100 | 2.046 | %0 / %0 |
+| Merkez | 6 | 13 | 1.130 | 24 s | %0 | 159,9 | 4 (%66,7) | 1.000 | %100 | %100 | 1.863 | %0 / %0 |
+| **Tüm ağ** | 40 | 69 | 5.364 | 270 s | %0 | 834,2 | 18 (%45) | 2.500 / 1.250 / 750 | %99,96 | %99,97 | 6.866 | %1,18 / %6,09 |
 
 * MILP (HiGHS) dört ağı da en iyi olarak kanıtladı. Süreler bilgisayar başka hesaplar da yaparken ölçüldü; boş bilgisayarda daha kısadır.
-* 4 MILP ve 240 GA çözümünün hepsi bağımsız kontrol betiğinden geçti (kısıt (1)–(7) ve batarya üst sınırı).
-* **İkincil hipotez destekleniyor.** Öneri, MILP optimumunun bilindiği alt ağlarda ortalama farkın %5'in altında kalmasını istiyor; ortalama en çok %0,60.
-* Tüm ağda ortalama da %5'in altında, ama her iki kuralda 30 çalıştırmanın 3'ü %5'i aşıyor ve en kötüsü %12. Tek bir GA çalıştırmasına
-  güvenilmemeli; en iyi çalıştırma MILP ile aynı sonucu buluyor.
-* Rapor 2'deki "yalnızca ihtiyaç kuralı hipotezi sağlıyor" sonucu artık geçerli değil. Gece şarjının elektriği maliyete girince gün sonunda fazladan
-  şarj etmenin cezası kalkıyor ve iki kural neredeyse aynı sonucu veriyor.
-* Yıllık CO₂ (tüm ağ): dizel referansı 34.975 t, elektrikli işletme 27.745 t, azaltım **7.229 t/yıl** (%20,7). Azaltım, şebeke emisyon
+* 4 MILP ve 120 GA çözümünün hepsi bağımsız kontrol betiğinden geçti (kısıt (1)–(6), gece kısıtları ve batarya üst sınırı).
+* **İkincil hipotez destekleniyor.** Öneri, MILP optimumunun bilindiği alt ağlarda ortalama farkın %5'in altında kalmasını istiyor; üç alt ağda da fark %0.
+* Tüm ağda ortalama fark %1,18, en kötü çalıştırmada %6,09. Tek bir GA çalıştırmasına güvenilmemeli; en iyi çalıştırma MILP ile aynı sonucu buluyor.
+* GA artık tek şarj kuralıyla ("ihtiyaç") çalışıyor. Maliyet yalnızca karşılanamayan enerjiye bağlı olduğu için "maks" kuralı aynı maliyeti verir; ikinci 120 çalıştırma yeni bilgi vermez.
+* Yıllık CO₂ (tüm ağ): dizel referansı 34.975 t, elektrikli işletme 28.108 t, azaltım **6.866 t/yıl** (%19,6). Azaltım, şebeke emisyon
   faktörünün (2024: 0,462 kg/kWh) yüksekliği nedeniyle sınırlı.
 
 ### Gün tipleri
 
-| Karar | Ünite | Büyük / orta / küçük, kWh | Elektrikli sefer: hafta içi / cumartesi / pazar | Yıl | Ceza hariç maliyet | Z, ceza dahil |
-| --- | --- | --- | --- | --- | --- | --- |
-| Yalnızca hafta içine göre | 16 (%40) | 2.000 / 1.250 / 750 | %100 / %99,6 / %94,0 | %99,03 | 700,6 | 1.222,8 |
-| **Üç güne göre (ana sonuç)** | **18 (%45)** | **2.000 / 1.250 / 750** | **%100 / %99,9 / %99,3** | **%99,87** | **717,3** | **776,7** |
-| Üç güne göre, en fazla 8 ünite | 8 (%20) | 3.000 / 1.500 / 750 | %99,7 / %99,6 / %97,0 | %99,30 | 876,9 | 1.018,0 |
+| Karar | Ünite | Büyük / orta / küçük, kWh | Hafta içi / cumartesi / pazar | Yıl | Ceza hariç, milyon TL | Z, milyon TL | CO₂ azaltımı, t/yıl |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Yalnızca hafta içine göre | 18 | 2.000 / 1.250 / 750 | %100 / %99,4 / %93,8 | %98,97 | 764,5 | 1.320,4 | 6.809 |
+| **Üç güne göre (ana sonuç)** | 18 | 2.500 / 1.250 / 750 | %100 / %100 / %99,8 | %99,96 | 815,6 | 834,2 | 6.866 |
+| Üç güne göre, en fazla 8 ünite | 8 | 3.000 / 1.500 / 750 | %99,6 / %99,4 / %96,7 | %99,11 | 892,9 | 1.143,2 | 5.929 |
 
-Maliyetler milyon TL/yıl; üç çözüm de en iyi olarak kanıtlandı. Pazar günü gemi sayısı azdır, gemi başına sefer artar. Bu yüzden yalnızca
-hafta içine göre seçilen karar pazar günü 11 gemiye yetmiyor. Ana kararda da pazar günü 2 gemide günde 916 kWh açık kalıyor; model bunu kapatmak
-yerine cezasını ödüyor.
+Üç çözüm de en iyi olarak kanıtlandı. Pazar günü gemi sayısı azdır, gemi başına sefer artar. Bu yüzden yalnızca hafta içine göre seçilen kararda
+pazar günü oran %93,8'e iniyor. Ana kararda da pazar günü 1 gemide günde 301 kWh açık kalıyor; model bunu kapatmak yerine cezasını ödüyor.
 
 ### Bataryayla yapılamayan seferler
 
@@ -77,73 +75,72 @@ elektrikli yapacak şeydir; birden çok olabilir. Batarya bir kez alt sınıra i
 
 | Karar | Hafta içi / cumartesi / pazar bacak | Nerede | Neden |
 | --- | --- | --- | --- |
-| 18 ünite (ana sonuç) | 0 / 2 / 12 | 3 gemi-gün, hepsi H16 | 14'ünde hem batarya küçük hem bekleme kısa: 3.000 kWh batarya ya da daha uzun bekleme yeter, daha çok ünite yetmez |
-| En fazla 8 ünite | 5 / 8 / 49 | 12 gemi-gün, 9 hat; en çok H21 (26) ve H20 (12) | 62'sinde ünite yok ya da zayıf, 56'sında ayrıca bekleme kısa; bataryalar zaten sınıfın üst sınırında |
+| 18 ünite (ana sonuç) | 0 / 0 / 4 | 1 gemi-gün, H16 | 4'ünde de hem batarya küçük hem bekleme kısa: 3.000 kWh batarya ya da daha uzun bekleme yeter, daha çok ünite yetmez |
+| En fazla 8 ünite | 8 / 10 / 55 | 13 gemi-gün, 10 hat; en çok H21 (26) ve H20 (13) | 73'ünde ünite yok ya da zayıf, 60'ında ayrıca bekleme kısa; bataryalar zaten sınıfın üst sınırında |
 
 ### Temel hipotez (ödünleşim eğrisi, tüm ağ)
 
-| En fazla ünite | İskele oranı | Elektrikli sefer | Elektrikli gemi hareketi | Z, milyon TL/yıl |
-| --- | --- | --- | --- | --- |
-| 0 | %0 | %64,7 | %59,8 | 19.772,6 |
-| 2 | %5 | %81,7 | %79,0 | 7.332,8 |
-| 4 | %10 | %92,9 | %89,5 | 4.010,4 |
-| 6 | %15 | %97,1 | %97,3 | 1.896,0 |
-| **8** | **%20** | **%99,3** | **%98,9** | **1.018,0** |
-| 10 | %25 | %99,2 | %98,8 | 893,5 |
-| 12 | %30 | %99,8 | %99,7 | 801,0 |
-| 14 | %35 | %99,9 | %99,9 | 790,0 |
-| 16 | %40 | %99,9 | %99,9 | 780,1 |
-| 18 (sınırsız) | %45 | %99,9 | %99,9 | 776,7 |
+| En fazla ünite | Ri | Elektrikli sefer | Elektrikli gemi hareketi | Z, milyon TL/yıl | En iyiden en çok |
+| --- | --- | --- | --- | --- | --- |
+| 0 | %0 | %0 | %0 | 55.543,8 | %0 |
+| 2 | %5 | %55,11 | %54,17 | 19.657,5 | %0 |
+| 4 | %10 | %88,63 | %88,01 | 5.748,2 | %0 |
+| 6 | %15 | %96,86 | %96,83 | 2.197,7 | %0 |
+| **8** | **%20** | %99,11 | %98,46 | 1.143,2 | %0 |
+| 10 | %25 | %99,86 | %99,76 | 948,2 | %0 |
+| 12 | %30 | %99,9 | %99,79 | 855,0 | %0 |
+| 14 | %35 | %99,96 | %99,95 | 844,8 | %0,01 |
+| 16 | %40 | %99,96 | %99,97 | 835,8 | %0,01 |
+| 18 (sınırsız) | %45 | %99,96 | %99,97 | 834,2 | %0 |
 
 "Elektrikli sefer" bacakları sayar. "Elektrikli gemi hareketi", bütün bacakları bataryayla yapılabilen hareketlerin oranıdır ve genellikle daha katıdır.
 
-* **Temel hipotez destekleniyor.** 8 üniteyle (iskelelerin %20'si) seferlerin %99,3'ü tam elektrikli. %80 hedefi 2 üniteyle (%5) aşılıyor.
-* **Dayandığı varsayım:** öneri (kısıt 7) her geminin sabah dolu olduğunu kabul ediyor, ünitesiz iskelede gecelese de. Ünitesiz iskelede geceleyen gemiler hiç şarj olmasaydı
-  aynı 8 üniteli karar %92,8 verirdi; hipotez yine sağlanırdı (tam elektrikli 8 senaryoda en az %91,1). Ayrıntı: [DOGRULAMA_VE_DUYARLILIK.md](DOGRULAMA_VE_DUYARLILIK.md).
-* Maliyet daha yavaş düşüyor: %20 sınırında Z, sınırsız çözümün 1,3 katı. 8 üniteyle bütün sınıflarda en büyük batarya gerekiyor.
-* Ünite yokken oran %64,7; bu oran da gemilerin gece ünitesiz iskelelerde dolduğu varsayımından geliyor. Rapor 2'deki "ünite olmadan da yüksek" yorumu geçersiz.
+* **Temel hipotez destekleniyor.** 8 üniteyle (iskelelerin %20'si) seferlerin %99,1'i tam elektrikli. %80 hedefi 4 üniteyle (%10) aşılıyor; 2 üniteyle oran %55,1.
+* **Ünite olmadan hiçbir sefer yapılamıyor.** Gece şarjı da ünite gerektirir. Önceki sürümde ünitesiz oran %64,7 idi, çünkü her gemi sabah dolu sayılıyordu. Rapor 2'deki "ünite olmadan da yüksek"
+  yorumu geçersiz.
+* Maliyet daha yavaş düşüyor: %20 sınırında Z, sınırsız çözümün 1,4 katı. 8 üniteyle bütün sınıflarda en büyük batarya gerekiyor.
+* Az üniteli çözümlerde maliyetin çoğu, yapılamayan seferlerin cezasıdır (1.000 TL/kWh). Bu yüzden 0–6 ünitelik maliyetler gerçek bir bütçe gibi okunmamalı.
 
 ### 16 senaryo (Ek 3, tüm ağ, MILP)
 
 `senaryolar_yillik.csv`; `python scripts/hafta_sonu.py --senaryolar`. Oranlar yıllık, maliyet milyon TL/yıl:
 
-| Senaryo | Ünite | Büyük / orta / küçük, kWh | Elektrikli sefer | Pazar | Z | CO₂ azaltımı, t/yıl | 8 üniteyle elektrikli sefer | 8 üniteyle en iyiden en çok |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| E-LFP-H10-M0 | 18 | 2.000 / 1.250 / 750 | %99,87 | %99,3 | 776,7 | 7.229 | %99,30 | %0 |
-| E-LFP-H10-M+ | 18 | 2.000 / 1.250 / 750 | %99,87 | %99,3 | 871,2 | 7.229 | %99,30 | %0 |
-| E-LFP-H20-M0 | 17 | 2.000 / 1.500 / 750 | %99,78 | %98,7 | 870,9 | 7.742 | %98,78 | %0 |
-| E-LFP-H20-M+ | 17 | 2.000 / 1.500 / 750 | %99,78 | %98,7 | 968,5 | 7.742 | %98,78 | %0 |
-| E-NMC-H10-M0 | 20 | 2.000 / 1.250 / 500 | %99,87 | %99,3 | 973,8 | 7.229 | %99,61 | %0 |
-| E-NMC-H10-M+ | 20 | 2.000 / 1.250 / 500 | %99,84 | %99,3 | 1.107,4 | 7.229 | %99,61 | %0 |
-| E-NMC-H20-M0 | 18 | 2.000 / 1.250 / 500 | %99,74 | %98,7 | 1.067,0 | 7.742 | %99,22 | %0 |
-| E-NMC-H20-M+ | 18 | 2.000 / 1.250 / 500 | %99,74 | %98,7 | 1.202,6 | 7.742 | %99,22 | %0 |
-| H-LFP-H10-M0 | 19 | 750 / 500 / 250 | %78,58 | %68,8 | 516,4 | 6.226 | %53,38 | %6,0 |
-| H-LFP-H10-M+ | 19 | 750 / 500 / 250 | %78,49 | %68,5 | 553,9 | 6.212 | %52,74 | %2,0 |
-| H-LFP-H20-M0 | 19 | 750 / 500 / 250 | %75,62 | %66,8 | 557,8 | 6.496 | %68,82 | %5,8 |
-| H-LFP-H20-M+ | 19 | 750 / 500 / 250 | %75,54 | %66,5 | 595,7 | 6.482 | %58,50 | %5,5 |
-| H-NMC-H10-M0 | 19 | 500 / 250 / 250 | %64,43 | %57,6 | 566,2 | 5.610 | %49,32 | %3,4 |
-| H-NMC-H10-M+ | 19 | 500 / 250 / 250 | %64,00 | %56,9 | 603,7 | 5.595 | %49,52 | %1,0 |
-| H-NMC-H20-M0 | 19 | 500 / 250 / 250 | %60,68 | %54,6 | 612,5 | 5.792 | %46,18 | %4,2 |
-| H-NMC-H20-M+ | 19 | 500 / 250 / 250 | %60,68 | %54,6 | 650,1 | 5.792 | %45,92 | %2,3 |
+| Senaryo | Ünite | Büyük / orta / küçük, kWh | Elektrikli sefer | Pazar | Z, milyon TL/yıl | CO₂ azaltımı, t/yıl | En iyiden en çok | 8 üniteyle elektrikli sefer | 8 üniteyle pazar | 8 üniteyle en iyiden en çok |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| E-LFP-H10-M0 | 18 | 2.500 / 1.250 / 750 | %99,96 | %99,8 | 834,2 | 6.866 | %0,01 | %99,11 | %96,7 | %0 |
+| E-LFP-H10-M+ | 18 | 2.500 / 1.250 / 750 | %99,96 | %99,8 | 947,6 | 6.866 | %0,01 | %99,11 | %96,7 | %0 |
+| E-LFP-H20-M0 | 20 | 2.500 / 1.500 / 750 | %99,9 | %99,4 | 911,8 | 7.358 | %0 | %98,43 | %95,5 | %0 |
+| E-LFP-H20-M+ | 20 | 2.500 / 1.500 / 750 | %99,9 | %99,4 | 1.031,5 | 7.358 | %0,01 | %98,43 | %95,5 | %0 |
+| E-NMC-H10-M0 | 20 | 2.500 / 1.250 / 500 | %99,96 | %99,8 | 1.089,7 | 6.875 | %0,01 | %99,43 | %98,1 | %0 |
+| E-NMC-H10-M+ | 20 | 2.000 / 1.250 / 500 | %99,83 | %99,3 | 1.245,1 | 6.869 | %0,01 | %99,43 | %98,1 | %0 |
+| E-NMC-H20-M0 | 19 | 2.500 / 1.250 / 750 | %99,9 | %99,4 | 1.183,1 | 7.356 | %0,01 | %99,05 | %96,3 | %0 |
+| E-NMC-H20-M+ | 19 | 2.500 / 1.250 / 750 | %99,9 | %99,4 | 1.357,1 | 7.356 | %0,01 | %99,05 | %96,3 | %0 |
+| H-LFP-H10-M0 | 18 | 1.000 / 750 / 250 | %89,03 | %79,8 | 708,1 | 6.320 | %0,01 | %82,81 | %73,5 | %0 |
+| H-LFP-H10-M+ | 19 | 1.000 / 500 / 250 | %85,48 | %75,4 | 790,4 | 6.248 | %0 | %82,81 | %73,5 | %0 |
+| H-LFP-H20-M0 | 18 | 1.250 / 750 / 250 | %89,84 | %81,2 | 765,1 | 6.861 | %0,01 | %82,68 | %73,1 | %0 |
+| H-LFP-H20-M+ | 18 | 1.000 / 750 / 250 | %86,47 | %78,6 | 852,7 | 6.614 | %0,01 | %78,36 | %68,2 | %0 |
+| H-NMC-H10-M0 | 18 | 750 / 500 / 250 | %81,28 | %74,7 | 891,5 | 5.967 | %0,01 | %75,9 | %70,2 | %0 |
+| H-NMC-H10-M+ | 18 | 750 / 500 / 250 | %80,87 | %73,7 | 1.005,3 | 5.950 | %0,01 | %69,25 | %64,4 | %0 |
+| H-NMC-H20-M0 | 19 | 1.000 / 500 / 250 | %85,93 | %78,1 | 961,9 | 6.658 | %0,01 | %76,5 | %68,6 | %0 |
+| H-NMC-H20-M+ | 18 | 750 / 500 / 250 | %78,77 | %72,5 | 1.084,2 | 6.185 | %0,01 | %72,23 | %66,7 | %0 |
 
 **Hipotez senaryolarda.** Öneri, "Ri en fazla %20 iken Re en az %80 olan bir çözüm bulunursa" hipotezi desteklenmiş sayıyor:
 
-* **Tam elektrikli 8 senaryo:** 8 ünitelik en ucuz çözüm seferlerin en az %98,8'ini elektrikli yapıyor. Destekleniyor.
-* **Hibrit 8 senaryo:** Böyle bir çözüm var. Aynı koşullardaki tam elektrikli senaryonun 8 ünitelik kararı hibritte de seferlerin %98,8–99,6'sını elektrikli
-  yapıyor. Ama **en ucuz çözüm bunu seçmiyor**: 8 üniteyle oran %46–69, ünite sınırı olmadan bile %61–79. Dizelle tamamlamak (13,1 TL/kWh) daha büyük
-  batarya almaktan ucuz. %99'luk çözüm, 8 ünitelik en ucuz hibrit çözümden %51–115 pahalı (`dogrulama.json`, `hibrit_hipotez`). %80'i sağlayan
-  en ucuz hibrit çözüm ayrıca aranmadı; ek maliyeti bundan düşük olabilir.
-* Raporda iki sonuç birlikte yazılmalı: teknik olarak yetiyor, maliyetle bakınca hibritte tercih edilmiyor.
+* **Tam elektrikli 8 senaryo:** 8 ünitelik en ucuz çözüm seferlerin en az %98,4'ünü elektrikli yapıyor. Destekleniyor.
+* **Hibrit 8 senaryo:** Böyle bir çözüm her senaryoda var. Aynı koşullardaki tam elektrikli senaryonun 8 ünitelik kararı hibritte de seferlerin %98,4–99,4'ünü elektrikli
+  yapıyor, ama 8 ünitelik en ucuz hibrit çözümden %15–32 pahalı (`dogrulama.json`, `hibrit_hipotez`). **En ucuz çözüm** 3 senaryoda %80'i geçiyor (%82,7–82,8), 5 senaryoda
+  geçmiyor (%69–78). Ünite sınırı yokken oran %79–90; yalnızca H-NMC-H20-M+ %80'in altında (%78,8).
+* Raporda iki sonuç birlikte yazılmalı: teknik olarak yetiyor, maliyete bakınca hibritte her zaman tercih edilmiyor.
 
 Diğer sonuçlar:
 
-* Hibritte elektrikli sefer oranı düşük görünse de enerjinin çoğu elektrikten geliyor: temel maliyetle ünite sınırı yokken %69–83. Bir bacakta az miktarda dizel
-  kullanılınca o bacak elektrikli sayılmıyor.
-* 8 üniteli hibrit çözümler 15 dakikalık süre sınırında durdu; en iyi çözümden en çok %6 pahalı olabilirler. Maliyeti çok yakın çözümlerin elektrikli
-  sefer oranı belirgin farklı olabildiği için bu 8 oran kesin sayı gibi yazılmamalı. Diğer 24 çözüm en iyi olarak kanıtlandı.
-* 15 iskele, ünite sınırı olmadan çözülen bütün senaryolarda seçiliyor: Anadolu Kavağı, Aşiyan, Beşiktaş, Beykoz, Bostancı, Büyükada,
-  Eminönü, Eyüp Sultan, Heybeliada, Kabataş, Kadıköy, Maltepe, Rumeli Kavağı, Sarıyer, Üsküdar.
-* NMC, LFP'den tam elektrikli senaryolarda %22,5–27,1, hibritte %9,0–9,8 pahalı.
+* 32 çözümün hepsi en iyi olarak kanıtlandı.
+* **Hibritte batarya maliyeti fazla hesaplanıyor.** Ömür, günlük enerjinin tamamı bataryadan geliyormuş gibi bulunur; hibritte bir bölümü dizelden gelir. Kararlar sabitken yeniden
+  hesaplanınca batarya maliyeti ünite sınırı yokken %6–15, 8 üniteyle %9–20 düşüyor; toplam maliyet en çok %13. Tam elektrikli senaryolarda fark en çok %0,3. Hibrit çözümler bu
+  düzeltmeyle yeniden eniyilenmedi; daha büyük batarya ve daha yüksek elektrikli oran seçilebilirdi.
+* 17 iskele, ünite sınırı olmadan çözülen bütün senaryolarda seçiliyor: Anadolu Kavağı, Aşiyan, Beşiktaş, Beykoz, Bostancı, Büyükada, Çengelköy,
+  Eminönü, Eyüp Sultan, Heybeliada, Kabataş, Kadıköy, Kınalıada, Maltepe, Rumeli Kavağı, Sarıyer, Üsküdar.
+* NMC, LFP'den tam elektrikli senaryolarda %29,8–31,6, hibritte %25,7–27,2 pahalı.
 
 ## 5. AIS
 

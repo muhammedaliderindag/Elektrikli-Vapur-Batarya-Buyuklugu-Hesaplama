@@ -189,7 +189,7 @@ okur. Gerçek AIS alıcısı kurulduğunda aynı kod gerçek kayıtlarla çalı�
 | Parametre | Değer | Etiket | Kaynak ve not |
 | --- | --- | --- | --- |
 | Batarya yatırımı, LFP / NMC | 500 / 750 $/kWh | yayın | Casco Bay Lines elektrikli feribot fizibilite çalışması, Kasım 2025, s. 49 (<https://www.cascobaylines.com/uploads/23494-099-1-R0-Ferry-Propulsion-Option-Feasibility-Study.pdf>). T&E'nin Şubat 2026 raporu NMC için 300 €/kWh yazar; düşük ve yüksek uçlar duyarlılıkta |
-| Batarya ömrü | 10 yıl | varsayım | Yıllık maliyet LFP 3.838, NMC 5.756 TL/kWh |
+| Batarya ömrü | en çok 10 yıl | varsayım | 10 yılda yıllık maliyet LFP 3.838, NMC 5.756 TL/kWh. Batarya %80 kapasiteye daha erken inerse ömür o süredir (yaşlanma varsayımı: [DAYANIKLILIK.md](DAYANIKLILIK.md)). Günlük kullanım sınıf ortalamasıdır; duyarlılıkta sabit 10 yıl ve en yoğun gemi |
 | Şarj ünitesi yatırımı | 430 $/kW | hesap + varsayım | Ünite ≈ 330 $/kW: Norled'in 3 × 4 MW ihalesi ≈ 40 milyon NOK (<https://www.electrive.com/2025/04/29/norled-orders-mcs-onshore-chargers-for-battery-hybrid-ferries/>). Şebeke bağlantısı 100 $/kW varsayımdır; Ellen'de 1,38 milyon € ödenmiştir, yere göre çok değişir |
 | Ünite ömrü | 20 yıl | varsayım | 500 / 1.000 / 2.000 kW için yılda 1,13 / 2,26 / 4,51 milyon TL |
 | Reel faiz | %8 | varsayım | Türkiye için resmî bir proje iskonto oranı bulunamadı; duyarlılıkta %5 ve %10 |
@@ -203,6 +203,8 @@ okur. Gerçek AIS alıcısı kurulduğunda aynı kod gerçek kayıtlarla çalı�
 | Batarya düzeyleri | 250 … 5.000 kWh (11 düzey) | model | |
 | Sınıf başına batarya üst sınırı | büyük 3.000, orta 1.500, küçük 750 kWh | varsayım | Gemide yer ve ağırlık sınırı yerine |
 | Şarja bağlanma ve ayrılma | 1 dk | varsayım | Her beklemeden düşülür; duyarlılıkta 0 ve 2 dk |
+| Gece şarj süresi | 8 saat | varsayım | Bir ünitenin bir gecede verebildiği enerji = güç × 8 saat × 0,92; duyarlılıkta 6 ve 10 saat |
+| Gece boş seyir hızı | 9 knot | varsayım | Üniteli iskeleye gidiş ve sabah ilk iskeleye dönüş |
 | Yıldaki günler | 251 hafta içi, 52 cumartesi, 62 pazar ve tatil | hesap | Bütün yıl kış tarifesi sayılır |
 
 Senaryo kodu önerideki Ek 3 ile aynıdır (ör. temel senaryo `E-LFP-H10-M0`); `M+` maliyetleri %20 artırır, `M-` %20 düşürür.
@@ -215,7 +217,14 @@ enerjinin dizel emisyonu eklenir. Önerinin Ek 5'indeki elle örnek 2022 değeri
 **Otel yükü** seyirde ve iskelede beklerken sayılır. Bekleyen gemi üniteli iskeledeyse bu yük şarj sırasında üniteden, değilse bataryadan
 karşılanır. Kötü hava payı yalnızca seyir enerjisine uygulanır.
 
-**Gece şarjı (varsayım).** Öneri (kısıt 7) gibi her gemi güne dolu bataryayla başlar. Gemi ünitesiz iskelede gecelese de böyledir; yalnızca elektriği maliyete girer.
+**Gece şarjı (varsayım).** Öneri (kısıt 7) her gemiyi sabah dolu sayar. Temel model bunun yerine şunları kullanır:
+
+* Gemi, yolunu en az uzatan üniteli iskelede geceler. Gidiş ve dönüşün enerjisi bataryadan düşer.
+* Aynı sınıftan gemiler ertesi sabah birbirinin seferlerini devralabilir. Eşleşme, toplam boş yolu en aza indirir ve her gemiye gece en az 5 saat bırakır.
+* Bir iskelede bir gecede verilen toplam enerji, ünitenin 8 saatte verebildiğini aşamaz. Gemi güne yalnızca gece alabildiği enerjiyle başlar.
+* Hiç ünite yoksa gece şarjı da yoktur.
+
+Modelde olmayanlar: gece personel gideri, gemilerin üniteye hangi sırayla bağlanacağı ve gün tipleri arasındaki geçiş (her gün tipi kendini izleyen gün sayılır).
 
 ## 6. Gerçek veri geldiğinde ne değişecek
 

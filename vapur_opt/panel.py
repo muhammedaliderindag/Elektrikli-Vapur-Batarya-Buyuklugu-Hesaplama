@@ -1,6 +1,6 @@
 """Kontrol paneli: modelin web arayuzu (docker compose up -d --build, http://localhost:8000).
 
-Panel yeni bir hesap yontemi icermez; simulate, solve_milp, metrics, batarya, dayaniklilik ve verify'i cagirir.
+Panel yeni bir hesap yontemi icermez; simulate, cozum, metrics, batarya, dayaniklilik ve verify'i cagirir.
 """
 from __future__ import annotations
 
@@ -17,13 +17,12 @@ from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field
 
-from . import ag, batarya, dayaniklilik, metrics, veri_katalogu
+from . import ag, batarya, cozum, dayaniklilik, metrics, veri_katalogu
 from .ag import GIRDI_SINIR, Girdi
 from .check import verify
 from .instance import Instance
-from .milp import solve_milp
 from .senaryo import BASE, GUN_SAYISI, Scenario
-from .simulate import simulate
+from .simulate import eksik_kwh, simulate
 
 CIKTI = ag.ROOT / "cikti" / "tarife_sentetik"
 WEB = Path(__file__).parent / "panel_web"
@@ -126,24 +125,24 @@ def _yillik(k: Karar) -> dict | None:
 
 def _gosterge(inst: Instance, sol: dict) -> dict:
     tr = sol["trajectories"].values()
-    kontrol = verify(inst, sol)
+    kontrol, eksik = verify(inst, sol), sum(eksik_kwh(sol).values())
     return {
         "Z_tl": sol["objective"],
         "kalemler_tl": {
             "sarj": sum(inst.charger_cost[j] for j in sol["chargers"].values()),
-            "batarya": sum(inst.battery_cost_per_kwh * inst.n_k(k) * sol["battery_kwh"][k] for k in inst.classes),
+            "batarya": sum(inst.batarya_tl(k, sol["battery_kwh"][k]) for k in inst.classes),
             "elektrik": inst.days * inst.elec_price * sum(sum(t["q"]) for t in tr) / inst.eta_c,
-            "karsilanamayan": inst.days * inst.unmet_cost * sum(sum(t["u"]) for t in tr),
+            "karsilanamayan": inst.days * inst.unmet_cost * eksik,
         } | ({"gece": inst.days * inst.elec_price / inst.eta_c * sum(
-            inst.soc_max * sol["battery_kwh"][v.vessel_class] - sol["trajectories"][v.vessel_id]["E"][-1] for v in inst.vessels)} if inst.gece_sarji else {}),
+            sol["gece"][v.vessel_id]["q"] if inst.gece else inst.soc_max * sol["battery_kwh"][v.vessel_class] - sol["trajectories"][v.vessel_id]["E"][-1] for v in inst.vessels)} if inst.gece_sarji else {}),
         "Re_pct": metrics.electric_share(inst, sol), "Ri_pct": metrics.charger_share(inst, sol),
-        "karsilanamayan_kwh_gun": sum(sum(t["u"]) for t in tr),
+        "karsilanamayan_kwh_gun": eksik,
         "co2": metrics.co2_t_per_year(inst, sol),
         "yapilamayan": metrics.yapilamayan_seferler(inst, sol),
         "dogrulama": {"ok": kontrol["ok"], "hatalar": kontrol["errors"][:5]},
         "sarj_kw": {i: int(inst.charger_kw[j]) for i, j in sol["chargers"].items()},
         "adet": {i: inst.charger_adet[j] for i, j in sol["chargers"].items() if inst.charger_adet[j] > 1} if inst.charger_adet else {},
-        "batarya_kwh": sol["battery_kwh"],
+        "batarya_kwh": sol["battery_kwh"], "batarya_omru": {k: float(inst.batarya_omru(k, b)) for k, b in sol["battery_kwh"].items()},
         "yorunge": {v: {k: [round(x, 2) for x in xs] for k, xs in t.items()} for v, t in sol["trajectories"].items()},
     }
 
@@ -214,11 +213,8 @@ def coz(c: CozumIstegi) -> dict:
         raise HTTPException(409, "Başka bir çözüm sürüyor. Bitince yeniden deneyin.")
     try:
         inst = _ornek(c.secim)
-        try:
-            sol = solve_milp(inst, time_limit_s=COZUM_SURE_SINIRI_S, max_chargers=c.en_fazla_unite)
-        except TypeError:   # HiGHS uygun cozum bulamadan durdu: degisken degerleri None
-            sol = None
-        if sol is None or sol["objective"] is None:
+        sol = cozum.coz(inst, COZUM_SURE_SINIRI_S, c.en_fazla_unite, cozum.kayitli_baslangic(inst, c.en_fazla_unite))
+        if sol["objective"] is None:
             raise HTTPException(504, f"{COZUM_SURE_SINIRI_S} saniyede uygun çözüm bulunamadı. "
                                      "Daha küçük bir ağ seçin veya ünite sınırını kaldırın.")
         # Cozucu toleransi (1499,9999...) yuvarlanir ki sonuc /api/simule'ye geri verilebilsin.
@@ -230,9 +226,8 @@ def coz(c: CozumIstegi) -> dict:
 
 def _yillik_senaryolar() -> list[dict] | None:
     """hafta_sonu.py --senaryolar ciktisi: uc gun tipi birlikte cozulen 16 senaryo, degisen girdileri ve maliyet kalemleriyle."""
-    if not all((CIKTI / a).exists() for a in ("senaryolar_yillik.csv", "hafta_sonu.json")):
+    if not (CIKTI / "senaryolar_yillik.csv").exists():
         return None
-    filo = json.loads((CIKTI / "hafta_sonu.json").read_text(encoding="utf-8"))["filo"]
     out = []
     for r in _csv("senaryolar_yillik.csv"):
         karar = _satir_karari(r)
@@ -240,11 +235,11 @@ def _yillik_senaryolar() -> list[dict] | None:
         secim = {"ag": "TUM_AG", "sevk": sevk, "kimya": kimya, "hava": int(hava[1:]), "maliyet": maliyet}
         p = Scenario(sevk, kimya, secim["hava"], maliyet).params()
         kalem = {"sarj": sum(p["charger_cost"][p["charger_kw"].index(kw)] for kw in karar["sarj_kw"].values()),
-                 "batarya": sum(p["battery_cost_per_kwh"] * filo[k] * b for k, b in karar["batarya_kwh"].items()),
+                 "batarya": float(r["batarya_tl"]),
                  "karsilanamayan": float(r["karsilanamayan_tl"])}
         out.append(karar | {
             "kod": r["scenario_id"], "secim": secim, "en_fazla_unite": int(r["en_fazla_unite"]) if r["en_fazla_unite"] else None,
-            "unite": int(r["n_chargers"]), "Re_pct": float(r["electric_share_pct"]), "Re_gun_pct": {g: float(r[f"Re_{g}_pct"]) for g in GUN_SAYISI},
+            "batarya_omru": json.loads(r["batarya_omru_yil"]), "unite": int(r["n_chargers"]), "Re_pct": float(r["electric_share_pct"]), "Re_gun_pct": {g: float(r[f"Re_{g}_pct"]) for g in GUN_SAYISI},
             "co2_t": float(r["co2_t"]), "durum": r["durum"], "kanit_farki_pct": float(r["kanit_farki_pct"]),
             "kalemler_tl": kalem | {"elektrik": karar["Z_tl"] - sum(kalem.values())},
             "girdi": {"karsilanamayan_tl_kwh": p["unmet_cost"], "batarya_tl_kwh": p["battery_cost_per_kwh"], "unite_tl": p["charger_cost"],

@@ -5,7 +5,7 @@ from dataclasses import replace
 
 from . import energy
 from .instance import Instance
-from .simulate import eksigi_yerlestir, simulate
+from .simulate import eksigi_yerlestir, eksik_kwh, simulate
 
 EPS = 1e-3
 
@@ -18,7 +18,7 @@ def _tamamlanan(inst: Instance, sol: dict) -> list[tuple[float, str, bool]]:
     simule edilir; eksik enerji, bataryanin yetmedigi seferde sayilir.
     """
     if inst.charger_adet:
-        tr = eksigi_yerlestir(inst, sol["battery_kwh"], sol["trajectories"])
+        tr = eksigi_yerlestir(inst, sol)["trajectories"]
     else:
         tr = simulate(inst, sol["chargers"], sol["battery_kwh"], "ihtiyac")["trajectories"]
     legs = inst.notes.get("legs", {})
@@ -54,7 +54,7 @@ def yapilamayan_seferler(inst: Instance, sol: dict) -> list[dict]:
 
     yalin = replace(inst, charger_adet=None)      # paylasim aciksa nedenler gemi basina guc siniriyla aranir
     if inst.charger_adet:
-        tr = eksigi_yerlestir(inst, bat, sol["trajectories"])
+        tr = eksigi_yerlestir(inst, sol)["trajectories"]
         simdi = {t.trip_id: u for v in inst.vessels for t, u in zip(v.trips, tr[v.vessel_id]["u"])}
     else:
         simdi = eksik(yalin, sarj, bat)
@@ -93,18 +93,19 @@ def co2_t_per_year(inst: Instance, sol: dict, ef_kg_per_kwh: float = energy.GRID
     Dizel referans: tum seferlerin sevk (mekanik) + otel yuku enerjisi (inst.notes['mech_kwh']);
     dizel gemide otel yuku de dizel jeneratorden karsilandigi icin referansa eklenir.
     Elektrikli isletme: sebekeden cekilen enerji = gun ici sarj (q / eta_c) + gece sarji
-    (gun sonu enerjisini SoC_max'a tamamlama / eta_c). Karsilanamayan enerji (u) hibritte
+    (gece modeli yoksa gun sonu enerjisini SoC_max'a tamamlama / eta_c). Gece bos seyri dizel referansa girmez. Karsilanamayan enerji (u) hibritte
     dizel yardimci guçle uretilir ve dizel emisyonuna eklenir.
     """
     mech = inst.notes.get("mech_kwh", {})
     ref = sum(v.pay * energy.diesel_co2_kg(mech.get(t.trip_id, 0.0)) for v in inst.vessels for t in v.trips)
     grid = residual = 0.0
+    eksik = eksik_kwh(sol)
     for v in inst.vessels:
         tr = sol["trajectories"][v.vessel_id]
         Bk = sol["battery_kwh"][v.vessel_class]
         grid += v.pay * sum(tr["q"]) / inst.eta_c
-        grid += v.pay * max(0.0, inst.soc_max * Bk - tr["E"][-1]) / inst.eta_c
-        residual += v.pay * energy.diesel_co2_kg(sum(tr["u"]) * drivetrain_eff)
+        grid += v.pay * (sol["gece"][v.vessel_id]["q"] if inst.gece else max(0.0, inst.soc_max * Bk - tr["E"][-1])) / inst.eta_c
+        residual += v.pay * energy.diesel_co2_kg(eksik[v.vessel_id] * drivetrain_eff)
     elec = energy.grid_co2_kg(grid, ef_kg_per_kwh) + residual
     return {"diesel_ref_t": ref * inst.days / 1000, "electric_t": elec * inst.days / 1000,
             "reduction_t": (ref - elec) * inst.days / 1000, "grid_mwh_per_year": grid * inst.days / 1000}

@@ -12,7 +12,7 @@ from vapur_opt import ag, panel
 from vapur_opt.metrics import electric_share
 from vapur_opt.milp import solve_milp
 from vapur_opt.panel import CozumIstegi, Karar, Secim
-from vapur_opt.simulate import simulate
+from vapur_opt.simulate import eksik_kwh, simulate
 
 
 def referans_karari(s: Secim, **degisen) -> Karar:
@@ -90,7 +90,7 @@ def test_iskele_adlari_turkce():
 
 def test_sonuclar_okunur():
     r = panel.sonuclar()
-    assert len(r["ga"]) == 240 and r["odunlesim"]
+    assert len(r["ga"]) == 120 and r["odunlesim"]
     # Kayitli Re, panelin ayni karar icin gosterdigi Re ile ayni olmali.
     for n in r["odunlesim"]:
         g = panel.simule(Karar(secim=Secim(), sarj_kw=n["sarj"], batarya_kwh=n["batarya_kwh"]))
@@ -115,11 +115,13 @@ def test_yillik_senaryolar_modelle_tutarli():
     for s in (s for s in y if s["kod"] in ("E-LFP-H10-M0", "H-NMC-H20-M+")):
         sc = Secim(**s["secim"]).senaryo
         inst = ag.yillik_ornek(panel._veri(), scenario=sc)
-        g = panel._gosterge(inst, simulate(inst, {i: inst.secenek(kw) for i, kw in s["sarj_kw"].items()}, s["batarya_kwh"], "ihtiyac"))
+        sol = simulate(inst, {i: inst.secenek(kw) for i, kw in s["sarj_kw"].items()}, s["batarya_kwh"], "ihtiyac")
+        g = panel._gosterge(inst, sol)
         assert (sc.code, len(g["sarj_kw"])) == (s["kod"], s["unite"])
         assert g["Z_tl"] == pytest.approx(s["Z_tl"], rel=1e-4) and g["Re_pct"] == pytest.approx(s["Re_pct"], abs=0.01)
         for k in ("sarj", "batarya"):
             assert g["kalemler_tl"][k] == pytest.approx(s["kalemler_tl"][k])
-        eksik = sum(v.pay * sum(g["yorunge"][v.vessel_id]["u"]) for v in inst.vessels) * inst.days * inst.unmet_cost
+        eksik = eksik_kwh(sol)
+        eksik = sum(v.pay * eksik[v.vessel_id] for v in inst.vessels) * inst.days * inst.unmet_cost
         assert eksik == pytest.approx(s["kalemler_tl"]["karsilanamayan"], rel=1e-3) and s["kalemler_tl"]["elektrik"] > 0
         assert panel.simule(Karar(secim=Secim(**s["secim"], gun="pazar"), sarj_kw=s["sarj_kw"], batarya_kwh=s["batarya_kwh"]))["Re_pct"] == pytest.approx(s["Re_gun_pct"]["pazar"], abs=0.01)

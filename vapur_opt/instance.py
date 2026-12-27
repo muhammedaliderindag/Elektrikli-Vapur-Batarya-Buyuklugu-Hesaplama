@@ -5,6 +5,8 @@ import itertools
 import random
 from dataclasses import dataclass, field, replace
 
+from .senaryo import BATARYA_OMUR, OMUR_SONU_KAYBI, REEL_FAIZ, yaslanma_yili, yillik
+
 
 @dataclass
 class Trip:
@@ -30,6 +32,14 @@ class Vessel:
 
 
 @dataclass
+class Gece:
+    """Bir gun tipinin gecesi: gemi, uniteli iskelelerden yolu en az uzatanda geceler ve orada sarj olur."""
+    sabah: dict[str, str]                                # gemi -> ertesi sabah zincirini devraldigi ayni siniftan gemi
+    yol: dict[str, dict[str, tuple[float, float]]]       # gemi -> iskele -> (aksam gidis, sabah ilk kalkis iskelesine donus) kWh; yolu en az uzatandan
+    saat: float                                          # bir iskelede gece sarja ayrilabilen sure
+
+
+@dataclass
 class Instance:
     piers: list[str]                       # I: aday sarj iskeleleri
     charger_kw: list[float]                # P_j
@@ -51,6 +61,9 @@ class Instance:
     charger_adet: list[int] | None = None  # j seceneginde kac unite var; None: paylasim modelde yok (oneri Ek 2, kisit 4)
     gece_sarji: bool = False               # gun sonunda SoC_max'a tamamlama elektrigi de amaca girer (oneri Ek 2'de yok)
     filo: dict | None = None               # sinif basina batarya alinacak gemi; None: vessels sayilir (gun tipleri birlikteyken en kalabalik gun)
+    gece: list[Gece] = field(default_factory=list)       # gun tipi basina bir gece; bos: her gemi gune dolu baslar (oneri Ek 2, kisit 7)
+    gunluk_kwh: dict | None = None         # sinif basina bir geminin yil ortalamasi gunluk tuketimi; None: batarya omru hep BATARYA_OMUR
+    faiz: float = REEL_FAIZ                # kisalan batarya omrunun yillik maliyetini hesaplamak icin
 
     def levels_for(self, k: str) -> list[float]:
         """k sinifi icin izin verilen batarya duzeyleri."""
@@ -64,9 +77,24 @@ class Instance:
     def n_k(self, k: str) -> int:
         return self.filo[k] if self.filo else sum(1 for v in self.vessels if v.vessel_class == k)
 
+    def batarya_omru(self, k: str, kwh: float) -> float:
+        """Bataryanin yenilenecegi yil: en cok BATARYA_OMUR, sinifin ortalama kullanimi yogunsa daha kisa."""
+        if not self.gunluk_kwh or kwh <= 0:
+            return BATARYA_OMUR
+        return min(BATARYA_OMUR, yaslanma_yili(OMUR_SONU_KAYBI, self.gunluk_kwh[k] / kwh, self.days))
+
+    def batarya_tl(self, k: str, kwh: float) -> float:
+        """Siniftaki butun gemilerin yillik batarya maliyeti; battery_cost_per_kwh BATARYA_OMUR'a gore yilliklandirilmistir."""
+        return self.battery_cost_per_kwh * self.n_k(k) * kwh * yillik(1, self.batarya_omru(k, kwh), self.faiz) / yillik(1, BATARYA_OMUR, self.faiz)
+
     @property
     def n_trips(self) -> int:
         return sum(len(v.trips) for v in self.vessels)
+
+
+def gunluk_kullanim(inst: Instance) -> dict[str, float]:
+    """Sinif basina bir geminin gunluk enerjisi (kWh), gun tiplerinin payiyla; gemiler donusumlu calisir, kullanim filoya esit dagilir."""
+    return {k: float(sum(v.pay * sum(t.energy_kwh + t.otel_kwh for t in v.trips) for v in inst.vessels if v.vessel_class == k) / inst.n_k(k)) for k in inst.classes}
 
 
 def paylasimli_ornek(inst: Instance, en_fazla_adet: int) -> Instance:

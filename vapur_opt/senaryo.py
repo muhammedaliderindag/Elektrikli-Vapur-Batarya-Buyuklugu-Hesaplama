@@ -20,7 +20,13 @@ DRIVETRAIN_EFF = 0.90
 PENALTY_TL_KWH = 1_000.0           # tam elektrikli senaryoda karsilanamayan enerji cezasi
 CHARGER_KW = [500.0, 1000.0, 2000.0]
 CHARGER_USD_KW, CHARGER_OMUR = 430.0, 20      # unite ~330 (Norled ihalesi) + sebeke baglantisi 100 (varsayim)
-BATARYA_OMUR = 10
+BATARYA_OMUR = 10                  # en uzun omur; kullanim yogunsa yaslanma_yili daha kisa verir
+# Yaslanma varsayimi: kayip (%) = OMUR_KAYBI * sqrt(tam cevrim / CEVRIM_OMRU) + TAKVIM_KAYBI * sqrt(yil).
+# Baditz (2026), Aalborg Universitesi yuksek lisans tezi, Bolum 3.3; olcum degil, genel lityum iyon varsayimi.
+OMUR_KAYBI, CEVRIM_OMRU, TAKVIM_KAYBI = 20.0, 6000.0, 1.2
+OMUR_SONU_KAYBI = 20.0             # batarya kapasitesinin %20'sini yitirince yenilenir
+# Gece (varsayim): iskelede sarja ayrilabilen sure, bos seyir hizi, gemiler sefer devralirken aranan en kisa ara
+GECE_SAAT, GECE_HIZ_KN, GECE_EN_AZ_DK = 8.0, 9.0, 300
 BATTERY_LEVELS_KWH = [250, 500, 750, 1000, 1250, 1500, 2000, 2500, 3000, 4000, 5000]
 # Sinif basina fiziksel batarya ust siniri (agirlik/hacim): yer tutucu, gemi teknik verisiyle guncellenecek
 BATTERY_MAX_KWH = {"buyuk": 3000, "orta": 1500, "kucuk": 750}
@@ -36,9 +42,14 @@ KIMYA = {
 }
 
 
-def yillik(yatirim: float, omur: int, faiz: float = REEL_FAIZ) -> float:
+def yillik(yatirim: float, omur: float, faiz: float = REEL_FAIZ) -> float:
     """Yatirimin esit yillik odemesi (sermaye geri kazanim katsayisi)."""
     return yatirim * faiz / (1 - (1 + faiz) ** -omur)
+
+
+def yaslanma_yili(kayip_pct: float, cevrim_gun: float, gun: int = 365) -> float:
+    """Kapasite kaybinin kayip_pct'ye ulastigi yil (yukaridaki varsayimla)."""
+    return (kayip_pct / (OMUR_KAYBI * (cevrim_gun * gun / CEVRIM_OMRU) ** 0.5 + TAKVIM_KAYBI)) ** 2
 
 
 CHARGER_COST_TL_YR = [yillik(kw * CHARGER_USD_KW * USD_TL, CHARGER_OMUR) for kw in CHARGER_KW]

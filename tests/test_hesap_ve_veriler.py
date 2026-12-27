@@ -42,8 +42,8 @@ def test_yeniden_hesaplanan_enerji_kayitli_dosyayla_ayni(tum_ag):
 def test_gereken_kapasite_en_kucuk_yeterli_degerdir(tum_ag, sarj):
     for v in tum_ag.vessels[::9]:
         b = batarya.gereken_kwh(tum_ag, sarj, v)
-        assert sum(batarya._tek_gemi(tum_ag, sarj, v, b)["u"]) <= 1e-6
-        assert sum(batarya._tek_gemi(tum_ag, sarj, v, b - 2 * batarya.HASSASIYET_KWH)["u"]) > 0
+        eksik = lambda kwh: sum((t := batarya._tek_gemi(tum_ag, sarj, v, kwh))["u"]) + t["gece_u"]
+        assert eksik(b) <= 1e-6 < eksik(b - 2 * batarya.HASSASIYET_KWH)
 
 
 def test_hesap_adimlari_ve_duzey_tablosu_simulasyonla_ayni():
